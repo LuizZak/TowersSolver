@@ -1,5 +1,5 @@
 /// Holds all possible permutations of tower sequences in a recursive tree structure.
-struct TowerVisibilityNode {
+struct TowerVisibilityNode: Sendable {
     var children: [TowerVisibilityNode]
     var height: Int
 

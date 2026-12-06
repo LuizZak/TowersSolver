@@ -52,7 +52,7 @@ internal class PatternGuesser {
             switch (lhsHasInverse, rhsHasInverse) {
             case (true, true), (false, false):
                 return $0.move.affectedTileCoordinates.count > $1.move.affectedTileCoordinates.count
-            
+
             case (false, true):
                 return false
             case (true, false):
@@ -119,7 +119,7 @@ internal class PatternGuesser {
                 let end = run.earliestEndIndex
 
                 let tilesToMark = tiles[subViewInRange: start...end]
-                
+
                 let guessMove = PatternMove.markAsDark(tilesToMark)
                 var guessInverse: [PatternMove] = []
 
@@ -139,7 +139,7 @@ internal class PatternGuesser {
                         guessInverse.append(.markAsDark(grid.viewForTile(coord)))
                     }
                 }
-                
+
                 // For the first undecided runs of the column/row, the
                 // inversion of the guess equates to marking the leading
                 // tile of the guess as white, pushing the undecided run to

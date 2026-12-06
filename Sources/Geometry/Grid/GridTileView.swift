@@ -57,7 +57,7 @@ extension GridTileView where Grid.CoordinateType == Coordinates {
         switch source {
         case .singleTile(let coord):
             return coord
-        
+
         case .row(let row):
             return Coordinates(column: position, row: row)
 
@@ -69,7 +69,7 @@ extension GridTileView where Grid.CoordinateType == Coordinates {
 
         case .columnSubset(let column, let startRow, _):
             return Coordinates(column: column, row: startRow + position)
-        
+
         case .arbitrary(let coords):
             if position < 0 {
                 return coords[0]
@@ -109,7 +109,7 @@ extension GridTileView where Grid.CoordinateType == Coordinates {
             return (startRow..<(startRow + length)).map { row in
                 .init(column: column, row: row)
             }
-        
+
         case .arbitrary(let coords):
             return coords
         }
@@ -142,7 +142,7 @@ extension GridTileView: Collection {
         case .singleTile(let coord):
             precondition(position == 0, "\(Self.self)\(#function): Tile views with Source.singleTile cannot be indexed with values other than 0.")
             return grid[coord]
-        
+
         case .row(let row):
             return grid[column: position, row: row]
 
@@ -154,7 +154,7 @@ extension GridTileView: Collection {
 
         case .columnSubset(let column, let startRow, _):
             return grid[column: column, row: startRow + position]
-        
+
         case .arbitrary(let coords):
             return grid[coords[position]]
         }
@@ -178,7 +178,7 @@ extension GridTileView: Collection {
         switch source {
         case .singleTile:
             return self
-        
+
         case .row(let row):
             return grid.tilesInRow(row, startColumn: range.lowerBound, length: range.count)
 
@@ -190,7 +190,7 @@ extension GridTileView: Collection {
 
         case .columnSubset(let column, let startRow, _):
             return grid.tilesInColumn(column, startRow: startRow + range.lowerBound, length: range.count)
-        
+
         case .arbitrary(let coords):
             return grid.viewForCoordinates(coordinateList: coords[range])
         }
@@ -212,7 +212,7 @@ extension GridTileView: Collection {
         switch source {
         case .singleTile:
             return self
-        
+
         case .row(let row):
             return grid.tilesInRow(row, startColumn: range.lowerBound, length: range.count)
 
@@ -224,7 +224,7 @@ extension GridTileView: Collection {
 
         case .columnSubset(let column, let startRow, _):
             return grid.tilesInColumn(column, startRow: startRow + range.lowerBound, length: range.count)
-        
+
         case .arbitrary(let coords):
             return grid.viewForCoordinates(coordinateList: coords[range])
         }
@@ -235,6 +235,9 @@ extension GridTileView: Collection {
         i + 1
     }
 }
+
+extension GridTileView: Sendable where Grid: Sendable, Grid.CoordinateType: Sendable { }
+extension GridTileView.Source: Sendable where Grid: Sendable, Grid.CoordinateType: Sendable { }
 
 extension GridTileView: BidirectionalCollection {
     @inlinable

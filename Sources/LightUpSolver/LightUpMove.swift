@@ -1,7 +1,7 @@
 import Geometry
 
 /// Represents an atomic change on a light up grid.
-public enum LightUpMove {
+public enum LightUpMove: Sendable {
     /// A move where a subset of grid tiles are marked as a maker.
     case markAsMarker(_ gridTiles: GridTileView<LightUpGrid>)
 
@@ -33,29 +33,29 @@ public enum LightUpMove {
                 switch result[coord].state {
                 case .space(.empty):
                     result[coord].state = .space(.marker)
-                
+
                 default:
                     break
                 }
             }
-        
+
         case .markAsLight(let tiles):
             for coord in tiles.coordinates {
                 switch result[coord].state {
                 case .space(.empty):
                     result[coord].state = .space(.light)
-                
+
                 default:
                     break
                 }
             }
-        
+
         case .markAsEmpty(let tiles):
             for coord in tiles.coordinates {
                 switch result[coord].state {
                 case .space:
                     result[coord].state = .space(.empty)
-                
+
                 default:
                     break
                 }

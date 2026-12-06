@@ -6,7 +6,7 @@
 ///
 /// Also marks grids as invalid, in case the possible orientation set is
 /// incompatible with guaranteed incoming edges or required outgoing edges.
-struct GeneralTileCheckSolverStep: NetSolverStep {
+struct GeneralTileCheckSolverStep: NetSolverStep, Sendable {
     var column: Int
     var row: Int
 

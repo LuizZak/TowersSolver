@@ -11,7 +11,7 @@ public protocol EdgeReferenceConvertible {
 ///
 /// Edges are bidirectional and always start from a lower vertex index pointing
 /// to a higher vertex index.
-public struct Edge: Equatable, EdgeProtocol {
+public struct Edge: Equatable, EdgeProtocol, Sendable {
     public typealias Id = Key<Edge, Int>
 
     /// Starting vertex index for this edge
@@ -80,7 +80,7 @@ public struct Edge: Equatable, EdgeProtocol {
     /// - marked: Edge is marked as part of the solution.
     /// - disabled: Edge is disabled. Used for marking an edge as definitely not
     /// part of the solution.
-    public enum State: CustomStringConvertible {
+    public enum State: CustomStringConvertible, Sendable {
         case normal
         case marked
         case disabled

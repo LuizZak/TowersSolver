@@ -1,7 +1,7 @@
 public extension Tile {
     /// Indicates the orientation of the arrow contained within a tile, as one of
     /// the cardinal directions as well as the diagonals.
-    enum Orientation: Int, CaseIterable, CustomStringConvertible {
+    enum Orientation: Int, CaseIterable, CustomStringConvertible, Sendable, BitwiseCopyable {
         case north
         case northEast
         case east

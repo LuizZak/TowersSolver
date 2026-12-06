@@ -1,5 +1,5 @@
 /// A Net tile
-public struct Tile: Equatable {
+public struct Tile: Equatable, Sendable {
     public var kind: Kind
     public var orientation: Orientation
 
@@ -24,7 +24,7 @@ extension Tile {
     /// a dead end.
     ///
     /// - seealso: `Orientation`
-    public enum Kind {
+    public enum Kind: Sendable, BitwiseCopyable {
         case I
         case L
         case T
@@ -43,7 +43,7 @@ extension Tile {
     /// the connection exposed.
     ///
     /// - seealso: `Kind`
-    public enum Orientation: Int, CaseIterable, CustomStringConvertible {
+    public enum Orientation: Int, CaseIterable, CustomStringConvertible, Sendable, BitwiseCopyable {
         /// - For I piece: Vertical; connects top and bottom.
         /// - For L piece: Top and right sides connected; a letter 'L'.
         /// - For T piece: Left, top and right sides connected

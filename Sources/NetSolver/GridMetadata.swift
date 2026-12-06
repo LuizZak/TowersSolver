@@ -1,5 +1,5 @@
 /// Metadata used alongside grids to store solver logic-specific information
-struct GridMetadata {
+struct GridMetadata: Sendable {
     private let rows: Int
     private let columns: Int
 
@@ -57,7 +57,7 @@ struct GridMetadata {
 
 extension GridMetadata {
     /// Metadata for a tile on a grid
-    fileprivate struct TileMetadata {
+    fileprivate struct TileMetadata: Sendable {
         /// Kind of tile
         var kind: Tile.Kind
 

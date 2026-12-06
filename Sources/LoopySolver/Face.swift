@@ -15,7 +15,7 @@ public protocol FaceReferenceConvertible {
 ///
 /// Vertices of faces are always concave and never intersect, neither with other
 /// faces nor with themselves.
-public struct Face: Equatable {
+public struct Face: Equatable, Sendable {
     public typealias Id = Key<Face, Int>
 
     public var id: Face.Id

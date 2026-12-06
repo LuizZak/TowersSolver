@@ -1,6 +1,6 @@
 /// Solver step which rotates tiles away from barriers, as well as the map edge,
 /// in case the grid is non-wrapping.
-struct AwayFromBarriersSolverStep: NetSolverStep, Equatable {
+struct AwayFromBarriersSolverStep: NetSolverStep, Equatable, Sendable {
     var column: Int
     var row: Int
 

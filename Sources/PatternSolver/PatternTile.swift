@@ -1,13 +1,13 @@
 /// A Pattern game tile.
-public struct PatternTile: Hashable {
+public struct PatternTile: Hashable, Sendable, BitwiseCopyable {
     /// The state for this tile.
     public var state: State
 
     /// Describes the state of a tile in a pattern grid.
-    public enum State {
+    public enum State: Sendable, BitwiseCopyable {
         /// Tile is in undecided state.
         case undecided
-        
+
         /// Tile is light.
         case light
 

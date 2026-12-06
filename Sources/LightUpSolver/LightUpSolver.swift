@@ -415,7 +415,7 @@ public class LightUpSolver: GameSolverType {
         }
     }
 
-    private enum Guess {
+    private enum Guess: Sendable {
         case markAsLight(Coordinates)
         case markAsMarker(Coordinates)
 

@@ -1,7 +1,7 @@
 import Geometry
 
 /// A grid for a light up game.
-public struct LightUpGrid: GridType, Equatable {
+public struct LightUpGrid: GridType, Equatable, Sendable {
     public typealias TileType = LightUpTile
 
     /// Matrix of tiles, stored as [columns][rows]
@@ -48,7 +48,7 @@ public struct LightUpGrid: GridType, Equatable {
 
         self.rows = rows
         self.columns = columns
-        
+
         initGrid()
     }
 
@@ -73,9 +73,9 @@ public struct LightUpGrid: GridType, Equatable {
     }
 
     /// Returns `true` if this grid is currently in a solved state.
-    /// 
+    ///
     /// The grid is solved when all of the following conditions are true:
-    /// 
+    ///
     /// 1. All non-wall tiles are lit;
     /// 2. No light is orthogonally connected to another light without a wall in
     ///    between;
@@ -160,7 +160,7 @@ public struct LightUpGrid: GridType, Equatable {
 
                 if available < remainingRequired {
                     return false
-                } 
+                }
 
             default:
                 break
@@ -267,7 +267,7 @@ public struct LightUpGrid: GridType, Equatable {
         }
 
         var coords: [Coordinates] = []
-        
+
         var current = coord
         while let next = direction.shifting(current, on: self) {
             if self[next].isWall {

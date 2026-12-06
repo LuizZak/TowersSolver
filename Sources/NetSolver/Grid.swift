@@ -1,7 +1,7 @@
 import Geometry
 
 /// A Net game grid
-public struct Grid: GridType, Equatable {
+public struct Grid: GridType, Equatable, Sendable {
     /// Matrix of tiles, stored as [columns][rows]
     internal(set) public var tiles: [[Tile]] = []
 

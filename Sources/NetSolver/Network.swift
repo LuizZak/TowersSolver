@@ -1,7 +1,7 @@
 /// Represents a sub-network in a Net grid.
 /// Contains the tiles that form the network, along with their ports at the time
 /// of creation.
-struct Network: Equatable {
+struct Network: Equatable, Sendable {
     var tiles: Set<Coordinate>
 
     /// Returns `true` if this network contains a tile for a given column/row
@@ -268,7 +268,7 @@ struct Network: Equatable {
         return result
     }
 
-    struct Coordinate: Hashable {
+    struct Coordinate: Hashable, Sendable {
         var column: Int
         var row: Int
         var ports: Set<EdgePort>

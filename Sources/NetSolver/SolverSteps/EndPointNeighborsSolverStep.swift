@@ -1,7 +1,7 @@
 /// Checks ports of an endpoint against other neighboring endpoints or barriers,
 /// marking the tile as solved if all but one port point to a non-barrier and/or
 /// non-endpoint.
-struct EndPointNeighborsSolverStep: NetSolverStep {
+struct EndPointNeighborsSolverStep: NetSolverStep, Sendable {
     var column: Int
     var row: Int
 

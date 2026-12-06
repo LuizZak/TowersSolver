@@ -1,5 +1,5 @@
 /// Encodes information about actions to perform on a grid cell
-enum GridAction: Equatable {
+enum GridAction: Equatable, Sendable {
     /// Signals that a grid has an invalid state and cannot be solved
     case markAsInvalid
 

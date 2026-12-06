@@ -1,4 +1,4 @@
-public struct Grid {
+public struct Grid: Sendable {
     private(set) public var cells: [Cell]
 
     /// Values of visibility hints around the grid.
@@ -118,7 +118,7 @@ public struct Grid {
     }
 
     /// Stores the rows of visibility hints around the grid.
-    public struct Visibilities {
+    public struct Visibilities: Sendable {
         public var top: [Int]
         public var right: [Int]
         public var bottom: [Int]
@@ -181,7 +181,7 @@ public struct Grid {
         }
     }
 
-    public enum ColumnOrientation {
+    public enum ColumnOrientation: Sendable, BitwiseCopyable {
         /// Looking from the top of the grid downwards
         case lookingDown
 
@@ -189,7 +189,7 @@ public struct Grid {
         case lookingUp
     }
 
-    public enum RowOrientation {
+    public enum RowOrientation: Sendable, BitwiseCopyable {
         /// Looking from the left side of the grid out to the right side
         case lookingFromLeft
 
@@ -199,7 +199,7 @@ public struct Grid {
 }
 
 /// Represents a grid cell, w/ either a solved or unsolved state.
-public enum Cell: Equatable {
+public enum Cell: Equatable, Sendable {
     /// Cell is empty- no hint or solution is currently in place.
     case empty
 

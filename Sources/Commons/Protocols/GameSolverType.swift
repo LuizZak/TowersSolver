@@ -9,7 +9,7 @@ public protocol GameSolverType {
 }
 
 /// Indicates the internal state of a solver.
-public enum SolverState {
+public enum SolverState: Sendable, BitwiseCopyable {
     /// An unsolved game state. Indicates that either an attempt to solve a game
     /// hasn't been invoked yet, or that the solver cannot further progress from
     /// the current state.

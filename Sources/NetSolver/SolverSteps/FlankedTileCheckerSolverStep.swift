@@ -3,13 +3,13 @@
 ///
 ///                    ...
 ///    ─┼───────┼───┼───┼───────┼───┼───┼─
-///     │       │   │ *1│       │   │   │ 
-///     ├───■   ├───┤   │   ■   │   ╰───┤ 
-///     │       │   │   │   │   │       │ 
+///     │       │   │ *1│       │   │   │
+///     ├───■   ├───┤   │   ■   │   ╰───┤
+///     │       │   │   │   │   │       │
 /// ...─┼───────┼───┴───┼───┼───┼───────┼─ ...
-///     │       │       │   │ *2│       │ 
-///     ├───╮   ├───■   ├───╯   │   ■   │ 
-///     │   │   │       │       │   │   │ 
+///     │       │       │   │ *2│       │
+///     ├───╮   ├───■   ├───╯   │   ■   │
+///     │   │   │       │       │   │   │
 ///    ─┼───┴───┼───────┼───────┼───┴───┼─
 ///                    ...
 ///
@@ -17,7 +17,7 @@
 /// orientation, while the curved tile (*2) can disconsider orientations that
 /// include an exit port at the top, as both of those cases would result in short
 /// fully closed networks that are invalid.
-/// 
+///
 /// This solver step also deals with I tiles flanked by three tiles by locking
 /// them according to which side avoids connecting the two adjacent end points
 /// directly.
@@ -45,8 +45,7 @@
 ///     │       │       │
 ///    ─┼───────┼───────┼─
 ///        ...
-
-public class FlankedTileCheckerSolverStep: NetSolverStep {
+public struct FlankedTileCheckerSolverStep: NetSolverStep, Sendable {
     func apply(on grid: Grid, delegate: NetSolverDelegate) -> [GridAction] {
         var actions: [GridAction] = []
 
@@ -94,13 +93,13 @@ public class FlankedTileCheckerSolverStep: NetSolverStep {
                 possibleOrientations =
                     tile.orientations(includingPorts: [freeSide])
                     .normalizedByPortSet(onTileKind: tile.kind)
-            
+
                 // Make a quick check for an invalid grid while we're here
                 let unavailable = delegate.unavailableIncomingPortsForTile(atColumn: tileCoords.column, row: tileCoords.row)
                 if unavailable.contains(freeSide) {
                     return [.markAsInvalid]
                 }
-            
+
             default:
                 continue
             }

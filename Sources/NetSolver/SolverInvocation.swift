@@ -234,12 +234,12 @@ class SolverInvocation {
         return guesses
     }
 
-    struct SolverInvocationResult {
+    struct SolverInvocationResult: Sendable {
         var state: SolverState
         var grid: Grid
     }
 
-    enum GuessMovesResult {
+    enum GuessMovesResult: Sendable {
         case gridSolved(Grid)
         case gridChanged
         case guessesExhausted
@@ -358,8 +358,7 @@ extension SolverInvocation: NetSolverDelegate {
         return tile.commonAvailablePorts(orientations: orientations)
     }
 
-    func guaranteedOutgoingUnavailablePortsForTile(atColumn column: Int, row: Int) -> Set<EdgePort>
-    {
+    func guaranteedOutgoingUnavailablePortsForTile(atColumn column: Int, row: Int) -> Set<EdgePort> {
         let tile = grid[column: column, row: row]
         if tile.isLocked {
             return tile.ports.symmetricDifference(EdgePort.allCases)

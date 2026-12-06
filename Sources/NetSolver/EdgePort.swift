@@ -1,5 +1,5 @@
 /// Represents an edge port, where a line can connect to.
-public enum EdgePort: Int, CaseIterable {
+public enum EdgePort: Int, CaseIterable, Sendable, BitwiseCopyable {
     case top
     case right
     case bottom

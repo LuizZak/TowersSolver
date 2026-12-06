@@ -1,38 +1,38 @@
 /// A tile in a light up grid.
-public struct LightUpTile: Hashable {
+public struct LightUpTile: Hashable, Sendable, BitwiseCopyable {
     /// The state of this tile.
     public var state: State
 
     /// Returns `true` if this tile is a wall.
-    /// 
+    ///
     /// Alias for `self.state.isWall`.
     public var isWall: Bool {
         state.isWall
     }
 
     /// Returns `true` if this tile is a space, i.e. not a wall.
-    /// 
+    ///
     /// Alias for `self.state.isSpace`.
     public var isSpace: Bool {
         state.isSpace
     }
 
     /// Returns `true` if this tile is an empty tile with no marker or light.
-    /// 
+    ///
     /// Alias for `self.state.isEmpty`.
     public var isEmpty: Bool {
         state.isEmpty
     }
 
     /// Returns `true` if this tile is a marker.
-    /// 
+    ///
     /// Alias for `self.state.isMarker`.
     public var isMarker: Bool {
         state.isMarker
     }
 
     /// Returns `true` if this tile is a light.
-    /// 
+    ///
     /// Alias for `self.state.isLight`.
     public var isLight: Bool {
         state.isLight
@@ -40,7 +40,7 @@ public struct LightUpTile: Hashable {
 
     /// Returns a hint associated with this tile, in case it is a wall tile.
     /// If no hint is associated, or this tile is not a wall, returns `nil`.
-    /// 
+    ///
     /// Alias for `self.state.hint`.
     public var hint: Int? {
         state.hint
@@ -51,7 +51,7 @@ public struct LightUpTile: Hashable {
     }
 
     /// Represents a kind of a tile.
-    public enum State: Hashable {
+    public enum State: Hashable, Sendable, BitwiseCopyable {
         /// A wall, optionally containing an integer hinting at the number of
         /// lights surrounding that wall.
         case wall(hint: Int? = nil)
@@ -117,7 +117,7 @@ public struct LightUpTile: Hashable {
     }
 
     /// Potential states for a `State.empty` tile.
-    public enum Contents: Hashable {
+    public enum Contents: Hashable, Sendable, BitwiseCopyable {
         /// An empty cell with no marker or light. Default state for initialized
         /// empty cells.
         case empty

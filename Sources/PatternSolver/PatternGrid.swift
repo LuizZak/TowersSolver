@@ -1,7 +1,7 @@
 import Geometry
 
 /// A grid for a pattern game.
-public struct PatternGrid: GridType {
+public struct PatternGrid: GridType, Equatable, Sendable {
     public typealias TileType = PatternTile
 
     /// Matrix of tiles, stored as [columns][rows]
@@ -52,7 +52,7 @@ public struct PatternGrid: GridType {
 
         self.rows = rows
         self.columns = columns
-        
+
         initGrid()
     }
 
@@ -234,14 +234,10 @@ public struct PatternGrid: GridType {
     }
 }
 
-extension PatternGrid: Equatable {
-    
-}
-
 extension PatternGrid {
     /// Describes the hint of a column or row of a Pattern grid as a sequence of
     /// numbers that describe the length of individual runs of dark tiles.
-    public struct RunsHint: Equatable {
+    public struct RunsHint: Equatable, Sendable {
         /// A sequence of positive, non-zero numbers that describe the runs of
         /// dark squares within a column or row of a Pattern grid.
         public var runs: [Int]
