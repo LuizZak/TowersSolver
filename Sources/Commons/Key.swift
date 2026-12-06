@@ -10,26 +10,17 @@ public struct Key<T, U> {
     }
 }
 
+extension Key: Equatable where U: Equatable { }
+extension Key: Hashable where U: Hashable { }
+extension Key: Sendable where U: Sendable { }
+extension Key: BitwiseCopyable where U: BitwiseCopyable { }
+
 extension Key: ExpressibleByIntegerLiteral where U: ExpressibleByIntegerLiteral {
     public typealias IntegerLiteralType = U.IntegerLiteralType
 
     @inlinable
     public init(integerLiteral value: IntegerLiteralType) {
         self.init(U(integerLiteral: value))
-    }
-}
-
-extension Key: Equatable where U: Equatable {
-    @inlinable
-    public static func == (lhs: Key, rhs: Key) -> Bool {
-        return lhs.value == rhs.value
-    }
-}
-
-extension Key: Hashable where U: Hashable {
-    @inlinable
-    public func hash(into hasher: inout Hasher) {
-        value.hash(into: &hasher)
     }
 }
 

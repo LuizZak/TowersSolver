@@ -45,8 +45,10 @@ public struct Vector2<T: Comparable>: VectorType {
 }
 
 // MARK: - Equatable / Hashable
-extension Vector2: Equatable where T: Equatable {}
-extension Vector2: Hashable where T: Hashable {}
+extension Vector2: Equatable where T: Equatable { }
+extension Vector2: Hashable where T: Hashable { }
+extension Vector2: Sendable where T: Sendable { }
+extension Vector2: BitwiseCopyable where T: BitwiseCopyable { }
 
 // MARK: - Basic operators
 extension Vector2 where T: Numeric {

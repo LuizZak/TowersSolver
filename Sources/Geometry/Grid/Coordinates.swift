@@ -1,5 +1,5 @@
 /// Represents a standard set of coordinates for a tile in a regular square grid.
-public struct Coordinates: Hashable {
+public struct Coordinates: Hashable, Sendable, BitwiseCopyable {
     /// Gets a default coordinate pointing to the top-left tile in a grid.
     public static let zero: Coordinates = Coordinates(column: 0, row: 0)
 

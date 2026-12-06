@@ -32,6 +32,8 @@ public struct Polygon<T: Numeric & Comparable & Hashable> {
     }
 }
 
+extension Polygon: Sendable where T: Sendable { }
+
 extension Polygon where T: FloatingPoint {
 
     /// Returns whether a global point is inside this body

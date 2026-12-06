@@ -82,6 +82,9 @@ public struct RectangleOf<T: Numeric & Hashable & Comparable>: Hashable {
     }
 }
 
+extension RectangleOf: Sendable where T: Sendable { }
+extension RectangleOf: BitwiseCopyable where T: BitwiseCopyable { }
+
 extension RectangleOf where T: BinaryInteger {
     /// Gets the center of this rectangle
     public var center: Vector {
