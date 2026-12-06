@@ -1,7 +1,7 @@
 import Geometry
 
 /// Represents an atomic change on a pattern grid.
-public enum PatternMove {
+public enum PatternMove: Sendable {
     /// Returns the list of affected tile coordinates that are referenced by this
     /// move.
     public var affectedTileCoordinates: [PatternGrid.CoordinateType] {
@@ -31,12 +31,12 @@ public enum PatternMove {
             for coord in tiles.coordinates {
                 result[coord].state = .dark
             }
-        
+
         case .markAsLight(let tiles):
             for coord in tiles.coordinates {
                 result[coord].state = .light
             }
-        
+
         case .markAsUndecided(let tiles):
             for coord in tiles.coordinates {
                 result[coord].state = .undecided

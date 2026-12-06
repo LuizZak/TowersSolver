@@ -1,6 +1,4 @@
-// swift-tools-version:5.0
-// The swift-tools-version declares the minimum version of Swift required to build this package.
-
+// swift-tools-version:6.0
 import PackageDescription
 
 let package = Package(
@@ -16,9 +14,18 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/LuizZak/MiniLexer.git", from: "0.11.0"),
-        .package(url: "https://github.com/apple/swift-argument-parser.git", .exact("1.1.3")),
+        .package(url: "https://github.com/apple/swift-argument-parser.git", exact: "1.8.2"),
     ],
     targets: [
+        .executableTarget(name: "App", dependencies: [
+            .product(name: "ArgumentParser", package: "swift-argument-parser"),
+            "TowersSolver",
+            "LoopySolver",
+            "NetSolver",
+            "SignpostSolver",
+            "PatternSolver",
+            "LightUpSolver",
+        ]),
         .target(name: "Console"),
         .target(name: "Interval"),
         .target(name: "Commons", dependencies: ["MiniLexer"]),
@@ -29,15 +36,6 @@ let package = Package(
         .target(name: "SignpostSolver", dependencies: ["Console", "Geometry", "Interval", "Commons"]),
         .target(name: "PatternSolver", dependencies: ["Console", "Geometry", "Interval", "Commons"]),
         .target(name: "LightUpSolver", dependencies: ["Console", "Geometry", "Interval", "Commons"]),
-        .target(name: "App", dependencies: [
-            .product(name: "ArgumentParser", package: "swift-argument-parser"),
-            "TowersSolver",
-            "LoopySolver",
-            "NetSolver",
-            "SignpostSolver",
-            "PatternSolver",
-            "LightUpSolver",
-        ]),
         // Tests
         .testTarget(
             name: "GeometryTests",
@@ -89,5 +87,5 @@ let package = Package(
             dependencies: ["App", "MiniLexer"]
         ),
     ],
-    swiftLanguageVersions: [.v5]
+    swiftLanguageModes: [.v6]
 )

@@ -9,11 +9,8 @@ public class PermutationSolverStep: SolverStep {
 
         var grid = grid
 
-        @ConcurrentValue
-        var toDisable: Set<LoopyGrid.EdgeId> = []
-
-        @ConcurrentValue
-        var toMark: Set<LoopyGrid.EdgeId> = []
+        let toDisable: ConcurrentValue<Set<LoopyGrid.EdgeId>> = .init(wrappedValue: [])
+        let toMark: ConcurrentValue<Set<LoopyGrid.EdgeId>> = .init(wrappedValue: [])
 
         let queue = OperationQueue()
 
@@ -21,17 +18,18 @@ public class PermutationSolverStep: SolverStep {
             if grid.hintForFace(faceId) != nil && grid.isFaceSolved(faceId) {
                 continue
             }
-            
+
             // Skip face vertices that didn't change state
             let vertices = grid.vertices(forFace: faceId)
             if vertices.allSatisfy({ metadata.matchesStoredVertexState($0, from: grid) }) {
                 continue
             }
 
+            let concurrentGrid = GridWrapper(grid: grid)
             queue.addOperation {
-                let faceEdges = Set(grid.edges(forFace: faceId))
-                let permutations = grid.permuteSolutionsAsEdges(forFace: faceId)
-                
+                let faceEdges = Set(concurrentGrid.grid.edges(forFace: faceId))
+                let permutations = concurrentGrid.grid.permuteSolutionsAsEdges(forFace: faceId)
+
                 // Find edges that are present across all solutions
                 let permanent = permutations.reduce(faceEdges) {
                     $0.intersection($1)
@@ -41,8 +39,8 @@ public class PermutationSolverStep: SolverStep {
                     $0.subtracting($1)
                 }
 
-                toDisable.formUnion(notPresent)
-                toMark.formUnion(permanent)
+                toDisable.wrappedValue.formUnion(notPresent)
+                toMark.wrappedValue.formUnion(permanent)
             }
         }
 
@@ -53,15 +51,23 @@ public class PermutationSolverStep: SolverStep {
             if grid.hintForFace(faceId) != nil && grid.isFaceSolved(faceId) {
                 continue
             }
-            
+
             for vertex in grid.vertices(forFace: faceId) {
                 metadata.storeVertexState(vertex, from: grid)
             }
         }
 
-        grid.setEdges(state: .disabled, forEdges: toDisable)
-        grid.setEdges(state: .marked, forEdges: toMark)
+        grid.setEdges(state: .disabled, forEdges: toDisable.wrappedValue)
+        grid.setEdges(state: .marked, forEdges: toMark.wrappedValue)
 
         return grid
+    }
+}
+
+private class GridWrapper: @unchecked Sendable {
+    let grid: LoopyGrid
+
+    init(grid: LoopyGrid) {
+        self.grid = grid
     }
 }

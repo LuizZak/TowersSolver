@@ -92,7 +92,6 @@ final class BackingLoopyGrid: Equatable {
 
     @usableFromInline
     func makeCopy() -> BackingLoopyGrid {
-
         let copy =
             BackingLoopyGrid(
                 edges: edges,
@@ -431,6 +430,13 @@ public struct LoopyGrid: Equatable, PolygonGraph {
         _backing = _backing.makeCopy()
     }
 
+    @inlinable
+    internal func _uniqueCopy() -> LoopyGrid {
+        var copy = self
+        copy._backing = _backing.makeCopy()
+        return copy
+    }
+
     /// Returns a copy of this grid with disabled edges ignored when queried over
     /// with `edge-` methods.
     ///
@@ -713,7 +719,7 @@ extension LoopyGrid {
     }
 
     // Public methods
-    
+
     /// Returns `true` if `edgeId` refers to a valid edge within this graph.
     @inlinable
     public func hasEdgeId(_ edgeId: EdgeId) -> Bool {
@@ -921,10 +927,10 @@ extension LoopyGrid {
     @inlinable
     public func facesEdgeAdjacent(to face: FaceReferenceConvertible) -> Set<FaceId> {
         var result: Set<FaceId> = []
-        
+
         for edge in edges(forFace: face) {
             let faces = facesSharing(edge: edge)
-            
+
             for other in faces where other != face.id {
                 result.insert(other)
             }
@@ -938,10 +944,10 @@ extension LoopyGrid {
     @inlinable
     public func facesVertexAdjacent(to face: FaceReferenceConvertible) -> Set<FaceId> {
         var result: Set<FaceId> = []
-        
+
         for vertex in vertices(forFace: face) {
             let faces = facesSharing(vertexIndex: vertex)
-            
+
             for other in faces where other != face.id && !facesShareEdge(face, other) {
                 result.insert(other)
             }
@@ -1060,7 +1066,7 @@ extension LoopyGrid {
 
             // Ensure that lines are not continued into dead ends, or turns into
             // a 3-point star in one of the vertices
-            var gridCopy = self
+            var gridCopy = self._uniqueCopy()
             gridCopy.setEdges(state: .disabled, forEdges: faceEdges)
             gridCopy.setEdges(state: .marked, forEdges: edges)
             for vertex in vertices {
@@ -1184,7 +1190,7 @@ extension LoopyGrid {
                 }
             }
         }
-        
+
         return result
     }
 }

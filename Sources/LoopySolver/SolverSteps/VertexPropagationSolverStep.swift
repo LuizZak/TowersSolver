@@ -1,3 +1,5 @@
+import Commons
+
 // TODO: Remove the redundant functionality from CornerEntrySolverStep that
 // replicates the behavior of this solver, but without recursive propagation.
 
@@ -99,7 +101,7 @@ private class InternalSolver {
                 grid.edgeState(forEdge: $0) == .normal
             }
         let markedEdgesOnVertex = grid.markedEdges(forVertex: entry.vertexIndex)
-        
+
         if enabledEdgesOnVertex.count == 1 && markedEdgesOnVertex == 0 {
             grid.setEdges(state: .marked, forEdges: enabledEdgesOnVertex)
         }
@@ -145,14 +147,14 @@ private class InternalSolver {
         sharedEdges: Set<LoopyGrid.EdgeId> = [],
         markingVertex: Int? = nil
     ) -> [FaceEntry] {
-        
+
         guard hintedFaces.contains(face.id) else {
             return []
         }
         guard !grid.isFaceSolved(face) else {
             return []
         }
-        
+
         let faceEdges = grid.edges(forFace: face)
         let adjacent =
             grid.facesVertexAdjacent(to: face)
@@ -160,7 +162,7 @@ private class InternalSolver {
 
         var solutions =
             grid.permuteSolutionsAsEdges(forFace: face)
-        
+
         // If `alternativeStartEntryVertex` is present, ensure that only
         // permutations that take that vertex as an entry to 'start' are considered.
         // If any solution includes a shared edge, this restriction is lifted for
@@ -168,11 +170,11 @@ private class InternalSolver {
         if let markingVertex = markingVertex {
             solutions = filterSolutionsToEntranceVertex(solutions, sharedEdges: sharedEdges, vertex: markingVertex)
         }
-        
+
         guard !solutions.isEmpty else {
             return []
         }
-        
+
         var result: [FaceEntry] = []
 
         for other in adjacent {
@@ -275,7 +277,7 @@ private class InternalSolver {
             if !solution.isDisjoint(with: sharedEdges) {
                 return true
             }
-            
+
             return solution.count(1, where: { grid.edgeSharesVertex($0, vertex: vertex) })
         }
     }

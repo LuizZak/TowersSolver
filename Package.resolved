@@ -1,25 +1,24 @@
 {
-  "object": {
-    "pins": [
-      {
-        "package": "MiniLexer",
-        "repositoryURL": "https://github.com/LuizZak/MiniLexer.git",
-        "state": {
-          "branch": null,
-          "revision": "c614d432f1ef6873761d99141d4363a6d9b08d43",
-          "version": "0.11.0"
-        }
-      },
-      {
-        "package": "swift-argument-parser",
-        "repositoryURL": "https://github.com/apple/swift-argument-parser.git",
-        "state": {
-          "branch": null,
-          "revision": "df9ee6676cd5b3bf5b330ec7568a5644f547201b",
-          "version": "1.1.3"
-        }
+  "originHash" : "5a115f3135a7322d923e5bcb4e8a4a5bddee62c2a9ccedaeceef8c8dc7a8e443",
+  "pins" : [
+    {
+      "identity" : "minilexer",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/LuizZak/MiniLexer.git",
+      "state" : {
+        "revision" : "c614d432f1ef6873761d99141d4363a6d9b08d43",
+        "version" : "0.11.0"
       }
-    ]
-  },
-  "version": 1
+    },
+    {
+      "identity" : "swift-argument-parser",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-argument-parser.git",
+      "state" : {
+        "revision" : "6a52f3251125d74daf04fcbd5e6f08a75d074382",
+        "version" : "1.8.2"
+      }
+    }
+  ],
+  "version" : 3
 }

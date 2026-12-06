@@ -55,7 +55,7 @@ public class PatternSolver: GameSolverType {
             case .solved:
                 self.grid = subSolver.grid
                 self.state = subSolver.state
-            
+
             case .unsolvable, .invalid:
                 grid = PatternSolver.applyMoves(guess.invalidatingMoves, to: grid, entries: _pending)
 
@@ -91,7 +91,7 @@ public class PatternSolver: GameSolverType {
         to grid: PatternGrid,
         entries: PendingCheckList
     ) -> PatternGrid {
-        
+
         entries.markTilesPending(move.affectedTileCoordinates)
 
         return move.applied(to: grid)
@@ -102,7 +102,7 @@ public class PatternSolver: GameSolverType {
         to grid: PatternGrid,
         entries: PendingCheckList
     ) -> PatternGrid {
-        
+
         entries.markTilesPending(moves.reduce([], { $0 + $1.affectedTileCoordinates }))
 
         return moves.applied(to: grid)
@@ -268,23 +268,23 @@ public class PatternSolver: GameSolverType {
     private static func runStepAcrossLines(
         _ grid: PatternGrid,
         entries: PendingCheckList,
-        _ step: @escaping (
+        _ step: @Sendable @escaping (
             _ hint: PatternGrid.RunsHint,
             _ tiles: GridTileView<PatternGrid>,
             _ setState: (_ index: Int, _ state: PatternTile.State) -> Void
         ) -> Void
     ) -> PatternGrid {
 
-        @ConcurrentValue
-        var moves: [PatternMove] = []
+        let _moves: ConcurrentValue<[PatternMove]> = .init(wrappedValue: [])
 
+        @Sendable
         func addMove(_ coordinate: PatternGrid.CoordinateType, setState state: PatternTile.State) {
             _moves.modifyingValue { moves in
                 // Ignore redundant moves to avoid spurious grid invalidation
                 guard grid[coordinate].state != state else {
                     return
                 }
-                
+
                 switch state {
                 case .dark:
                     moves.append(.markAsDark(grid.viewForTile(coordinate)))
@@ -331,9 +331,9 @@ public class PatternSolver: GameSolverType {
         entries.satisfyAll()
 
         // Apply moves and return
-        return applyMoves(moves, to: grid, entries: entries)
+        return applyMoves(_moves.wrappedValue, to: grid, entries: entries)
     }
-    
+
     /// Marks columns/rows of a grid as pending checks.
     private class PendingCheckList {
         private var columnCount: Int
@@ -427,9 +427,9 @@ public class PatternSolver: GameSolverType {
 
 private class ParallelQueue {
     let queue: OperationQueue = OperationQueue()
-    var blocks: [() -> Void] = []
+    var blocks: [@Sendable () -> Void] = []
 
-    func addBlock(_ block: @escaping () -> Void) {
+    func addBlock(_ block: @Sendable @escaping () -> Void) {
         blocks.append(block)
     }
 

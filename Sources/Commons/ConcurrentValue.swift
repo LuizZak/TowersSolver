@@ -19,7 +19,7 @@ public final class ConcurrentValue<T> {
             l.unlock()
         }
     }
-    
+
     @inlinable
     public var projectedValue: T {
         get {
@@ -62,3 +62,5 @@ public final class ConcurrentValue<T> {
         }
     }
 }
+
+extension ConcurrentValue: @unchecked Sendable where T: Sendable { }

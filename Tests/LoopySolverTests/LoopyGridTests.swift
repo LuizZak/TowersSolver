@@ -4,9 +4,6 @@ import XCTest
 @testable import LoopySolver
 
 class LoopyGridTests: XCTestCase {
-
-    static var allTests: [(String, () -> Void)] = []
-
     var grid: LoopyGrid!
     var width: Int = 5
     var height: Int = 6
@@ -164,7 +161,7 @@ class LoopyGridTests: XCTestCase {
         XCTAssertEqual(grid.edgesConnected(to: 3), [1, 2, 4])
         XCTAssertEqual(grid.edgesConnected(to: 4), [3, 0, 2])
     }
-    
+
     func testNonSharedEdges() {
         grid = LoopySquareGridGen(width: 3, height: 3).generate()
 
@@ -224,7 +221,7 @@ class LoopyGridTests: XCTestCase {
 
     func testPermuteSolutionsAsEdges_normalEdges_noHint() {
         grid = LoopySquareGridGen(width: 3, height: 3).generate()
-        
+
         let result = grid.permuteSolutionsAsEdges(forFace: 4)
 
         assertPermutations(result, match: [
@@ -249,7 +246,7 @@ class LoopyGridTests: XCTestCase {
 
     func testPermuteSolutionsAsEdges_singleSquareGrid() {
         grid = LoopySquareGridGen(width: 1, height: 1).generate()
-        
+
         let result = grid.permuteSolutionsAsEdges(forFace: 0)
 
         assertPermutations(result, match: [
@@ -261,7 +258,7 @@ class LoopyGridTests: XCTestCase {
     func testPermuteSolutionsAsEdges_markedEdges_singleSquareGrid() {
         grid = LoopySquareGridGen(width: 1, height: 1).generate()
         grid.setEdges(state: .marked, forEdges: [0, 2])
-        
+
         let result = grid.permuteSolutionsAsEdges(forFace: 0)
 
         assertPermutations(result, match: [
@@ -272,7 +269,7 @@ class LoopyGridTests: XCTestCase {
     func testPermuteSolutionsAsEdges_disableEdges_singleSquareGrid() {
         grid = LoopySquareGridGen(width: 1, height: 1).generate()
         grid.setEdges(state: .disabled, forEdges: [0, 2])
-        
+
         let result = grid.permuteSolutionsAsEdges(forFace: 0)
 
         assertPermutations(result, match: [
@@ -285,7 +282,7 @@ class LoopyGridTests: XCTestCase {
         let controller = LoopyGridController(grid: gen.generate())
         controller.setEdges(state: .marked, forFace: 4, edgeIndices: [0, 2])
         grid = controller.grid
-        
+
         let result = grid.permuteSolutionsAsEdges(forFace: 4)
 
         assertPermutations(result, match: [
@@ -301,7 +298,7 @@ class LoopyGridTests: XCTestCase {
         let controller = LoopyGridController(grid: gen.generate())
         controller.setEdges(state: .disabled, forFace: 4, edgeIndices: [0, 2])
         grid = controller.grid
-        
+
         let result = grid.permuteSolutionsAsEdges(forFace: 4)
 
         assertPermutations(result, match: [
@@ -316,7 +313,7 @@ class LoopyGridTests: XCTestCase {
         let gen = LoopySquareGridGen(width: 3, height: 3)
         gen.setHint(x: 1, y: 1, hint: 2)
         grid = gen.generate()
-        
+
         let result = grid.permuteSolutionsAsEdges(forFace: 4)
 
         assertPermutations(result, match: [
@@ -335,7 +332,7 @@ class LoopyGridTests: XCTestCase {
         let controller = LoopyGridController(grid: gen.generate())
         controller.setEdges(state: .marked, forFace: 4, edgeIndices: [0])
         grid = controller.grid
-        
+
         let result = grid.permuteSolutionsAsEdges(forFace: 4)
 
         assertPermutations(result, match: [
@@ -351,7 +348,7 @@ class LoopyGridTests: XCTestCase {
         let controller = LoopyGridController(grid: gen.generate())
         controller.setEdges(state: .disabled, forFace: 4, edgeIndices: [0])
         grid = controller.grid
-        
+
         let result = grid.permuteSolutionsAsEdges(forFace: 4)
 
         assertPermutations(result, match: [
@@ -365,7 +362,7 @@ class LoopyGridTests: XCTestCase {
         let gen = LoopySquareGridGen(width: 1, height: 1)
         gen.setHint(x: 0, y: 0, hint: 0)
         grid = gen.generate()
-        
+
         let result = grid.permuteSolutionsAsEdges(forFace: 0)
 
         assertPermutations(result, match: [
@@ -378,7 +375,7 @@ class LoopyGridTests: XCTestCase {
         let controller = LoopyGridController(grid: gen.generate())
         controller.setEdges(state: .marked, forFace: 5, edgeIndices: [2])
         grid = controller.grid
-        
+
         let result = grid.permuteSolutionsAsEdges(forFace: 4)
 
         assertPermutations(result, match: [
@@ -423,7 +420,7 @@ class LoopyGridTests: XCTestCase {
         grid = controller.grid
         let printer = LoopyGridPrinter(honeycombGridColumns: 2, rows: 3, columnSize: 7, rowSize: 4.5)
         printer.printGrid(grid: grid)
-        
+
         let result = grid.permuteSolutionsAsEdges(forFace: 2)
 
         assertPermutations(result, match: [
@@ -448,13 +445,13 @@ private func assertPermutations<S: Sequence, E: Comparable>(
         }.sorted(by: {
             $0.lexicographicallyPrecedes($1)
         })
-    
+
     let sortedExpected = expected
         .map {
             Array($0).sorted()
         }.sorted(by: {
             $0.lexicographicallyPrecedes($1)
         })
-    
+
     XCTAssertEqual(sortedInput, sortedExpected, line: line)
 }

@@ -258,7 +258,7 @@ public class NetGridController {
 }
 
 /// Represents the direction of rotation for a tile
-public enum RotationDirection {
+public enum RotationDirection: Sendable {
     /// Alias for `counterClockwise`
     static let left = counterClockwise
     /// Alias for `clockwise`
