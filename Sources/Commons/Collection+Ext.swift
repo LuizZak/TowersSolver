@@ -7,7 +7,7 @@ public extension Collection {
         let result = runs.map { run in
             run.startIndex..<run.endIndex
         }
-        
+
         return result
     }
 
@@ -38,7 +38,7 @@ public extension Collection {
         }
 
         // Unclosed search: return remaining of indices.
-        if let currentStart = currentStart {
+        if let currentStart {
             return currentStart..<searchHead
         }
 

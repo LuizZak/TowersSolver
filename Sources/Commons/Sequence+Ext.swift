@@ -8,24 +8,27 @@ extension Sequence {
     public func onlyTwo(
         where predicate: (Iterator.Element) throws -> Bool
     ) rethrows -> (first: Element, second: Element)? {
-        
+
         var first: Element?
-        var tuple: (Element, Element)?
+        var second: Element?
 
         for item in self where try predicate(item) {
-            if tuple != nil {
+            if second != nil {
                 return nil
             }
 
-            if let first = first {
-                tuple = (first, item)
-            }
-            else {
+            if first != nil {
+                second = item
+            } else {
                 first = item
             }
         }
 
-        return tuple
+        if case let (first?, second?) = (first, second) {
+            return (first, second)
+        }
+
+        return nil
     }
 
     /// Traverses the sequence, testing with a predicate and returning the only
@@ -48,19 +51,6 @@ extension Sequence {
         return element
     }
 
-    /// Returns the number of objects in this array that return true when passed
-    /// through a given predicate.
-    @inlinable
-    public func count(where predicate: (Iterator.Element) throws -> Bool) rethrows -> Int {
-        var count = 0
-
-        for item in self where try predicate(item) {
-            count += 1
-        }
-
-        return count
-    }
-
     /// Returns if the number of objects in this array that return true when
     /// passed through a given predicate matches an expected count.
     @inlinable
@@ -68,7 +58,6 @@ extension Sequence {
         _ count: Int,
         where predicate: (Iterator.Element) throws -> Bool
     ) rethrows -> Bool {
-
         var _count = 0
 
         for item in self where try predicate(item) {
@@ -84,13 +73,6 @@ extension Sequence {
 }
 
 extension Sequence where Iterator.Element: Equatable {
-    /// Returns the count of values in this sequence type that equal the given
-    /// `value`
-    @inlinable
-    public func count(_ value: Iterator.Element) -> Int {
-        return count { $0 == value }
-    }
-
     /// Returns the largest common subsequence of initial elements that are
     /// shared between `self` and `other`.
     @inlinable
