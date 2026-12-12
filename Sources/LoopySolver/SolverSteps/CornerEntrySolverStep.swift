@@ -244,7 +244,7 @@ private class InternalSolver {
     func isVertexSpilling(_ vertex: Int, from start: Face.Id, to end: Face.Id) -> Bool {
         let solutions =
             grid.permuteSolutionsAsEdges(forFace: start)
-        
+
         let startEdges =
             grid.edges(forFace: start)
             .filter { grid.edgeSharesVertex($0, vertex: vertex) }
@@ -275,14 +275,14 @@ private class InternalSolver {
     // Note: Assumes that the two faces do not share an edge.
     func redirectEntryVertex(_ vertexIndex: Int, from start: LoopyGrid.FaceId, to faceId: LoopyGrid.FaceId) {
         let faceEdges = Set(grid.edges(forFace: faceId))
-        let permutations = 
+        let permutations =
             grid.permuteSolutionsAsEdges(forFace: faceId)
             // Only consider solutions where exactly one edge of `faceId`
             // participates in the vertex
             .filter {
                 $0.count(where: { grid.edgeSharesVertex($0, vertex: vertexIndex) }) == 1
             }
-        
+
         // Find edges that are present across all solutions
         let permanent = permutations.reduce(faceEdges) {
             $0.intersection($1)
@@ -320,7 +320,7 @@ private class InternalSolver {
             // One edge exactly must be connected from outside to the face (shares
             // one vertex with face), while the remaining must be part of the face
             // (sharing both vertices with face)
-            guard edgesOnVertex.count(1, where: { !grid.faceContainsEdge(face: faceId, edge: $0) })
+            guard edgesOnVertex.isCount(1, where: { !grid.faceContainsEdge(face: faceId, edge: $0) })
             else {
                 continue
             }

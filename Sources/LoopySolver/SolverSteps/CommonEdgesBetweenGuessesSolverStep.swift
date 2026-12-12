@@ -195,7 +195,7 @@ private class InternalSolver {
         // around vertex is equal to one)
         let edges = grid.edgesSharing(vertexIndex: v)
 
-        guard edges.count(1, where: { grid.edgeState(forEdge: $0) == .marked }) else {
+        guard edges.isCount(1, where: { grid.edgeState(forEdge: $0) == .marked }) else {
             return nil
         }
 

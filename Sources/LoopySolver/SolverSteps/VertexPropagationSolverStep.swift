@@ -278,7 +278,7 @@ private class InternalSolver {
                 return true
             }
 
-            return solution.count(1, where: { grid.edgeSharesVertex($0, vertex: vertex) })
+            return solution.isCount(1, where: { grid.edgeSharesVertex($0, vertex: vertex) })
         }
     }
 }

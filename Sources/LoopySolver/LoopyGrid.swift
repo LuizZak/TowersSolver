@@ -1136,7 +1136,7 @@ extension LoopyGrid {
         }
 
         let edges = self.edges(forFace: faceId.id)
-        return edges.count(hint) { edgeState(forEdge: $0) == .marked }
+        return edges.isCount(hint) { edgeState(forEdge: $0) == .marked }
     }
 }
 

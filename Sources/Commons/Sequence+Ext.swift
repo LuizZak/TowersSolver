@@ -54,7 +54,7 @@ extension Sequence {
     /// Returns if the number of objects in this array that return true when
     /// passed through a given predicate matches an expected count.
     @inlinable
-    public func count(
+    public func isCount(
         _ count: Int,
         where predicate: (Iterator.Element) throws -> Bool
     ) rethrows -> Bool {
