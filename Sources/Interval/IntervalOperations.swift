@@ -1,6 +1,7 @@
 extension Range {
     /// Returns the union of this interval with another, such that the resulting
     /// interval is the minimal interval length capable of containing both intervals.
+    @inlinable
     public func union(_ other: Self) -> Self {
         let low = Swift.min(lowerBound, other.lowerBound)
         let high = Swift.max(upperBound, other.upperBound)
@@ -12,6 +13,7 @@ extension Range {
 extension ClosedRange {
     /// Returns the union of this interval with another, such that the resulting
     /// interval is the minimal interval length capable of containing both intervals.
+    @inlinable
     public func union(_ other: Self) -> Self {
         let low = Swift.min(lowerBound, other.lowerBound)
         let high = Swift.max(upperBound, other.upperBound)
@@ -26,6 +28,7 @@ extension Sequence {
     ///
     /// Effectively simplifies long interwind interval lists with many overlapping
     /// intervals into single, longer segments that cover the same interval ranges.
+    @inlinable
     public func compactIntervals<Bound>() -> [Element] where Element == Range<Bound> {
         // Sort intervals first
         let arranged = sorted { $0.lowerBound < $1.lowerBound }
@@ -64,6 +67,7 @@ extension Sequence {
     ///
     /// Effectively simplifies long interwind interval lists with many overlapping
     /// intervals into single, longer segments that cover the same interval ranges.
+    @inlinable
     public func compactIntervals<Bound>() -> [Element] where Element == ClosedRange<Bound> {
         // Sort intervals first
         let arranged = sorted { $0.lowerBound < $1.lowerBound }

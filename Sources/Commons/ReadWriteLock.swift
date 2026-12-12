@@ -5,7 +5,7 @@ import ucrt
 
 public class ReadWriteLock {
     var lock: SRWLOCK
-    
+
     public init() {
         lock = SRWLOCK()
 
@@ -15,7 +15,7 @@ public class ReadWriteLock {
     public func lockingForRead<T>(_ block: () throws -> T) rethrows -> T {
         var l = lockForRead()
         defer { l.unlock() }
-        
+
         return try block()
     }
 
