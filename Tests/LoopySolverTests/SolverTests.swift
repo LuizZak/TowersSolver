@@ -296,12 +296,12 @@ class SolverTests: XCTestCase {
         printer.printGrid(grid: solver.grid)
     }
 
-    func testSolveHardGreatHexagon3x3() {
+    func testSolveHardGreatHexagon3x3() throws {
         // Attempt solving a Great Hexagon 3x3 game.
         // Game is this one:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/loopy.html#3x3t5:51b2a21b5b2a1a13c2b2a2133a3
         let gen = LoopyGreatHexagonGridGenerator(width: 3, height: 3)
-        gen.loadHints(from: "51b2a21b5b2a1a13c2b2a2133a3")
+        try gen.loadHints(from: "51b2a21b5b2a1a13c2b2a2133a3")
 
         let solver = Solver(grid: gen.generate())
         solver.maxNumberOfGuesses = 0
@@ -313,12 +313,12 @@ class SolverTests: XCTestCase {
         printer.printGrid(grid: solver.grid)
     }
 
-    func testSolveHardGreatHexagon5x4() {
+    func testSolveHardGreatHexagon5x4() throws {
         // Attempt solving a rather tricky Great Hexagon 5x4 game.
         // Game is this one:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/loopy.html#5x4t5:53b2b2b522d222b5e2b22a1a22a2a1e25b141e22d3b31a2a01c5a4a2d
         let gen = LoopyGreatHexagonGridGenerator(width: 5, height: 4)
-        gen.loadHints(from: "53b2b2b522d222b5e2b22a1a22a2a1e25b141e22d3b31a2a01c5a4a2d")
+        try gen.loadHints(from: "53b2b2b522d222b5e2b22a1a22a2a1e25b141e22d3b31a2a01c5a4a2d")
 
         let solver = Solver(grid: gen.generate())
         solver.maxNumberOfGuesses = 10
@@ -331,12 +331,12 @@ class SolverTests: XCTestCase {
         printer.printGrid(grid: solver.grid)
     }
 
-    func testSolveHardGreatHexagon5x4_2() {
+    func testSolveHardGreatHexagon5x4_2() throws {
         // Attempt solving a rather tricky Great Hexagon 5x4 game.
         // Game is this one:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/loopy.html#5x4t5:5c5a2b1b22a0e243b43b13c132b12e1212152f12c1114c2a1121b5b214a
         let gen = LoopyGreatHexagonGridGenerator(width: 5, height: 4)
-        gen.loadHints(from: "5c5a2b1b22a0e243b43b13c132b12e1212152f12c1114c2a1121b5b214a")
+        try gen.loadHints(from: "5c5a2b1b22a0e243b43b13c132b12e1212152f12c1114c2a1121b5b214a")
 
         let solver = Solver(grid: gen.generate())
         solver.maxNumberOfGuesses = 0
@@ -349,12 +349,12 @@ class SolverTests: XCTestCase {
         printer.printGrid(grid: solver.grid)
     }
 
-    func testSolverHardHoneycomb10x10() {
+    func testSolverHardHoneycomb10x10() throws {
         // Attempt solving a honeycomb game grid.
         // Game is this one:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/loopy.html#10x10t2:2b35c5f442a4a5443c2b34444223d4a4244a433e3045a4435b2d4a3a4b3a4b4d4454b44a
         let gen = LoopyHoneycombGridGenerator(width: 10, height: 10)
-        gen.loadHints(
+        try gen.loadHints(
             from: "2b35c5f442a4a5443c2b34444223d4a4244a433e3045a4435b2d4a3a4b3a4b4d4454b44a"
         )
 
@@ -368,12 +368,12 @@ class SolverTests: XCTestCase {
         printer.printGrid(grid: solver.grid)
     }
 
-    func testSolveHardHoneycomb11x11() {
+    func testSolveHardHoneycomb11x11() throws {
         // Attempt solving a honeycomb game grid.
         // Game is this one:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/loopy.html#11x11t2:5d4a3a2a4a4c5g34d204a45314d433a2a543a2b5344c4545b5b4a3a4c4b44c34a4a53b3a334a4a3a23a5a5b45543
         let gen = LoopyHoneycombGridGenerator(width: 11, height: 11)
-        gen.loadHints(
+        try gen.loadHints(
             from:
                 "5d4a3a2a4a4c5g34d204a45314d433a2a543a2b5344c4545b5b4a3a4c4b44c34a4a53b3a334a4a3a23a5a5b45543"
         )

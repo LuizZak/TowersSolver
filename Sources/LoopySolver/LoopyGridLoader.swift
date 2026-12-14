@@ -14,7 +14,7 @@ public class LoopyGridLoader {
 
         let generator = type.makeGenerator(width: parsed.width, height: parsed.height)
 
-        generator.loadHints(from: parsed.field)
+        try generator.loadHints(from: parsed.field)
 
         return generator.generate()
     }

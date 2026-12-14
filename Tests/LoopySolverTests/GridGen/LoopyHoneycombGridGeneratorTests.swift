@@ -14,9 +14,9 @@ class LoopyHoneycombGridGeneratorTests: XCTestCase {
         LoopyGridPrinter(bufferWidth: 50, bufferHeight: 34).printGrid(grid: grid)
     }
 
-    func testLoadHints() {
+    func testLoadHints() throws {
         let sut = LoopyHoneycombGridGenerator(width: 5, height: 5)
-        sut.loadHints(from: "55c32b43544b4f22")
+        try sut.loadHints(from: "55c32b43544b4f22")
 
         let grid = sut.generate()
 

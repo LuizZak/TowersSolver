@@ -23,28 +23,6 @@ public class LoopyGreatHexagonGridGenerator: BaseLoopyGridGenerator {
         super.init(facesCount: count)
     }
 
-    static func faceCountForGrid(width: Int, height: Int) -> Int {
-        // To help with type resolution below
-        let positive: (Int) -> Int = { max(0, $0) }
-
-        let facesCount: Int =
-            width * height
-            // square below left
-            + positive(width - 1) / 2
-            + positive(width - 1) * positive(height - 1)
-            // triangle below left
-            + positive(width - 1) * positive(height - 1)
-            // square below hexagon
-            + positive(height - 1) * width
-            // triangle below right
-            + positive(width - 1) * positive(height - 1)
-            // square below right
-            + width / 2
-            + positive(width - 1) * positive(height - 1)
-
-        return facesCount
-    }
-
     public override func generate() -> LoopyGrid {
         let a = greatHexA
         let b = greatHexB
@@ -128,5 +106,27 @@ public class LoopyGreatHexagonGridGenerator: BaseLoopyGridGenerator {
         }
 
         return grid
+    }
+
+    static func faceCountForGrid(width: Int, height: Int) -> Int {
+        // To help with type resolution below
+        let positive: (Int) -> Int = { max(0, $0) }
+
+        let facesCount: Int =
+            width * height
+            // square below left
+            + positive(width - 1) / 2
+            + positive(width - 1) * positive(height - 1)
+            // triangle below left
+            + positive(width - 1) * positive(height - 1)
+            // square below hexagon
+            + positive(height - 1) * width
+            // triangle below right
+            + positive(width - 1) * positive(height - 1)
+            // square below right
+            + width / 2
+            + positive(width - 1) * positive(height - 1)
+
+        return facesCount
     }
 }

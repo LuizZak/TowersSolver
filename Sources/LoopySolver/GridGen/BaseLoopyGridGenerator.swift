@@ -1,3 +1,5 @@
+import MiniLexer
+
 public class BaseLoopyGridGenerator: LoopyGridGenerator {
     var hints: [Int: Int] = [:]
     var facesCount: Int
@@ -10,13 +12,12 @@ public class BaseLoopyGridGenerator: LoopyGridGenerator {
         hints[index] = hint
     }
 
-    // TODO: Refactor to use MiniLexer library for the string parsing
-    public func loadHints(from gameId: String) {
+    public func loadHints(from gameId: String) throws {
         hints = [:]
 
+        var lexer = Lexer(input: gameId)
+
         var emptiesToMake = 0
-        let chars = Array(gameId)
-        var char = 0
         let faces = facesCount
 
         for f in 0..<faces {
@@ -26,26 +27,30 @@ public class BaseLoopyGridGenerator: LoopyGridGenerator {
                 continue
             }
 
-            let charInt = Int(chars[char].unicodeScalars.first!.value)
+            let nextChar = try lexer.next()
 
-            let n = charInt - Int(("0" as UnicodeScalar).value)
-            let n2 = charInt - Int(("A" as UnicodeScalar).value) + 10
+            let charInt = Int(nextChar.value)
+
+            let n = charInt - charValue("0")
+            let n2 = charInt - charValue("A") + 10
 
             if n >= 0 && n < 10 {
                 hints[f] = n
-            }
-            else if n2 >= 10 && n2 < 36 {
+            } else if n2 >= 10 && n2 < 36 {
                 hints[f] = n2
-            }
-            else {
-                let n3 = charInt - Int(("a" as UnicodeScalar).value) + 1
+            } else {
+                let n3 = charInt - charValue("a") + 1
                 emptiesToMake = n3 - 1
             }
-            char += 1
         }
     }
 
     public func generate() -> LoopyGrid {
         fatalError("Must be overridden by subclasses")
     }
+}
+
+@inline(always)
+private func charValue(_ c: UnicodeScalar) -> Int {
+    Int(c.value)
 }
