@@ -118,11 +118,11 @@ public class Solver: GameSolverType {
     /// Also provides a closure that when fed an index, returns a proper (x, y)
     /// coordinates pair for the cell at the given index on the column/row that
     /// it belongs.
-    private func runStepAcrossLines(
+    private func runStepAcrossLines<E>(
         _ step: (
             _ visible: Int, _ towers: [Cell], _ convertCoord: (_ index: Int) -> (x: Int, y: Int)
-        ) throws -> Void
-    ) rethrows {
+        ) throws(E) -> Void
+    ) throws(E) {
         for (x, v) in grid.visibilities.top.enumerated() {
             _setCoord("column \(x + 1) (top)")
 
@@ -172,7 +172,7 @@ public class Solver: GameSolverType {
         // This helps prune search space when working with visibility trees.
 
         runStepAcrossLines { (v, towers, coord) in
-            excludeHints(visible: v, towers: towers) { (i, not) in
+            excludeHints(visible: v, towers: towers) { i, not in
                 let (x, y) = coord(i)
 
                 markCellNot(x: x, y: y, height: not)
@@ -496,7 +496,8 @@ public class Solver: GameSolverType {
             // set within is a set of all distinct cell hints found at that index
             // from all input solution permutations.
             possibleSets =
-                root.permutations(ofVisibleTowers: visible)
+                root
+                .permutations(ofVisibleTowers: visible)
                 .reduce(into: (0..<towers.count).map(Set<Int>.init)) { (res, heights) in
                     for (i, h) in heights.enumerated() {
                         res[i].insert(h)
@@ -532,9 +533,7 @@ public class Solver: GameSolverType {
                     }
 
                     if interactive && descriptive {
-                        let list = Array(diff).sorted().map { h in h.description }.joined(
-                            separator: ", "
-                        )
+                        let list = Array(diff).sorted().map { h in h.description }.joined(separator: ", ")
                         _print(
                             "[\(visible)] At \(_coord): Cell \(i + 1) cannot feature height(s) \(list) since that would result in empty cells elsewhere!"
                         )
@@ -704,7 +703,6 @@ extension Solver {
     /// Returns if no more steps can be performed (either because the game is won
     /// or because the solver failed to solve the puzzle successfully).
     public func step() -> Bool {
-
         // Check if any cell features empty cells (this means we ran out of
         // possibilities for one or more cells)
         if hasEmptySolutionCells() {
@@ -752,7 +750,7 @@ extension Solver {
         // Since when an inconsistency is found the grid is considered completely
         // inconsistent, there's no reason to continue analyzing other lines once
         // we detect an inconsistency in an earlier one.
-        struct Inconsistent: Error {}
+        struct Inconsistent: Error { }
 
         let allHeights = Set(1...grid.size)
 
@@ -808,7 +806,7 @@ extension Solver {
     /// are possible at this point because a cell cannot be filled with any valid
     /// value without duplicating a column/row.
     public func hasEmptySolutionCells() -> Bool {
-        return grid.cells.contains { (cell) -> Bool in
+        return grid.cells.contains { cell in
             switch cell {
             case .empty:
                 return true

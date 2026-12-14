@@ -10,79 +10,73 @@ public class GridGenerator {
 
         grid = Grid(size: parsedGame.width)
 
-        loadHints(parsedGame.field)
+        try loadHints(parsedGame.field)
     }
 
-    public func loadHints(_ gameId: String) {
-        do {
-            var lexer = Lexer(input: gameId)
+    public func loadHints(_ gameId: String) throws {
+        var lexer = Lexer(input: gameId)
 
-            let expectedSideClues = grid.size * 4
+        let expectedSideClues = grid.size * 4
 
-            // Order of side hint loading:
-            // 1. top
-            // 2. bottom
-            // 3. left
-            // 4. right
-            // The indexing in the appropriate arrays is handled by
-            // `Grid.Visibilities`
-            for i in 0..<expectedSideClues {
-                if i > 0 {
-                    try lexer.advance(expectingCurrent: "/")
-                }
-
-                if let hint = try? lexer.consumeInt() {
-                    grid.visibilities[i] = hint
-                } else {
-                    grid.visibilities[i] = 0
-                }
+        // Order of side hint loading:
+        // 1. top
+        // 2. bottom
+        // 3. left
+        // 4. right
+        // The indexing in the appropriate arrays is handled by
+        // `Grid.Visibilities`
+        for i in 0..<expectedSideClues {
+            if i > 0 {
+                try lexer.advance(expectingCurrent: "/")
             }
 
-            if lexer.advanceIf(equals: ",") {
-                var pos = 0
+            if let hint = try? lexer.consumeInt() {
+                grid.visibilities[i] = hint
+            } else {
+                grid.visibilities[i] = 0
+            }
+        }
 
-                while !lexer.isEof() {
-                    let c = try lexer.peek()
-                    let cChar = ascii(for: c)
+        if lexer.advanceIf(equals: ",") {
+            var pos = 0
 
-                    if Lexer.isLowercaseLetter(c) {
-                        pos += cChar - ascii(for: "a") + 1
+            while !lexer.isEof() {
+                let c = try lexer.peek()
+                let cChar = ascii(for: c)
 
-                        try lexer.advance()
-                    } else if c == "_" {
-                        // no-op
-                        try lexer.advance()
-                    } else if Lexer.isDigit(c) {
-                        let val = try lexer.consumeInt()
+                if Lexer.isLowercaseLetter(c) {
+                    pos += cChar - ascii(for: "a") + 1
 
-                        if val < 0 || val > grid.size {
-                            throw Error.invalidGameId
-                        }
-                        if pos >= grid.cells.count {
-                            throw Error.invalidGameId
-                        }
+                    try lexer.advance()
+                } else if c == "_" {
+                    // no-op
+                    try lexer.advance()
+                } else if Lexer.isDigit(c) {
+                    let val = try lexer.consumeInt()
 
-                        let x = pos % grid.size
-                        let y = pos / grid.size
-
-                        grid.markSolved(x: x, y: y, height: val)
-
-                        pos += 1
+                    if val < 0 || val > grid.size {
+                        throw Error.invalidGameId
                     }
-                }
+                    if pos >= grid.cells.count {
+                        throw Error.invalidGameId
+                    }
 
-                if pos != grid.cells.count {
-                    throw Error.invalidGameId
+                    let x = pos % grid.size
+                    let y = pos / grid.size
+
+                    grid.markSolved(x: x, y: y, height: val)
+
+                    pos += 1
                 }
             }
-        } catch {
-            print("Error loading from game id: \(error)")
+
+            if pos != grid.cells.count {
+                throw Error.invalidGameId
+            }
         }
     }
 
     public static func gameId(for grid: Grid) -> String {
-        // 9:3/4//1///3/5/5/3///2//2/4///3/2//2/4/1///5///3/4/3///2/,d3f1f2n7g2i6_8c3h8a7a5f1d
-
         // Visibilities
         let visibilities = grid.visibilities.asArray.map {
             $0 == 0 ? "" : $0.description

@@ -67,6 +67,7 @@ extension GridPrinter {
                 switch grid.cellAt(x: gx, y: gy) {
                 case .empty:
                     break
+
                 case .hint(let set):
                     for (i, h) in set.sorted().enumerated() {
                         let _cx = x + 1 + (i * 2) % (w - 1)
@@ -74,6 +75,7 @@ extension GridPrinter {
 
                         putString(h.description, x: _cx, y: _cy)
                     }
+
                 case .solved(let value):
                     // Draw a small visual representation of the (relative) height
                     var offset = Int((Float(value) / Float(grid.size)) * Float(heights.count) - 1)
@@ -93,6 +95,7 @@ extension GridPrinter {
                             y: originY - 1
                         )
                     }
+
                     if grid.visibilities.bottom[gx] != 0 {
                         putString(
                             grid.visibilities.bottom[gx].description,
