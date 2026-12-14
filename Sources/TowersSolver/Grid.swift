@@ -253,7 +253,6 @@ public enum Cell: Equatable, Sendable {
 }
 
 extension Sequence where Iterator.Element == Cell {
-
     /// Returns `true` if all towers in this sequence have a solution assigned.
     public func areSolved() -> Bool {
         return !contains(where: { !$0.hasSolution })

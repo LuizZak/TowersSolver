@@ -417,6 +417,7 @@ public class Solver: GameSolverType {
                         "[\(visible)] At \(_coord): Sole hint \(hints.first!) is the only solution for cell at \(i + 1)!"
                     )
                 }
+
             default:
                 break
             }
@@ -433,6 +434,7 @@ public class Solver: GameSolverType {
             switch cell {
             case .solved(let value):
                 available.remove(value)
+
             default:
                 continue
             }
@@ -443,6 +445,7 @@ public class Solver: GameSolverType {
                 switch cell {
                 case .hint(let hints):
                     return hints.contains(hint)
+
                 default:
                     return false
                 }
@@ -487,8 +490,7 @@ public class Solver: GameSolverType {
             possibleSets = (0..<towers.count).map {
                 root.possibleSolutionHeights(at: $0)
             }
-        }
-        else {
+        } else {
             // Create an array containing sets where each index represents the
             // tower that is 'that-index' distance away from the edge, and each
             // set within is a set of all distinct cell hints found at that index
@@ -738,7 +740,6 @@ extension Solver {
 
 // MARK: - Consistency check methods
 extension Solver {
-
     /// Returns if all visibility hints on the corners of the grid are consistent
     /// with the visibility of the rows and columns, and each row/column has the
     /// precise count of tower heights (or doesn't have repeats, in case they are
@@ -759,12 +760,14 @@ extension Solver {
             // Detect earlier inconsistency by checking current solution rows
             try runStepAcrossLines { (v, towers, coord) in
                 let heights = towers.solutionHeights()
+                let nonZeroHeights = heights.filter { $0 != 0 }
 
                 // Quick check for duplicates (except 0, which represents a
                 // non-solved cell)
                 let dict =
-                    Dictionary(grouping: heights.filter { $0 != 0 }, by: { $0 })
+                    Dictionary(grouping: nonZeroHeights, by: { $0 })
                     .mapValues({ $0.count })
+
                 if dict.values.contains(where: { $0 > 1 }) {
                     throw Inconsistent()
                 }
@@ -776,7 +779,7 @@ extension Solver {
                     // missing (any other solution would be able to at least keep
                     // the visible tower count, and at most increase it by only
                     // one)
-                    if v > 0 && countIncreases(in: heights.filter { $0 != 0 }) > v {
+                    if v > 0 && countIncreases(in: nonZeroHeights) > v {
                         throw Inconsistent()
                     }
 
@@ -809,11 +812,37 @@ extension Solver {
             switch cell {
             case .empty:
                 return true
+
             case .hint(let h) where h.count == 0:
                 return true
+
             default:
                 return false
             }
         }
     }
+}
+
+/// Counts the number of non-sequential maximum number increases found on a given
+/// array of integers.
+///
+/// From the first index, traverses down the list and counts the number of times
+/// a larger integer than the largest so far is found.
+///
+/// Always returns `>= 1`, as the first index is counted as an increase as well
+/// (increase from -infinity)
+func countIncreases<T: Comparable>(in list: [T]) -> Int {
+    guard var smallest = list.first else {
+        return 1
+    }
+
+    var bumps = 1
+    for item in list {
+        if item > smallest {
+            smallest = item
+            bumps += 1
+        }
+    }
+
+    return bumps
 }

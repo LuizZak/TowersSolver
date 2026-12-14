@@ -83,18 +83,6 @@ struct TowerVisibilityNode: Sendable {
         }
     }
 
-    /// Gets the maximum number of towers that can be seen from the permutation
-    /// set off of this tree node, including the node itself (if not -1)
-    func maxVisible() -> Int {
-        return countIncreases(in: sortedAscending())
-    }
-
-    /// Gets the minimum number of towers that can be seen from the permutation
-    /// set off of this tree node, including the node itself (if not -1)
-    func minVisible() -> Int {
-        return countIncreases(in: sortedDescending())
-    }
-
     /// From all valid possibilities represented by this tree, returns all the
     /// possible values at a given index (depth on the tree)
     func possibleSolutionHeights(at index: Int) -> Set<Int> {
@@ -149,30 +137,6 @@ struct TowerVisibilityNode: Sendable {
 
         return cur
     }
-
-    /// Returns a list of integers that represent the permutation that has the
-    /// highest number of visible towers in sequence.
-    func sortedAscending() -> [Int] {
-        let perms =
-            permutations()
-            .sorted(by: { (config1, config2) -> Bool in
-                countIncreases(in: config1) < countIncreases(in: config2)
-            })
-
-        return perms.last ?? []
-    }
-
-    /// Returns a list of integers that represent the permutation that has the
-    /// lowest number of visible towers in sequence.
-    func sortedDescending() -> [Int] {
-        let perms =
-            permutations()
-            .sorted(by: { (config1, config2) -> Bool in
-                return countIncreases(in: config1) > countIncreases(in: config2)
-            })
-
-        return perms.last ?? []
-    }
 }
 
 extension TowerVisibilityNode {
@@ -217,13 +181,16 @@ extension TowerVisibilityNode {
             switch cell {
             case .empty:
                 return cell
+
             case .hint(let heights):
                 let newHeights = heights.filter(heightTest)
                 return Cell.fromHeights(newHeights)
+
             case .solved(let height):
                 if heightTest(height) {
                     return cell
                 }
+
                 return .empty
             }
         }
@@ -233,34 +200,12 @@ extension TowerVisibilityNode {
         switch cell {
         case .solved(let h):
             return [h]
+
         case .hint(let h):
             return h
+
         case .empty:
             return []
         }
     }
-}
-
-/// Counts the number of non-sequential maximum number increases found on a given
-/// array of integers.
-///
-/// From the first index, traverses down the list and counts the number of times
-/// a larger integer than the largest so far is found.
-///
-/// Always returns `>= 1`, as the first index is counted as an increase as well
-/// (increase from -infinity)
-func countIncreases<T: Comparable>(in list: [T]) -> Int {
-    guard var smallest = list.first else {
-        return 1
-    }
-
-    var bumps = 1
-    for item in list {
-        if item > smallest {
-            smallest = item
-            bumps += 1
-        }
-    }
-
-    return bumps
 }
