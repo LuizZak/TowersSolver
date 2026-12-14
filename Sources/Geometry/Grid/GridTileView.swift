@@ -141,6 +141,11 @@ extension GridTileView: Collection {
     }
 
     @inlinable
+    public var count: Int {
+        length
+    }
+
+    @inlinable
     public subscript(position: Int) -> Grid.TileType {
         switch source {
         case .singleTile(let coord):
@@ -247,5 +252,11 @@ extension GridTileView: BidirectionalCollection {
     @inlinable
     public func index(before i: Int) -> Int {
         i - 1
+    }
+}
+
+extension GridTileView: RandomAccessCollection {
+    public func index(_ i: Int, offsetBy distance: Int) -> Int {
+        i + distance
     }
 }

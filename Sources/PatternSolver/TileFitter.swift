@@ -1,6 +1,4 @@
-class TileFitter {
-    typealias TileList = [PatternTile]
-
+class TileFitter<TileList: BidirectionalCollection<PatternTile>> where TileList.Index == Int {
     private let hint: PatternGrid.RunsHint
     private let tiles: TileList
     private var runs: [RunEntry]
