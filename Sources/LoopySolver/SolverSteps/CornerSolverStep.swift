@@ -137,7 +137,7 @@ private class InternalSolver {
         // are mandatorily part of the solution, since they are common in the two
         // solution scenarios.
         //
-        // For example, in the grid bellow, the `2` cell at the corner can be
+        // For example, in the grid below, the `2` cell at the corner can be
         // solved by either passing the loopy line inside or outside its edges,
         // and in both situations the only escape path for the line is through
         // the top-left and bottom-right edges:

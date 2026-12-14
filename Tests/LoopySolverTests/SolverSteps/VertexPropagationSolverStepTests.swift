@@ -73,7 +73,7 @@ class VertexPropagationSolverStepTests: XCTestCase {
         //
         // The solver should be able to detect that propagating the guaranteed
         // exit vertex on the '1' hint should result in a cascading effect on the
-        // '1' hint bellow:
+        // '1' hint below:
         //
         //     •───•───•
         //   1 |   |   |
@@ -314,24 +314,24 @@ class VertexPropagationSolverStepTests: XCTestCase {
     func testApplyToGrid_invalidEdgeMarksBug() {
         // Test grid is an excerpt from the 10x10 Honeycomb Solver test:
         //
-        //   •───•       •───•       •───•       •───•  
-        //  /     \     /     \     /     \     /     \ 
+        //   •───•       •───•       •───•       •───•
+        //  /     \     /     \     /     \     /     \
         // •       •───•   4   •───•   2   •───•   4   •
-        //  \     /     \     /     \     /     \     / 
-        //   •───•   3   •───•       •───•   2   •───•  
-        //  /     \     /     \     /     \     /     \ 
+        //  \     /     \     /     \     /     \     /
+        //   •───•   3   •───•       •───•   2   •───•
+        //  /     \     /     \     /     \     /     \
         // •   4   •───•       •───•       •───•       •
-        //  \     /     \     /                 \     / 
-        //   •───•   4   •───•   2   •   •   3   •/──•\ 
+        //  \     /     \     /                 \     /
+        //   •───•   4   •───•   2   •   •   3   •/──•\
         //  /     \     /     \                 //    \\
         // •   4   •───•   4   •   •   2   •═══•/      •
         //  \     /     \     /           //          //
-        //   •───•       •───•   2   •/══•/  4   •/══•/ 
-        //  /     \     /     \     //          //      
+        //   •───•       •───•   2   •/══•/  4   •/══•/
+        //  /     \     /     \     //          //
         // •   4   •───•   4   •   •\  4   •═══•/      •
-        //  \     /     \     /     \\    //            
-        //   •───•       •───•       •/  •\  3   •   •  
-        //        \     /     \     //    \\            
+        //  \     /     \     /     \\    //
+        //   •───•       •───•       •/  •\  3   •   •
+        //        \     /     \     //    \\
         //         •───•       •───•/      •   •
         let gen = LoopyHoneycombGridGenerator(width: 7, height: 4)
         // Row 0
@@ -382,7 +382,7 @@ class VertexPropagationSolverStepTests: XCTestCase {
 
         // Act
         let result = sut.apply(to: controller.grid, delegate)
-        
+
         // Assert
         let edgesForFace: (_ x: Int, _ y: Int) -> [Edge.Id] = {
             let id = gen.faceId(atX: $0, y: $1)

@@ -24,7 +24,7 @@ public class LoopyGreatHexagonGridGenerator: BaseLoopyGridGenerator {
     }
 
     static func faceCountForGrid(width: Int, height: Int) -> Int {
-        // To help with type resolution bellow
+        // To help with type resolution below
         let positive: (Int) -> Int = { max(0, $0) }
 
         let facesCount: Int =

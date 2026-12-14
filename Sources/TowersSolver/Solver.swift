@@ -335,7 +335,7 @@ public class Solver: GameSolverType {
         // the positions before the tallest tower must be a sequence of shortest
         // to N-1 tall tower, because that's the only way to solve those positions:
         //
-        // On the case bellow, the missing tower heights are 1 and 2:
+        // On the case below, the missing tower heights are 1 and 2:
         //
         // 3: - - 5 3 4
         //
@@ -746,7 +746,7 @@ extension Solver {
     /// not fully solved yet.)
     public func isConsistent() -> Bool {
         // Using `throw` to skip working on all lines, instead of simply returning
-        // within `runStepAcrossLines` bellow, which would skip to the next line
+        // within `runStepAcrossLines` below, which would skip to the next line
         // and do the work again for that line.
         //
         // Since when an inconsistency is found the grid is considered completely

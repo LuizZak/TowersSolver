@@ -1,5 +1,5 @@
 /// Analyzes grid configurations where a tile is flanked by end points such as
-/// bellow:
+/// below:
 ///
 ///                    ...
 ///    ─┼───────┼───┼───┼───────┼───┼───┼─

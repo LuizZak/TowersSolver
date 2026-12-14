@@ -3,7 +3,7 @@ import XCTest
 @testable import LoopySolver
 
 class InsideOutsideSolverStepTests: XCTestCase {
-    
+
     var sut: InsideOutsideSolverStep!
     var delegate: SolverStepDelegate!
 
@@ -33,7 +33,7 @@ class InsideOutsideSolverStepTests: XCTestCase {
         //
         // Result should be a grid where the marked edge in the center is disabled
         // to account for the fact that its top/bottom faces are both part of the
-        // 'outside' of the loop due to neighboring 'inside' faces up and bellow
+        // 'outside' of the loop due to neighboring 'inside' faces up and below
         let gridGen = LoopySquareGridGen(width: 3, height: 4)
         let controller = LoopyGridController(grid: gridGen.generate())
         controller.setEdges(state: .marked, forFace: 1, edgeIndices: [0, 2])
@@ -68,7 +68,7 @@ class InsideOutsideSolverStepTests: XCTestCase {
         //
         // Result should be a grid where the marked edge in the center is disabled
         // to account for the fact that its top/bottom faces are both part of the
-        // 'outside' of the loop due to neighboring 'inside' faces up and bellow
+        // 'outside' of the loop due to neighboring 'inside' faces up and below
         let gridGen = LoopySquareGridGen(width: 3, height: 4)
         let controller = LoopyGridController(grid: gridGen.generate())
         controller.setEdges(state: .marked, forFace: 1, edgeIndices: [0])
@@ -268,7 +268,7 @@ class InsideOutsideSolverStepTests: XCTestCase {
         let printer = LoopyGridPrinter(squareGridColumns: 2, rows: 3, printFaceIndices: true)
         printer.printGrid(grid: result)
     }
-    
+
     // Following two tests from InvalidLoopClosingDetectionSolverStep
 
     func testApplyToGrid_extendIncompleteLoop() {
