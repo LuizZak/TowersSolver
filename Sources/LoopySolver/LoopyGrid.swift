@@ -1,172 +1,6 @@
 import Commons
 @_exported import Geometry
 
-@usableFromInline
-final class BackingLoopyGrid: Equatable {
-    typealias VertexType = Vertex
-    typealias EdgeType = Edge
-    typealias FaceId = Face.Id
-    typealias EdgeId = Edge.Id
-
-    @usableFromInline
-    var _markedEdgesPerVertex: [Int] = []
-    @usableFromInline
-    var _edgesConnectedToEdge: [Edge.Id: [Edge.Id]] = [:]
-    @usableFromInline
-    var _edgesPerVertex: [[Edge.Id]] = []
-    @usableFromInline
-    var _nonDisabledEdgesPerVertex: [[Edge.Id]] = []
-    @usableFromInline
-    var _facesPerVertex: [[Face.Id]] = []
-    @usableFromInline
-    var _facesPerEdge: [[Face.Id]] = []
-    @usableFromInline
-    var _faceIsSolved: [Bool] = []
-    @usableFromInline
-    var _ignoringDisabledEdges: Bool = false
-
-    /// Sequence of single-edge runs currently known
-    var _edgeRuns: [[Edge.Id]] = []
-
-    @usableFromInline
-    var edges: [Edge] = [] {
-        didSet {
-            clearCaches()
-        }
-    }
-    @usableFromInline
-    var faces: [Face] = [] {
-        didSet {
-            clearCaches()
-        }
-    }
-    @usableFromInline
-    var vertices: [Vertex] = [] {
-        didSet {
-            clearCaches()
-        }
-    }
-    @usableFromInline
-    var edgeIds: [Edge.Id] = [] {
-        didSet {
-            clearCaches()
-        }
-    }
-    @usableFromInline
-    var faceIds: [Face.Id] = [] {
-        didSet {
-            clearCaches()
-        }
-    }
-
-    @usableFromInline
-    var lastIsConsistentResult: Bool?
-
-    @usableFromInline
-    init(
-        edges: [Edge],
-        faces: [Face],
-        vertices: [Vertex],
-        edgeIds: [Edge.Id],
-        faceIds: [Face.Id],
-        lastIsConsistentResult: Bool?
-    ) {
-
-        self.edges = edges
-        self.faces = faces
-        self.vertices = vertices
-        self.edgeIds = edgeIds
-        self.faceIds = faceIds
-        self.lastIsConsistentResult = lastIsConsistentResult
-    }
-
-    @usableFromInline
-    init() {
-        edges = []
-        faces = []
-        vertices = []
-        edgeIds = []
-        faceIds = []
-        lastIsConsistentResult = nil
-    }
-
-    @usableFromInline
-    func makeCopy() -> BackingLoopyGrid {
-        let copy =
-            BackingLoopyGrid(
-                edges: edges,
-                faces: faces,
-                vertices: vertices,
-                edgeIds: edgeIds,
-                faceIds: faceIds,
-                lastIsConsistentResult: lastIsConsistentResult
-            )
-
-        copy._markedEdgesPerVertex = _markedEdgesPerVertex
-        copy._edgesConnectedToEdge = _edgesConnectedToEdge
-        copy._edgesPerVertex = _edgesPerVertex
-        copy._nonDisabledEdgesPerVertex = _nonDisabledEdgesPerVertex
-        copy._facesPerVertex = _facesPerVertex
-        copy._facesPerEdge = _facesPerEdge
-        copy._faceIsSolved = _faceIsSolved
-        copy._ignoringDisabledEdges = _ignoringDisabledEdges
-        copy._edgeRuns = _edgeRuns
-
-        return copy
-    }
-
-    @usableFromInline
-    func clearCaches() {
-        lastIsConsistentResult = nil
-    }
-
-    @usableFromInline
-    func updateEdge(_ index: Int, _ newEdge: Edge) {
-        let previous = edges[index]
-        let new = newEdge
-
-        if edges[index] == newEdge {
-            return
-        }
-
-        switch (previous.state, new.state) {
-        case (.marked, .marked):
-            break
-
-        case (.marked, _):
-            _markedEdgesPerVertex[new.start] -= 1
-            _markedEdgesPerVertex[new.end] -= 1
-
-        case (_, .marked):
-            _markedEdgesPerVertex[new.start] += 1
-            _markedEdgesPerVertex[new.end] += 1
-
-        default:
-            break
-        }
-
-        if previous.state.isEnabled && !new.state.isEnabled {
-            _nonDisabledEdgesPerVertex[new.start].removeAll(where: { $0.edgeIndex == index })
-            _nonDisabledEdgesPerVertex[new.end].removeAll(where: { $0.edgeIndex == index })
-        }
-        else if !previous.state.isEnabled && new.state.isEnabled {
-            _nonDisabledEdgesPerVertex[new.start].append(EdgeId(index))
-            _nonDisabledEdgesPerVertex[new.end].append(EdgeId(index))
-        }
-
-        edges[index] = newEdge
-    }
-
-    @usableFromInline
-    static func == (lhs: BackingLoopyGrid, rhs: BackingLoopyGrid) -> Bool {
-        return lhs.edges == rhs.edges
-            && lhs.faces == rhs.faces
-            && lhs.vertices == rhs.vertices
-            && lhs.edgeIds == rhs.edgeIds
-            && lhs.faceIds == rhs.faceIds
-    }
-}
-
 /// A grid for a loopy game.
 /// Consists of a collection of vertices laid on a grid, connected with edges
 /// forming faces.
@@ -466,7 +300,7 @@ public struct LoopyGrid: Equatable, PolygonGraph {
 
     /// With a given face reference, apply a set of changes to the matching face.
     /// Changes block is not called, in case face is not found within this grid.
-    public mutating func withFace(_ face: FaceReferenceConvertible, changes: (inout Face) -> Void) {
+    public mutating func withFace(_ face: some FaceReferenceConvertible, changes: (inout Face) -> Void) {
         changes(&faces[face.id.value])
 
         _updateFaceResolved(face)
@@ -480,7 +314,7 @@ public struct LoopyGrid: Equatable, PolygonGraph {
     /// With a given edge reference, apply a set of changes to the matching edge.
     /// Changes block is not called, in case edge is not found within this grid.
     @inlinable
-    public mutating func withEdge<E: EdgeReferenceConvertible>(_ edge: E, changes: (inout Edge) -> Void) {
+    public mutating func withEdge(_ edge: some EdgeReferenceConvertible, changes: (inout Edge) -> Void) {
         let index = edge.edgeIndex
         let previous = edges[index]
         var new = previous
@@ -609,25 +443,6 @@ public struct LoopyGrid: Equatable, PolygonGraph {
         return .init(faces.count - 1)
     }
 
-    /// Returns a matching Edge Id for a given edge.
-    /// Returns `nil`, in case the edge is not found within this graph.
-    ///
-    /// This method uses only the edge's start and end indices and ignores any
-    /// other metadata associated with the edge.
-    @inlinable
-    public func edgeId(forEdge edge: EdgeReferenceConvertible) -> Edge.Id? {
-        return Edge.Id(edge.edgeIndex)
-    }
-
-    /// Returns a matching Face Id for a given face.
-    /// Returns `nil`, in case the face is not found within this graph.
-    ///
-    /// This method uses only the face's vertex array to figure out equality.
-    @inlinable
-    public func faceId(forFace face: FaceReferenceConvertible) -> Face.Id {
-        return face.id
-    }
-
     /// Gets the edge with a given id on this grid.
     ///
     /// - precondition: id is contained within this loopy grid
@@ -641,23 +456,21 @@ public struct LoopyGrid: Equatable, PolygonGraph {
 extension LoopyGrid {
     /// Sets the state of the given edges on this loopy grid.
     @inlinable
-    public mutating func setEdges<S: Sequence>(state: Edge.State, forEdges edges: S) where S.Element == EdgeId {
-        for edge in edges {
-            withEdge(edge) {
-                $0.state = state
-            }
+    public mutating func setEdges(state: Edge.State, forEdges edges: some Sequence<EdgeId>) {
+        for edgeId in edges {
+            setEdge(state: state, forEdge: edgeId)
         }
     }
 
     /// Sets the state of the given edges on this loopy grid.
     @inlinable
-    public mutating func setEdges<S: Sequence>(
+    public mutating func setEdges(
         state: Edge.State,
-        forEdges edges: S,
+        forEdges edges: some Sequence<EdgeId>,
         where predicate: (Edge) -> Bool
-    ) where S.Element == EdgeId {
-        for edge in edges {
-            withEdge(edge) {
+    ) {
+        for edgeId in edges {
+            withEdge(edgeId) {
                 if predicate($0) {
                     $0.state = state
                 }
@@ -667,13 +480,13 @@ extension LoopyGrid {
 
     /// Sets the state of the edges of a given face on this loopy grid.
     @inlinable
-    public mutating func setEdges(state: Edge.State, forFace face: FaceReferenceConvertible) {
+    public mutating func setEdges(state: Edge.State, forFace face: some FaceReferenceConvertible) {
         setEdges(state: state, forEdges: edges(forFace: face.id))
     }
 
     /// Sets the edge state for a given edge on this LoopyGrid
     @inlinable
-    public mutating func setEdge(state: Edge.State, forEdge edge: EdgeReferenceConvertible) {
+    public mutating func setEdge(state: Edge.State, forEdge edge: some EdgeReferenceConvertible) {
         withEdge(edge) {
             $0.state = state
         }
@@ -692,15 +505,15 @@ extension LoopyGrid {
 
     /// Returns a list of vertex indices that make up a face.
     @inlinable
-    public func vertices(forFace face: FaceReferenceConvertible) -> [Int] {
+    public func vertices(forFace face: some FaceReferenceConvertible) -> [Int] {
         return faces[face.id.value].indices
     }
 
     /// Returns the shared vertices between two faces.
     @inlinable
     public func sharedVertices(
-        between first: FaceReferenceConvertible,
-        _ second: FaceReferenceConvertible
+        between first: some FaceReferenceConvertible,
+        _ second: some FaceReferenceConvertible
     ) -> [Int] {
         let first = faces[first.id.value]
         let second = faces[second.id.value]
@@ -718,12 +531,7 @@ extension LoopyGrid {
 // MARK: - Edge querying methods
 extension LoopyGrid {
     @inlinable
-    internal func edgeReferenceFrom<E: EdgeReferenceConvertible>(_ edge: E) -> Edge {
-        return edges[edge.edgeIndex]
-    }
-
-    @inlinable
-    internal func edgeReferenceFrom(_ edge: EdgeReferenceConvertible) -> Edge {
+    internal func edgeReferenceFrom(_ edge: some EdgeReferenceConvertible) -> Edge {
         return edges[edge.edgeIndex]
     }
 
@@ -742,20 +550,14 @@ extension LoopyGrid {
 
     /// Returns the state of a given edge reference
     @inlinable
-    public func edgeState<E: EdgeReferenceConvertible>(forEdge edge: E) -> Edge.State {
-        let edge = edgeReferenceFrom(edge)
-        return edge.state
-    }
-
-    @inlinable
-    public func edgeState(forEdge edge: EdgeReferenceConvertible) -> Edge.State {
+    public func edgeState(forEdge edge: some EdgeReferenceConvertible) -> Edge.State {
         let edge = edgeReferenceFrom(edge)
         return edge.state
     }
 
     /// Returns `true` if a given edge starts or ends at a given vertex.
     @inlinable
-    public func edgeSharesVertex(_ edge: EdgeReferenceConvertible, vertex: Int) -> Bool {
+    public func edgeSharesVertex(_ edge: some EdgeReferenceConvertible, vertex: Int) -> Bool {
         let edge = edgeReferenceFrom(edge)
         return edge.sharesVertex(vertex)
     }
@@ -764,8 +566,8 @@ extension LoopyGrid {
     /// Comparison ignores order of vertices between edges.
     @inlinable
     public func edgesMatchVertices(
-        _ first: EdgeReferenceConvertible,
-        _ second: EdgeReferenceConvertible
+        _ first: some EdgeReferenceConvertible,
+        _ second: some EdgeReferenceConvertible
     ) -> Bool {
         let first = first.edgeIndex
         let second = second.edgeIndex
@@ -818,7 +620,7 @@ extension LoopyGrid {
 
     /// Returns an array of all edges that are connected to a given edge.
     @inlinable
-    public func edgesConnected(to edge: EdgeReferenceConvertible) -> [Edge.Id] {
+    public func edgesConnected(to edge: some EdgeReferenceConvertible) -> [Edge.Id] {
         let index = edge.edgeIndex
         let id = Edge.Id(index)
 
@@ -833,8 +635,8 @@ extension LoopyGrid {
 
     /// Returns an array of all edges that enclose a face with a given id.
     @inlinable
-    public func edges(forFace face: Face.Id) -> [Edge.Id] {
-        let face = faces[face.id.value]
+    public func edges(forFace faceId: some FaceReferenceConvertible) -> [Edge.Id] {
+        let face = faces[faceId.id.value]
         return face.localToGlobalEdges
     }
 
@@ -842,24 +644,9 @@ extension LoopyGrid {
     /// If the two faces do not share an edge, nil is returned, instead.
     @inlinable
     public func sharedEdge(
-        between first: FaceId,
-        _ second: FaceId
+        between first: some FaceReferenceConvertible,
+        _ second: some FaceReferenceConvertible
     ) -> Edge.Id? {
-
-        let face1 = faces[first.id.value]
-        let face2 = faces[second.id.value]
-
-        return face1.localToGlobalEdges.first(where: face2.localToGlobalEdges.contains)
-    }
-
-    /// Returns the edge ID of the shared edge between two faces.
-    /// If the two faces do not share an edge, nil is returned, instead.
-    @inlinable
-    public func sharedEdge(
-        between first: FaceReferenceConvertible,
-        _ second: FaceReferenceConvertible
-    ) -> Edge.Id? {
-
         let face1 = faces[first.id.value]
         let face2 = faces[second.id.value]
 
@@ -913,13 +700,13 @@ extension LoopyGrid {
     ///
     /// Non-hinted faces are always considered to be 'solved'.
     @inlinable
-    public func isFaceSolved(_ faceId: FaceReferenceConvertible) -> Bool {
+    public func isFaceSolved(_ faceId: some FaceReferenceConvertible) -> Bool {
         return _faceIsSolved[faceId.id.value]
     }
 
     /// Returns an array of vertices that make up a specified polygon face
     @inlinable
-    public func polygonFor(face: FaceReferenceConvertible) -> [Vertex] {
+    public func polygonFor(face: some FaceReferenceConvertible) -> [Vertex] {
         let face = faces[face.id.value]
         return face.indices.map { vertices[$0] }
     }
@@ -933,13 +720,13 @@ extension LoopyGrid {
     /// Returns an array of faces within this grid that share a common edge.
     /// Either one or two faces share a common edge at all times.
     @inlinable
-    public func facesSharing(edge: EdgeReferenceConvertible) -> [FaceId] {
+    public func facesSharing(edge: some EdgeReferenceConvertible) -> [FaceId] {
         return _facesPerEdge[edge.edgeIndex]
     }
 
     /// Returns an array of faces that share an edge with a given face.
     @inlinable
-    public func facesEdgeAdjacent(to face: FaceReferenceConvertible) -> Set<FaceId> {
+    public func facesEdgeAdjacent(to face: some FaceReferenceConvertible) -> Set<FaceId> {
         var result: Set<FaceId> = []
 
         for edge in edges(forFace: face) {
@@ -956,7 +743,7 @@ extension LoopyGrid {
     /// Returns an array of faces that share a vertex, but not an edge, with a given
     /// face.
     @inlinable
-    public func facesVertexAdjacent(to face: FaceReferenceConvertible) -> Set<FaceId> {
+    public func facesVertexAdjacent(to face: some FaceReferenceConvertible) -> Set<FaceId> {
         var result: Set<FaceId> = []
 
         for vertex in vertices(forFace: face) {
@@ -972,7 +759,7 @@ extension LoopyGrid {
 
     /// Returns an array of all edges of a face on a grid that are not shared with
     /// any other face.
-    public func nonSharedEdges(forFace face: FaceReferenceConvertible) -> [EdgeId] {
+    public func nonSharedEdges(forFace face: some FaceReferenceConvertible) -> [EdgeId] {
         return edges(forFace: face.id).filter { edge in
             facesSharing(edge: edge) == [face.id]
         }
@@ -1020,10 +807,9 @@ extension LoopyGrid {
     /// Returns `true` if two given faces share a common edge.
     @inlinable
     public func facesShareEdge(
-        _ face1: FaceReferenceConvertible,
-        _ face2: FaceReferenceConvertible
+        _ face1: some FaceReferenceConvertible,
+        _ face2: some FaceReferenceConvertible
     ) -> Bool {
-
         let face1 = faces[face1.id.value]
         let face2 = faces[face2.id.value]
 
@@ -1038,7 +824,7 @@ extension LoopyGrid {
     /// that a loopy line would have to pass through to solve the face, taking in
     /// consideration its hint and pre-existing marked/disabled edges.
     @inlinable
-    public func permuteSolutionsAsEdges(forFace face: FaceReferenceConvertible) -> [Set<EdgeId>] {
+    public func permuteSolutionsAsEdges(forFace face: some FaceReferenceConvertible) -> [Set<EdgeId>] {
         let faceEdges = edges(forFace: face)
 
         var markedEdges: Set<EdgeId> = []
@@ -1063,10 +849,8 @@ extension LoopyGrid {
             return [markedEdges]
         }
 
-        let vertices = vertices(forFace: face)
-
         var edgesPerVertex: [Int: [EdgeId]] = [:]
-        for vertex in vertices {
+        for vertex in vertices(forFace: face) {
             edgesPerVertex[vertex] = edgesSharing(vertexIndex: vertex)
         }
 
@@ -1078,23 +862,14 @@ extension LoopyGrid {
 
             // Ensure that lines are not continued into dead ends, or turns into
             // a 3-point star in one of the vertices
-            for vertex in vertices {
-                guard let e = edgesPerVertex[vertex] else {
+            for (vertex, vertexEdges) in edgesPerVertex {
+                // A vertex of degree 2 needs either none or both edges marked
+                // at the same time.
+                if vertexEdges.count == 2 && vertexEdges.isCount(1, where: edges.contains) {
                     return false
                 }
 
-                // A vertex of degree 2 needs either none or both edges marked
-                // at the same time.
-                if e.count == 2 {
-                    // Shortcut for checking if only one edge is active
-                    if edges.contains(e[0]) != edges.contains(e[1]) {
-                        return false
-                    }
-                }
-
-                // 3-point star
-                let allEdges = self.edgesSharing(vertexIndex: vertex)
-                let markedEdgesOnCopy = allEdges.count(where: {
+                let markedEdgesOnCopy = vertexEdges.count(where: {
                     if !faceEdges.contains($0) {
                         return edgeState(forEdge: $0).isMarked
                     } else {
@@ -1102,46 +877,39 @@ extension LoopyGrid {
                     }
                 })
 
-                if self.markedEdges(forVertex: vertex) <= 2 && markedEdgesOnCopy > 2 {
-                    return false
-                }
+                if markedEdgesOnCopy > 0 {
+                    // 3-point star
+                    if markedEdgesOnCopy > 2 && self.markedEdges(forVertex: vertex) <= 2 {
+                        return false
+                    }
 
-                // Loop was cut off on edge of the face - i.e. a vertex with
-                // degree 1 was found
-                if
-                    markedEdgesOnCopy > 0,
-                    edgesPerVertex[vertex]?.isCount(1, where: {
-                        if !faceEdges.contains($0) {
-                            return edgeState(forEdge: $0).isEnabled
-                        } else {
-                            return edges.contains($0)
-                        }
-                    }) == true
-                {
-                    return false
-                }
-
-                // A vertex of degree 2 needs either none or both edges marked
-                // at the same time.
-                let isDegree2Face = e.isCount(2, where: {
-                    edges.contains($0) && faceEdges.contains($0)
-                })
-
-                if isDegree2Face && e.isCount(1, where: edges.contains) {
-                    return false
+                    // Loop was cut off on edge of the face - i.e. a vertex with
+                    // degree 1 was found
+                    if
+                        vertexEdges.isCount(1, where: {
+                            if !faceEdges.contains($0) {
+                                return edgeState(forEdge: $0).isEnabled
+                            } else {
+                                return edges.contains($0)
+                            }
+                        })
+                    {
+                        return false
+                    }
                 }
             }
 
             return true
         }
 
-        var result: Set<Set<EdgeId>> = []
+        var result: [Set<EdgeId>] = []
+        var seenSets: Set<Set<EdgeId>> = []
 
         // Recursive permutation that flip-flops the presence of an edge on a
         // set.
-        func permute(at index: Int, current: inout Set<EdgeId>) {
-            if isValidSolve(current) {
-                result.insert(current)
+        func permute(at index: Int) {
+            if seenSets.insert(markedEdges).inserted && isValidSolve(markedEdges) {
+                result.append(markedEdges)
             }
 
             if index >= edgesToPermute.count {
@@ -1149,25 +917,25 @@ extension LoopyGrid {
             }
 
             let edge = edgesToPermute[index]
-            permute(at: index + 1, current: &current)
-            current.insert(edge)
-            permute(at: index + 1, current: &current)
-            current.remove(edge)
+            permute(at: index + 1)
+            markedEdges.insert(edge)
+            permute(at: index + 1)
+            markedEdges.remove(edge)
         }
 
-        permute(at: 0, current: &markedEdges)
+        permute(at: 0)
 
-        return Array(result)
+        return result
     }
 
     // MARK: Internals
 
     @usableFromInline
-    internal mutating func _updateFaceResolved(_ faceId: FaceReferenceConvertible) {
+    internal mutating func _updateFaceResolved(_ faceId: some FaceReferenceConvertible) {
         _faceIsSolved[faceId.id.value] = _internalIsFaceSolved(faceId)
     }
 
-    private func _internalIsFaceSolved(_ faceId: FaceReferenceConvertible) -> Bool {
+    private func _internalIsFaceSolved(_ faceId: some FaceReferenceConvertible) -> Bool {
         let face = faces[faceId.id.value]
 
         guard let hint = face.hint else {
@@ -1212,7 +980,7 @@ extension LoopyGrid {
     ///
     /// Neighboring networks are considered for edges that are closed (`.marked`)
     /// only.
-    func neighboringNetworksFor<S: Sequence>(_ faces: S) -> [PolygonGraphSubset<Self>] where S.Element == FaceId {
+    func neighboringNetworksFor(_ faces: some Sequence<FaceId>) -> [PolygonGraphSubset<Self>] {
         let initialFaces: Set<FaceId> = Set(faces)
 
         var result: [PolygonGraphSubset<Self>] = []
@@ -1231,5 +999,161 @@ extension LoopyGrid {
         }
 
         return result
+    }
+}
+
+@usableFromInline
+final class BackingLoopyGrid: Equatable {
+    typealias VertexType = Vertex
+    typealias EdgeType = Edge
+    typealias FaceId = Face.Id
+    typealias EdgeId = Edge.Id
+
+    @usableFromInline
+    var _markedEdgesPerVertex: [Int] = []
+    @usableFromInline
+    var _edgesConnectedToEdge: [Edge.Id: [Edge.Id]] = [:]
+    @usableFromInline
+    var _edgesPerVertex: [[Edge.Id]] = []
+    @usableFromInline
+    var _nonDisabledEdgesPerVertex: [[Edge.Id]] = []
+    @usableFromInline
+    var _facesPerVertex: [[Face.Id]] = []
+    @usableFromInline
+    var _facesPerEdge: [[Face.Id]] = []
+    @usableFromInline
+    var _faceIsSolved: [Bool] = []
+    @usableFromInline
+    var _ignoringDisabledEdges: Bool = false
+
+    /// Sequence of single-edge runs currently known
+    var _edgeRuns: [[Edge.Id]] = []
+
+    @usableFromInline
+    var edges: [Edge] = [] {
+        didSet { clearCaches() }
+    }
+    @usableFromInline
+    var faces: [Face] = [] {
+        didSet { clearCaches() }
+    }
+    @usableFromInline
+    var vertices: [Vertex] = [] {
+        didSet { clearCaches() }
+    }
+    @usableFromInline
+    var edgeIds: [Edge.Id] = [] {
+        didSet { clearCaches() }
+    }
+    @usableFromInline
+    var faceIds: [Face.Id] = [] {
+        didSet { clearCaches() }
+    }
+
+    @usableFromInline
+    var lastIsConsistentResult: Bool?
+
+    @usableFromInline
+    init(
+        edges: [Edge],
+        faces: [Face],
+        vertices: [Vertex],
+        edgeIds: [Edge.Id],
+        faceIds: [Face.Id],
+        lastIsConsistentResult: Bool?
+    ) {
+
+        self.edges = edges
+        self.faces = faces
+        self.vertices = vertices
+        self.edgeIds = edgeIds
+        self.faceIds = faceIds
+        self.lastIsConsistentResult = lastIsConsistentResult
+    }
+
+    @usableFromInline
+    init() {
+        edges = []
+        faces = []
+        vertices = []
+        edgeIds = []
+        faceIds = []
+        lastIsConsistentResult = nil
+    }
+
+    @usableFromInline
+    func makeCopy() -> BackingLoopyGrid {
+        let copy =
+            BackingLoopyGrid(
+                edges: edges,
+                faces: faces,
+                vertices: vertices,
+                edgeIds: edgeIds,
+                faceIds: faceIds,
+                lastIsConsistentResult: lastIsConsistentResult
+            )
+
+        copy._markedEdgesPerVertex = _markedEdgesPerVertex
+        copy._edgesConnectedToEdge = _edgesConnectedToEdge
+        copy._edgesPerVertex = _edgesPerVertex
+        copy._nonDisabledEdgesPerVertex = _nonDisabledEdgesPerVertex
+        copy._facesPerVertex = _facesPerVertex
+        copy._facesPerEdge = _facesPerEdge
+        copy._faceIsSolved = _faceIsSolved
+        copy._ignoringDisabledEdges = _ignoringDisabledEdges
+        copy._edgeRuns = _edgeRuns
+
+        return copy
+    }
+
+    @usableFromInline
+    func clearCaches() {
+        lastIsConsistentResult = nil
+    }
+
+    @usableFromInline
+    func updateEdge(_ index: Int, _ newEdge: Edge) {
+        let previous = edges[index]
+        let new = newEdge
+
+        if edges[index] == newEdge {
+            return
+        }
+
+        switch (previous.state, new.state) {
+        case (.marked, .marked):
+            break
+
+        case (.marked, _):
+            _markedEdgesPerVertex[new.start] -= 1
+            _markedEdgesPerVertex[new.end] -= 1
+
+        case (_, .marked):
+            _markedEdgesPerVertex[new.start] += 1
+            _markedEdgesPerVertex[new.end] += 1
+
+        default:
+            break
+        }
+
+        if previous.state.isEnabled && !new.state.isEnabled {
+            _nonDisabledEdgesPerVertex[new.start].removeAll(where: { $0.edgeIndex == index })
+            _nonDisabledEdgesPerVertex[new.end].removeAll(where: { $0.edgeIndex == index })
+        }
+        else if !previous.state.isEnabled && new.state.isEnabled {
+            _nonDisabledEdgesPerVertex[new.start].append(EdgeId(index))
+            _nonDisabledEdgesPerVertex[new.end].append(EdgeId(index))
+        }
+
+        edges[index] = newEdge
+    }
+
+    @usableFromInline
+    static func == (lhs: BackingLoopyGrid, rhs: BackingLoopyGrid) -> Bool {
+        return lhs.edges == rhs.edges
+            && lhs.faces == rhs.faces
+            && lhs.vertices == rhs.vertices
+            && lhs.edgeIds == rhs.edgeIds
+            && lhs.faceIds == rhs.faceIds
     }
 }

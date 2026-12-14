@@ -1,12 +1,6 @@
 import Commons
 import Geometry
 
-/// Common protocol to abstract edge references between actual edge structures and
-/// edge IDs.
-public protocol EdgeReferenceConvertible {
-    var edgeIndex: Int { get }
-}
-
 /// Represents an edge between two vertices.
 ///
 /// Edges are bidirectional and always start from a lower vertex index pointing
@@ -108,6 +102,12 @@ public struct Edge: Equatable, EdgeProtocol, Sendable {
             }
         }
     }
+}
+
+/// Common protocol to abstract edge references between actual edge structures and
+/// edge IDs.
+public protocol EdgeReferenceConvertible {
+    var edgeIndex: Int { get }
 }
 
 extension Key: EdgeReferenceConvertible where T == Edge, U == Int {

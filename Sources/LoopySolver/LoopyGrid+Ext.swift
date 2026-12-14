@@ -22,7 +22,6 @@ extension LoopyGrid {
         fromEdge edge: Edge.Id,
         excludeDisabled: Bool = true
     ) -> Set<Edge.Id> {
-
         return singlePathEdges(fromEdge: edge) { edge in
             if excludeDisabled && edgeState(forEdge: edge) == .disabled {
                 return false
@@ -30,10 +29,5 @@ extension LoopyGrid {
 
             return true
         }
-    }
-
-    /// Returns an array of all edges that enclose a face with a given id.
-    public func edges(forFace face: FaceReferenceConvertible) -> [Edge.Id] {
-        return edges(forFace: face.id)
     }
 }

@@ -1,11 +1,5 @@
 import Commons
 
-/// Common protocol to abstract face references between actual face structures and
-/// face IDs.
-public protocol FaceReferenceConvertible {
-    var id: Face.Id { get }
-}
-
 /// Represents a loopy game's geometric face, which is just a list of reference
 /// to vertices on the game map, joined in a loop. The face also features an
 /// optional number specifying how many of its edges belong to the solution.
@@ -56,6 +50,14 @@ public struct Face: Equatable, Sendable {
         return localToGlobalEdges.contains(id)
     }
 }
+
+/// Common protocol to abstract face references between actual face structures and
+/// face IDs.
+public protocol FaceReferenceConvertible {
+    var id: Face.Id { get }
+}
+
+extension Face: FaceReferenceConvertible { }
 
 extension Int: FaceReferenceConvertible {
     @inlinable

@@ -121,7 +121,7 @@ private class InternalSolver {
             let otherEdges =
                 edges
                 .filter {
-                    !grid.faceContainsEdge(face: semiComplete, edge: grid.edgeId(forEdge: $0)!)
+                    !grid.faceContainsEdge(face: semiComplete, edge: $0)
                 }
                 .filter { marked != $0 }
 
