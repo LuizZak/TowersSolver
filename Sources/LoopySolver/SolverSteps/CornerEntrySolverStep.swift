@@ -100,9 +100,7 @@ private class InternalSolver {
 
         // If any of the faces is semi-complete, apply a different logic here to
         // 'hijack' the line into it's own path
-        if let semiComplete = grid.facesSharing(vertexIndex: vertexIndex).first(
-            where: grid.isFaceSemiComplete
-        ) {
+        if let semiComplete = grid.facesSharing(vertexIndex: vertexIndex).first(where: grid.isFaceSemiComplete) {
             if grid.isFaceSolved(semiComplete) {
                 return
             }
@@ -183,7 +181,8 @@ private class InternalSolver {
 
         for edge in normalEdges {
             let edgesPath =
-                grid.singlePathEdges(fromEdge: edge)
+                grid
+                .singlePathEdges(fromEdge: edge)
                 .filter { grid.faceContainsEdge(face: face, edge: $0) }
 
             let edgeCount = edgesPath.count
@@ -248,17 +247,19 @@ private class InternalSolver {
     ///
     /// Note: Assumes faces share `vertex`, but no edges.
     func isVertexSpilling(_ vertex: Int, from start: Face.Id, to end: Face.Id) -> Bool {
+        let startEdges =
+            grid
+            .edges(forFace: start)
+            .filter { grid.edgeSharesVertex($0, vertex: vertex) }
+
+        guard startEdges.count == 2 else {
+            return false
+        }
+
         let solutions =
             grid.permuteSolutionsAsEdges(forFace: start)
 
-        let startEdges =
-            grid.edges(forFace: start)
-            .filter { grid.edgeSharesVertex($0, vertex: vertex) }
-
         guard !solutions.isEmpty else {
-            return false
-        }
-        guard startEdges.count == 2 else {
             return false
         }
 
@@ -282,7 +283,8 @@ private class InternalSolver {
     func redirectEntryVertex(_ vertexIndex: Int, from start: LoopyGrid.FaceId, to faceId: LoopyGrid.FaceId) {
         let faceEdges = Set(grid.edges(forFace: faceId))
         let permutations =
-            grid.permuteSolutionsAsEdges(forFace: faceId)
+            grid
+            .permuteSolutionsAsEdges(forFace: faceId)
             // Only consider solutions where exactly one edge of `faceId`
             // participates in the vertex
             .filter {

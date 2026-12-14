@@ -376,12 +376,28 @@ public struct LoopyGrid: Equatable, PolygonGraph {
             }
 
             let faceEdges = self.edges(forFace: face)
+            var markedCount = 0
+            var enabledCount = 0
 
-            if faceEdges.count(where: { edges[$0.edgeIndex].state == .marked }) > hint {
+            for edge in faceEdges {
+                switch edges[edge.edgeIndex].state {
+                case .marked:
+                    markedCount += 1
+                    enabledCount += 1
+
+                case .normal:
+                    enabledCount += 1
+
+                case .disabled:
+                    break
+                }
+            }
+
+            if markedCount > hint {
                 _backing.lastIsConsistentResult = false
                 return false
             }
-            if faceEdges.count(where: { edges[$0.edgeIndex].state.isEnabled }) < hint {
+            if enabledCount < hint {
                 _backing.lastIsConsistentResult = false
                 return false
             }
@@ -392,7 +408,7 @@ public struct LoopyGrid: Equatable, PolygonGraph {
         var runs: [Set<EdgeId>] = []
         var edgesCollected: Set<Edge.Id> = []
 
-        for edge in edgeIds where edgeState(forEdge: edge) == .marked {
+        for edge in edgeIds where edgeState(forEdge: edge).isMarked {
             if edgesCollected.contains(edge) {
                 continue
             }
@@ -400,7 +416,7 @@ public struct LoopyGrid: Equatable, PolygonGraph {
             let run =
                 singlePathEdges(
                     fromEdge: edge,
-                    includeTest: { edges[$0.edgeIndex].state == .marked }
+                    includeTest: { edges[$0.edgeIndex].state.isMarked }
                 )
 
             edgesCollected.formUnion(run)
@@ -464,7 +480,7 @@ public struct LoopyGrid: Equatable, PolygonGraph {
     /// With a given edge reference, apply a set of changes to the matching edge.
     /// Changes block is not called, in case edge is not found within this grid.
     @inlinable
-    public mutating func withEdge(_ edge: EdgeReferenceConvertible, changes: (inout Edge) -> Void) {
+    public mutating func withEdge<E: EdgeReferenceConvertible>(_ edge: E, changes: (inout Edge) -> Void) {
         let index = edge.edgeIndex
         let previous = edges[index]
         var new = previous
@@ -625,8 +641,7 @@ public struct LoopyGrid: Equatable, PolygonGraph {
 extension LoopyGrid {
     /// Sets the state of the given edges on this loopy grid.
     @inlinable
-    public mutating func setEdges<S: Sequence>(state: Edge.State, forEdges edges: S)
-    where S.Element == EdgeId {
+    public mutating func setEdges<S: Sequence>(state: Edge.State, forEdges edges: S) where S.Element == EdgeId {
         for edge in edges {
             withEdge(edge) {
                 $0.state = state
@@ -641,7 +656,6 @@ extension LoopyGrid {
         forEdges edges: S,
         where predicate: (Edge) -> Bool
     ) where S.Element == EdgeId {
-
         for edge in edges {
             withEdge(edge) {
                 if predicate($0) {
@@ -1023,75 +1037,98 @@ extension LoopyGrid {
     /// The return is a list, where each entry of the list is a set of edge ids
     /// that a loopy line would have to pass through to solve the face, taking in
     /// consideration its hint and pre-existing marked/disabled edges.
+    @inlinable
     public func permuteSolutionsAsEdges(forFace face: FaceReferenceConvertible) -> [Set<EdgeId>] {
         let faceEdges = edges(forFace: face)
+
+        var markedEdges: Set<EdgeId> = []
+        var edgesToPermute: [EdgeId] = []
+
+        for edge in faceEdges {
+            switch edgeState(forEdge: edge) {
+            case .marked:
+                markedEdges.insert(edge)
+
+            case .normal:
+                edgesToPermute.append(edge)
+
+            default:
+                break
+            }
+        }
+
         let hint = hintForFace(face)
+
+        if hint != nil && isFaceSolved(face) {
+            return [markedEdges]
+        }
 
         let vertices = vertices(forFace: face)
 
         var edgesPerVertex: [Int: [EdgeId]] = [:]
-        vertices.forEach {
-            edgesPerVertex[$0] = edgesSharing(vertexIndex: $0)
+        for vertex in vertices {
+            edgesPerVertex[vertex] = edgesSharing(vertexIndex: vertex)
         }
 
-        let markedEdges = Set(faceEdges.filter { edgeState(forEdge: $0) == .marked })
-        let disabledEdges = Set(faceEdges.filter { edgeState(forEdge: $0) == .disabled })
-
         // Note: Assumes all edges in input belong to `face`.
-        func solvesTile(_ edges: Set<EdgeId>) -> Bool {
-            if let hint = hint, edges.count != hint {
+        func isValidSolve(_ edges: Set<EdgeId>) -> Bool {
+            if let hint, edges.count != hint {
                 return false
-            }
-
-            // Check for edge states that should be respected in the result
-            if !edges.intersection(disabledEdges).isEmpty {
-                return false
-            }
-            if edges.intersection(markedEdges) != markedEdges {
-                return false
-            }
-
-            // Do a pre-vertex check on the current grid to short circuit before
-            // copying the grid if possible
-            for vertex in vertices {
-                // A vertex of degree 2 needs either none or both edges marked
-                // at the same time.
-                if let e = edgesPerVertex[vertex], e.count == 2 {
-                    let intersection = edges.intersection(e)
-                    if intersection.count == 1 {
-                        return false
-                    }
-                }
             }
 
             // Ensure that lines are not continued into dead ends, or turns into
             // a 3-point star in one of the vertices
-            var gridCopy = self._uniqueCopy()
-            gridCopy.setEdges(state: .disabled, forEdges: faceEdges)
-            gridCopy.setEdges(state: .marked, forEdges: edges)
             for vertex in vertices {
-                // 3-point star
-                let markedEdgesOnCopy = gridCopy.markedEdges(forVertex: vertex)
-                if self.markedEdges(forVertex: vertex) <= 2 && markedEdgesOnCopy > 2 {
-                    return false
-                }
-
-                // Loop was cut off on edge of the face
-                if markedEdgesOnCopy > 0 && edgesPerVertex[vertex]?.count(where: { gridCopy.edgeState(forEdge: $0).isEnabled }) == 1 {
+                guard let e = edgesPerVertex[vertex] else {
                     return false
                 }
 
                 // A vertex of degree 2 needs either none or both edges marked
                 // at the same time.
-                if let e = edgesPerVertex[vertex] {
-                    let countOnThisFace = e.count(where: {
-                        gridCopy.edgeState(forEdge: $0).isEnabled && faceEdges.contains($0)
-                    })
-
-                    let intersection = edges.intersection(e)
-                    if countOnThisFace == 2 && intersection.count == 1 {
+                if e.count == 2 {
+                    // Shortcut for checking if only one edge is active
+                    if edges.contains(e[0]) != edges.contains(e[1]) {
                         return false
                     }
+                }
+
+                // 3-point star
+                let allEdges = self.edgesSharing(vertexIndex: vertex)
+                let markedEdgesOnCopy = allEdges.count(where: {
+                    if !faceEdges.contains($0) {
+                        return edgeState(forEdge: $0).isMarked
+                    } else {
+                        return edges.contains($0)
+                    }
+                })
+
+                if self.markedEdges(forVertex: vertex) <= 2 && markedEdgesOnCopy > 2 {
+                    return false
+                }
+
+                // Loop was cut off on edge of the face - i.e. a vertex with
+                // degree 1 was found
+                if
+                    markedEdgesOnCopy > 0,
+                    edgesPerVertex[vertex]?.isCount(1, where: {
+                        if !faceEdges.contains($0) {
+                            return edgeState(forEdge: $0).isEnabled
+                        } else {
+                            return edges.contains($0)
+                        }
+                    }) == true
+                {
+                    return false
+                }
+
+                // A vertex of degree 2 needs either none or both edges marked
+                // at the same time.
+                let isDegree2Face = e.isCount(2, where: {
+                    edges.contains($0) && faceEdges.contains($0)
+                })
+
+                if isDegree2Face && e.isCount(1, where: edges.contains) {
+                    return false
                 }
             }
 
@@ -1100,23 +1137,25 @@ extension LoopyGrid {
 
         var result: Set<Set<EdgeId>> = []
 
-        // Recursive permutation that flip-flops the presence of a vertex on a
+        // Recursive permutation that flip-flops the presence of an edge on a
         // set.
-        func permute(at index: Int, current: Set<EdgeId>) {
-            if solvesTile(current) {
+        func permute(at index: Int, current: inout Set<EdgeId>) {
+            if isValidSolve(current) {
                 result.insert(current)
             }
 
-            if index >= faceEdges.count {
+            if index >= edgesToPermute.count {
                 return
             }
 
-            let edge = faceEdges[index]
-            permute(at: index + 1, current: current.union([edge]))
-            permute(at: index + 1, current: current)
+            let edge = edgesToPermute[index]
+            permute(at: index + 1, current: &current)
+            current.insert(edge)
+            permute(at: index + 1, current: &current)
+            current.remove(edge)
         }
 
-        permute(at: 0, current: [])
+        permute(at: 0, current: &markedEdges)
 
         return Array(result)
     }

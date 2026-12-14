@@ -26,6 +26,7 @@ public class PermutationSolverStep: SolverStep {
             }
 
             let concurrentGrid = GridWrapper(grid: grid)
+
             queue.addOperation {
                 let faceEdges = Set(concurrentGrid.grid.edges(forFace: faceId))
                 let permutations = concurrentGrid.grid.permuteSolutionsAsEdges(forFace: faceId)

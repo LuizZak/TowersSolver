@@ -155,7 +155,6 @@ private class InternalSolver {
         sharedEdges: Set<LoopyGrid.EdgeId> = [],
         markingVertex: Int? = nil
     ) -> [FaceEntry] {
-
         guard hintedFaces.contains(face.id) else {
             return []
         }
@@ -265,6 +264,7 @@ private class InternalSolver {
             switch (isStartEdge, isEndEdge) {
             case (true, _), (_, true):
                 continue
+
             case (false, false):
                 return false
             }
@@ -280,7 +280,6 @@ private class InternalSolver {
         sharedEdges: Set<LoopyGrid.EdgeId>,
         vertex: Int
     ) -> [Set<LoopyGrid.EdgeId>] {
-
         return solutions.filter { solution in
             if !solution.isDisjoint(with: sharedEdges) {
                 return true

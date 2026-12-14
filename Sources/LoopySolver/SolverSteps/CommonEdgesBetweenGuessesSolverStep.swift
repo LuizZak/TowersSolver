@@ -91,7 +91,7 @@ private class InternalSolver {
                 delegate.solverStepDidPerformGuess(solverStep)
             }
 
-            let didSolve = delegate.withSubsolver(grid: testGrid) { solver -> Bool in
+            let didSolve = delegate.withSubSolver(grid: testGrid) { solver -> Bool in
                 solver.maxNumberOfGuesses = 0
 
                 _ = solver.solve()

@@ -19,13 +19,17 @@ public struct GridTileView<Grid: GridType> {
         switch source {
         case .singleTile:
             self.length = 1
+
         case .row:
             self.length = grid.columns
+
         case .column:
             self.length = grid.rows
+
         case .rowSubset(_, _, let length),
             .columnSubset(_, _, let length):
             self.length = length
+
         case .arbitrary(let coords):
             precondition(!coords.isEmpty, "\(Self.self): Source.arbitrary(coords): coords cannot be empty.")
             self.length = coords.count

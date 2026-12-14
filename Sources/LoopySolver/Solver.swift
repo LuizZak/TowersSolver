@@ -117,7 +117,7 @@ public final class Solver: GameSolverType {
         metadataList = solver.metadataList
     }
 
-    private func makeSubsolver(grid: LoopyGrid) -> Solver {
+    private func makeSubSolver(grid: LoopyGrid) -> Solver {
         let solver = Solver(grid: grid)
         if self.grid == grid {
             solver.metadataList = metadataList
@@ -296,7 +296,7 @@ public final class Solver: GameSolverType {
     }
 
     private func doSpeculativePlay(_ edge: Edge.Id, guesses: Int) -> Bool {
-        return withSubsolver(grid: grid) { subSolver in
+        return withSubSolver(grid: grid) { subSolver in
             subSolver.maxNumberOfGuesses = guesses
             subSolver.guessesAvailable = guesses
             subSolver.grid.withEdge(edge) { $0.state = .marked }
@@ -396,10 +396,9 @@ public final class Solver: GameSolverType {
         // Look for semi-complete faces that are missing one edge to solve
         for face in grid.faceIds.sorted(by: { (l, _) in grid.isFaceSemiComplete(l) }) {
             let edges = grid.edges(forFace: face)
+            let markedEdges = edges.count(where: { grid.edgeState(forEdge: $0) == .marked })
 
-            if edges.count(where: { grid.edgeState(forEdge: $0) == .marked }) + 1
-                == grid.hintForFace(face)
-            {
+            if markedEdges + 1 == grid.hintForFace(face) {
                 plays.append(contentsOf: edges.filter({ grid.edgeState(forEdge: $0) == .normal }))
             }
         }
@@ -436,9 +435,7 @@ public final class Solver: GameSolverType {
 }
 
 extension Solver: SolverStepDelegate {
-    public func metadataForSolverStepClass<T: SolverStep>(_ solverStepType: T.Type)
-        -> SolverStepMetadata
-    {
+    public func metadataForSolverStepClass<T: SolverStep>(_ solverStepType: T.Type) -> SolverStepMetadata {
         let key = T.metadataKey
 
         if let meta = metadataList[key] {
@@ -473,8 +470,8 @@ extension Solver: SolverStepDelegate {
         _diagnosedInconsistentState = true
     }
 
-    public func withSubsolver<T>(grid: LoopyGrid, do closure: (Solver) throws -> T) rethrows -> T {
-        let solver = makeSubsolver(grid: grid)
+    public func withSubSolver<T>(grid: LoopyGrid, do closure: (Solver) throws -> T) rethrows -> T {
+        let solver = makeSubSolver(grid: grid)
         defer {
             guessesAvailable -= solver.maxNumberOfGuesses - solver.guessesAvailable
         }

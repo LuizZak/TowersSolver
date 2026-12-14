@@ -24,7 +24,7 @@ class TestSolverStepDelegate: SolverStepDelegate {
 
     }
 
-    func withSubsolver<T>(grid: LoopyGrid, do closure: (Solver) throws -> T) rethrows -> T {
+    func withSubSolver<T>(grid: LoopyGrid, do closure: (Solver) throws -> T) rethrows -> T {
         let solver = Solver(grid: grid)
         return try closure(solver)
     }

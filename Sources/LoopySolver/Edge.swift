@@ -91,6 +91,12 @@ public struct Edge: Equatable, EdgeProtocol, Sendable {
             return self != .disabled
         }
 
+        /// Returns `true` if `self == .marked`
+        @inlinable
+        public var isMarked: Bool {
+            return self == .marked
+        }
+
         public var description: String {
             switch self {
             case .normal:

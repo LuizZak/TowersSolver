@@ -38,8 +38,8 @@ public protocol GridType {
     /// Returns a list of tiles that map to the given list of grid coordinates on
     /// this grid.
     ///
-    /// - precondition: for all `coord` in `S`, `self.isWithinBounds(coord) == true`.
-    subscript<S: Sequence<CoordinateType>>(coordinateList: S) -> [TileType] { get }
+    /// - precondition: for all `coord` in `coordinateList`, `self.isWithinBounds(coord) == true`.
+    subscript(coordinateList: some Sequence<CoordinateType>) -> [TileType] { get }
 
     /// Returns `true` if the two given coordinates are orthogonally adjacent to
     /// each other in this grid.
@@ -133,8 +133,8 @@ public protocol GridType {
 
     /// Returns a grid tile view that represent the given list of grid coordinates.
     ///
-    /// - precondition: for all `coord` in `S`, `self.isWithinBounds(coord) == true`.
-    func viewForCoordinates<S: Sequence<CoordinateType>>(coordinateList: S) -> GridTileView<Self>
+    /// - precondition: for all `coord` in `coordinateList`, `self.isWithinBounds(coord) == true`.
+    func viewForCoordinates(coordinateList: some Sequence<CoordinateType>) -> GridTileView<Self>
 
     /// Returns `true` if the given column/row combination map to a valid tile
     /// in this grid.
@@ -191,7 +191,7 @@ public extension GridType {
     }
 
     @inlinable
-    subscript<S: Sequence<CoordinateType>>(coordinateList: S) -> [TileType] {
+    subscript(coordinateList: some Sequence<CoordinateType>) -> [TileType] {
         coordinateList.map({ self[$0] })
     }
 
@@ -334,7 +334,7 @@ public extension GridType {
     }
 
     @inlinable
-    func viewForCoordinates<S: Sequence<CoordinateType>>(coordinateList: S) -> GridTileView<Self> {
+    func viewForCoordinates(coordinateList: some Sequence<CoordinateType>) -> GridTileView<Self> {
         let coords = Array(coordinateList)
         precondition(coords.allSatisfy(self.isWithinBounds(_:)), "\(coords).allSatisfy(self.isWithinBounds(_:))")
 

@@ -14,6 +14,36 @@ class LoopyGridTests: XCTestCase {
         grid = LoopyGrid()
     }
 
+    func testIsConsistent() {
+        let gen = LoopySquareGridGen(width: 3, height: 3)
+        gen.setHint(x: 4, y: 0, hint: 2)
+        let controller = LoopyGridController(grid: gen.generate())
+        controller.setEdges(state: .marked, forFace: 4, edgeIndices: [0, 2])
+
+        XCTAssertTrue(controller.grid.isConsistent)
+
+        controller.setEdges(state: .marked, forFace: 4, edgeIndices: [1])
+
+        XCTAssertFalse(controller.grid.isConsistent)
+    }
+
+    func testIsConsistent_disabledEdgeCountOnHintedFace() {
+        let gen = LoopySquareGridGen(width: 3, height: 3)
+        gen.setHint(x: 4, y: 0, hint: 2)
+        let controller = LoopyGridController(grid: gen.generate())
+        controller.setEdges(state: .disabled, forFace: 4, edgeIndices: [0])
+
+        XCTAssertTrue(controller.grid.isConsistent)
+
+        controller.setEdges(state: .disabled, forFace: 4, edgeIndices: [1])
+
+        XCTAssertTrue(controller.grid.isConsistent)
+
+        controller.setEdges(state: .disabled, forFace: 4, edgeIndices: [2])
+
+        XCTAssertFalse(controller.grid.isConsistent)
+    }
+
     func testAddVertex() {
         grid.addVertex(Vertex(x: 0, y: 1))
 
@@ -66,7 +96,7 @@ class LoopyGridTests: XCTestCase {
         XCTAssertEqual(grid.faces[0].localToGlobalEdges.map { $0.value }, [0, 1, 2, 3])
     }
 
-    func testAddFaceCorrectlySetsupEdges() {
+    func testAddFaceCorrectlySetupEdges() {
         grid.addVertex(Vertex(x: 0, y: 0))  // 0
         grid.addVertex(Vertex(x: 1, y: 0))  // 1
         grid.addVertex(Vertex(x: 2, y: 0))  // 2
@@ -432,12 +462,11 @@ class LoopyGridTests: XCTestCase {
     }
 }
 
-private func assertPermutations<S: Sequence, E: Comparable>(
-    _ input: S,
+private func assertPermutations<E: Comparable>(
+    _ input: some Sequence<Set<E>>,
     match expected: [[E]],
     line: UInt = #line
-) where S.Element == Set<E> {
-
+) {
     // Pre-sort objects
     let sortedInput = input
         .map {

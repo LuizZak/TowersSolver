@@ -26,7 +26,7 @@ public protocol PolygonGraph {
     /// this graph.
     ///
     /// - precondition: for every `face` in `faces`, `self.hasFaceId(face) == true`.
-    func subset<S: Sequence<FaceId>>(faces: S) -> PolygonGraphSubset<Self>
+    func subset(faces: some Sequence<FaceId>) -> PolygonGraphSubset<Self>
 
     /// Returns the index for the edge of the given vertices.
     /// Detects both direction of edges.
@@ -110,7 +110,7 @@ public protocol PolygonGraph {
     /// Returns `true` iff each edge on a given list is directly connected to the
     /// next, forming a singular chain.
     @inlinable
-    func isUniqueSegment<C: Collection>(_ edges: C) -> Bool where C.Element == EdgeId
+    func isUniqueSegment(_ edges: some Collection<EdgeId>) -> Bool
 
     /// Returns `true` iff all edges in a given list are connected, and they form
     /// a loop (i.e. all edges connected start-to-end).
@@ -118,13 +118,13 @@ public protocol PolygonGraph {
     /// - note: Edges are not required to be ordered in any particular way in
     /// the input collection.
     @inlinable
-    func isLoop<C: Collection>(_ edges: C) -> Bool where C.Element == EdgeId
+    func isLoop(_ edges: some Collection<EdgeId>) -> Bool
 }
 
 // MARK: - Default Implementations
 extension PolygonGraph {
     @inlinable
-    public func subset<S: Sequence<FaceId>>(faces: S) -> PolygonGraphSubset<Self> {
+    public func subset(faces: some Sequence<FaceId>) -> PolygonGraphSubset<Self> {
         let faces = Set(faces)
         precondition(faces.allSatisfy(self.hasFaceId(_:)), "faces.allSatisfy(self.hasFaceId(_:))")
 
@@ -169,8 +169,7 @@ extension PolygonGraph {
     }
 
     @inlinable
-    public func singlePathEdges(fromEdge edge: EdgeId, includeTest: (EdgeId) -> Bool) -> Set<EdgeId>
-    {
+    public func singlePathEdges(fromEdge edge: EdgeId, includeTest: (EdgeId) -> Bool) -> Set<EdgeId> {
         var stack: [(pivot: EdgeId, previous: EdgeId?)] = []
 
         stack = [(edge, nil)]
@@ -225,7 +224,7 @@ extension PolygonGraph {
     /// Returns `true` iff each edge on a given list is directly connected to the
     /// next, forming a singular chain.
     @inlinable
-    public func isUniqueSegment<C: Collection>(_ edges: C) -> Bool where C.Element == EdgeId {
+    public func isUniqueSegment(_ edges: some Collection<EdgeId>) -> Bool {
         if edges.count == 0 {
             return false
         }
@@ -259,7 +258,7 @@ extension PolygonGraph {
     }
 
     @inlinable
-    public func isLoop<C: Collection>(_ edges: C) -> Bool where C.Element == EdgeId {
+    public func isLoop(_ edges: some Collection<EdgeId>) -> Bool {
         // Minimal number of edges connected to form a loop must be 3.
         if edges.count < 3 {
             return false
@@ -268,9 +267,7 @@ extension PolygonGraph {
         // The edge list forms a loop iff every single edge is connected to exactly
         // two other edges from the input list.
         for edge in edges {
-            let count = edges.count(where: { $0 != edge && edgesShareVertex($0, edge) })
-
-            if count != 2 {
+            if !edges.isCount(2, where: { $0 != edge && edgesShareVertex($0, edge) }) {
                 return false
             }
         }

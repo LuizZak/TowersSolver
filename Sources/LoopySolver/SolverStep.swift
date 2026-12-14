@@ -42,5 +42,5 @@ public protocol SolverStepDelegate: AnyObject {
     /// attempt.
     /// Guesses applied to this sub-solver count towards any parent solver's
     /// guess attempt count.
-    func withSubsolver<T>(grid: LoopyGrid, do closure: (Solver) throws -> T) rethrows -> T
+    func withSubSolver<T>(grid: LoopyGrid, do closure: (Solver) throws -> T) rethrows -> T
 }
