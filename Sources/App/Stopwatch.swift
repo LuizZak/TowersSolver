@@ -51,7 +51,7 @@ class Stopwatch {
         defer {
             timer.stop()
         }
-        
+
         try operation()
 
         return timer

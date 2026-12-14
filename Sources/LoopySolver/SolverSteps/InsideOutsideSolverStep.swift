@@ -59,14 +59,14 @@ private class InnerSolver {
             outerNetworks.union(
                 allConnectedNetworks(outerNetworks)
             )
-        
+
         let insideNetworks = networks.filter {
             $0.state == .inside
         }
         let outsideNetworks = networks.filter {
             $0.state == .outside
         }
-        
+
         if insideNetworks.count > 1 {
             for network in insideNetworks {
                 let normalEdges = network.outerEdges(withStates: [.normal], in: grid)
@@ -122,7 +122,7 @@ private class InnerSolver {
 
         for face in network.faces {
             let nonShared = grid.nonSharedEdges(forFace: face.id)
-            
+
             switch network.state {
             case .inside:
                 grid.setEdges(state: .marked, forEdges: nonShared)
@@ -278,14 +278,14 @@ private class InnerSolver {
             switch (state, other.state) {
             case (.inside, .inside), (.outside, .outside):
                 newState = .disabled
-            
+
             case (.inside, .outside), (.outside, .inside):
                 newState = .marked
 
             case (.unknown, _), (_, .unknown):
                 return false
             }
-            
+
             let edges = neighboringEdges(to: other, in: grid)
 
             if edges.contains(where: { grid.edgeState(forEdge: $0) != newState }) {

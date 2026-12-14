@@ -4,7 +4,7 @@ public class LoopyGame: GameDescriptor {
     public init() {
 
     }
-    
+
     public func createSolver(_ state: LoopyGrid) -> Solver {
         return Solver(grid: state)
     }

@@ -4,7 +4,7 @@ public class NetGame: GameDescriptor {
     public init() {
 
     }
-    
+
     public func createSolver(_ state: Grid) -> Solver {
         return Solver(grid: state)
     }

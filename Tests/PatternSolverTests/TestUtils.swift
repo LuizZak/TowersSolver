@@ -6,7 +6,7 @@ func statesFromBinaryRows(rowLength: Int, _ numbers: [UInt64]) -> [PatternTile.S
     for number in numbers {
         for index in 0..<rowLength {
             let bitIndex = (rowLength - index) - 1
-            
+
             let bit = number >> bitIndex & 1 == 1
 
             if bit {

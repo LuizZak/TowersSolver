@@ -32,7 +32,7 @@ public class PatternGridPrinter: ConsolePrintBuffer {
             topEdge: Character? = nil,
             topRightCorner: Character? = nil
         ) {
-            
+
             _edgePatterns.append(
                 .init(
                     stateMatch: state,
@@ -213,7 +213,7 @@ public class PatternGridPrinter: ConsolePrintBuffer {
         for column in 0..<grid.columns {
             let hint = grid.hintForColumn(column)
             let centerX = startX + (column * cellWidth + cellWidth / 2)
-            
+
             for (i, run) in hint.runs.enumerated() {
                 let y = i - (hint.runCount - columnHintStart)
 
@@ -256,7 +256,7 @@ public class PatternGridPrinter: ConsolePrintBuffer {
         }
 
         // Print joiners for dark cells across grid boundaries
-        
+
         for y in 0...grid.rows {
             for x in 0...grid.columns {
                 let boxX = startX + x * cellWidth
@@ -297,7 +297,7 @@ public class PatternGridPrinter: ConsolePrintBuffer {
                 w: width,
                 h: height
             )
-        
+
         case .dark:
             fillRect(
                 char: Self._darkTileChar,
@@ -403,7 +403,7 @@ public class PatternGridPrinter: ConsolePrintBuffer {
 
             /// Matches any tile that is not dark, including out-of-bounds
             case nonDark
-            
+
             /// Matches light tiles
             case light
 
@@ -412,7 +412,7 @@ public class PatternGridPrinter: ConsolePrintBuffer {
 
             /// Matches light and undecided tiles, but not dark tiles
             case lightOrUndecided
-            
+
             /// Matches any tile (except out-of-bounds)
             case anyInBounds
 
@@ -429,7 +429,7 @@ public class PatternGridPrinter: ConsolePrintBuffer {
                 switch self {
                 case .any:
                     return true
-                
+
                 case .none:
                     return false
 
@@ -438,7 +438,7 @@ public class PatternGridPrinter: ConsolePrintBuffer {
 
                 case .dark:
                     return state == .dark
-                
+
                 case .nonDark:
                     return state != .dark
 
@@ -495,7 +495,7 @@ extension PatternGridPrinter {
                 grid.hintForColumn($0).runCount
             }
             .max() ?? 0
-        
+
         return largestColumn
     }
 

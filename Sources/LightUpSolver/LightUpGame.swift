@@ -4,7 +4,7 @@ public class LightUpGame: GameDescriptor {
     public init() {
 
     }
-    
+
     public func createSolver(_ state: LightUpGrid) -> LightUpSolver {
         return LightUpSolver(grid: state)
     }

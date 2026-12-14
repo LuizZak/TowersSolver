@@ -134,7 +134,7 @@ class TileFitter {
 
             let s = max(earliestInterval.lowerBound, latestInterval.lowerBound)
             let e = min(earliestInterval.upperBound, latestInterval.upperBound)
-            
+
             return s..<e
         }
     }
@@ -291,7 +291,7 @@ class TileFitter {
             guard let latestStartIndex = latestStartIndex else {
                 return nil
             }
-            
+
             return earliestStartIndex..<latestStartIndex + count
         }
     }
@@ -305,7 +305,7 @@ class TileFitter {
         /// The earliest starting index that this run could be placed and still
         /// fulfill the remaining hints on the tile list.
         var earliestStartIndex: Int
-        
+
         /// The earliest ending index that this run could be placed and still
         /// fulfill the remaining hints on the tile list, based on
         /// `earliestStartIndex` and the count of tiles of the associated hint.
@@ -357,7 +357,7 @@ private func _fitRuns<TileList: BidirectionalCollection>(
     } else {
         state = nil
     }
-    
+
     var runs: [Range<Int>]
     runs = enclosedRuns
     runs += Array<Range<Int>>(repeating: 0..<0, count: hint.runCount - enclosedRuns.count)
@@ -428,7 +428,7 @@ private func _fitRunsRecursive<TileList: BidirectionalCollection>(
     outerLoop:
     while currentIndex <= lastIndex, let nextSpaceInterval = tiles.nextAvailableSpace(fromIndex: currentIndex) {
         let nextSpaceTiles = tiles[nextSpaceInterval]
-        
+
         let spaceLength = nextSpaceTiles.count
 
         guard spaceLength >= currentRunLength else {
@@ -473,11 +473,11 @@ private func _fitRunsRecursive<TileList: BidirectionalCollection>(
                     resultArray: &resultArray
                 )
             {
-                
+
                 resultArray[resultIndex] = index..<end
-                
+
                 foundFit = true
-                
+
                 break
             }
 
@@ -489,7 +489,7 @@ private func _fitRunsRecursive<TileList: BidirectionalCollection>(
         // Cannot fit tiles!
         return false
     }
-    
+
     guard foundFit else {
         return false
     }
@@ -502,6 +502,6 @@ private func _fitRunsRecursive<TileList: BidirectionalCollection>(
             return false
         }
     }
-    
+
     return true
 }

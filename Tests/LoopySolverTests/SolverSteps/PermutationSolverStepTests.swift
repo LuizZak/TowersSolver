@@ -19,26 +19,26 @@ class PermutationSolverStepTests: XCTestCase {
 
     func testPermuteSolutionsAsEdges_normalEdges_noHint() {
         let grid = LoopySquareGridGen(width: 3, height: 3).generate()
-        
+
         let result = sut.apply(to: grid, delegate)
-        
+
         XCTAssertEqual(result, grid)
     }
 
     func testPermuteSolutionsAsEdges_singleSquareGrid() {
         let grid = LoopySquareGridGen(width: 1, height: 1).generate()
-        
+
         let result = sut.apply(to: grid, delegate)
-        
+
         XCTAssertEqual(result, grid)
     }
 
     func testPermuteSolutionsAsEdges_markedEdges_singleSquareGrid() {
         var grid = LoopySquareGridGen(width: 1, height: 1).generate()
         grid.setEdges(state: .marked, forEdges: [0, 2])
-        
+
         let result = sut.apply(to: grid, delegate)
-        
+
         XCTAssertEqual(result.edgeStatesForFace(0), [
             .marked, .marked, .marked, .marked,
         ])
@@ -49,7 +49,7 @@ class PermutationSolverStepTests: XCTestCase {
     func testPermuteSolutionsAsEdges_disableEdges_singleSquareGrid() {
         var grid = LoopySquareGridGen(width: 1, height: 1).generate()
         grid.setEdges(state: .disabled, forEdges: [0, 2])
-        
+
         let result = sut.apply(to: grid, delegate)
 
         XCTAssertEqual(result.edgeStatesForFace(0), [
@@ -64,7 +64,7 @@ class PermutationSolverStepTests: XCTestCase {
         let controller = LoopyGridController(grid: gen.generate())
         controller.setEdges(state: .marked, forFace: 4, edgeIndices: [0, 2])
         let grid = controller.grid
-        
+
         let result = sut.apply(to: grid, delegate)
 
         XCTAssertEqual(result.edgeStatesForFace(4), [
@@ -77,9 +77,9 @@ class PermutationSolverStepTests: XCTestCase {
         let controller = LoopyGridController(grid: gen.generate())
         controller.setEdges(state: .disabled, forFace: 4, edgeIndices: [0, 2])
         let grid = controller.grid
-        
+
         let result = sut.apply(to: grid, delegate)
-        
+
         XCTAssertEqual(result.edgeStatesForFace(4), [
             .disabled, .normal, .disabled, .normal,
         ])
@@ -89,7 +89,7 @@ class PermutationSolverStepTests: XCTestCase {
         let gen = LoopySquareGridGen(width: 3, height: 3)
         gen.setHint(x: 1, y: 1, hint: 2)
         let grid = gen.generate()
-        
+
         let result = sut.apply(to: grid, delegate)
 
         XCTAssertEqual(result.edgeStatesForFace(4), [
@@ -103,7 +103,7 @@ class PermutationSolverStepTests: XCTestCase {
         let controller = LoopyGridController(grid: gen.generate())
         controller.setEdges(state: .marked, forFace: 4, edgeIndices: [0])
         let grid = controller.grid
-        
+
         let result = sut.apply(to: grid, delegate)
 
         XCTAssertEqual(result.edgeStatesForFace(4), [
@@ -117,7 +117,7 @@ class PermutationSolverStepTests: XCTestCase {
         let controller = LoopyGridController(grid: gen.generate())
         controller.setEdges(state: .disabled, forFace: 4, edgeIndices: [0])
         let grid = controller.grid
-        
+
         let result = sut.apply(to: grid, delegate)
 
         XCTAssertEqual(result.edgeStatesForFace(4), [
@@ -129,7 +129,7 @@ class PermutationSolverStepTests: XCTestCase {
         let gen = LoopySquareGridGen(width: 1, height: 1)
         gen.setHint(x: 0, y: 0, hint: 0)
         let grid = gen.generate()
-        
+
         let result = sut.apply(to: grid, delegate)
 
         XCTAssertEqual(result.edgeStatesForFace(0), [
@@ -144,7 +144,7 @@ class PermutationSolverStepTests: XCTestCase {
         let controller = LoopyGridController(grid: gen.generate())
         controller.setEdges(state: .marked, forFace: 5, edgeIndices: [2])
         let grid = controller.grid
-        
+
         let result = sut.apply(to: grid, delegate)
 
         XCTAssertEqual(result.edgeStatesForFace(4), [
@@ -176,7 +176,7 @@ class PermutationSolverStepTests: XCTestCase {
         let controller = LoopyGridController(grid: gen.generate())
         controller.setEdges(state: .marked, forFace: 0, edgeIndices: [2])
         let grid = controller.grid
-        
+
         let result = sut.apply(to: grid, delegate)
 
         XCTAssertEqual(result.edgeStatesForFace(2), [

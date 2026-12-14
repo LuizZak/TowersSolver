@@ -49,7 +49,7 @@ struct GridGraph: DirectedGraph {
             if lhs.start == rhs.start {
                 return lhs.end < rhs.end
             }
-            
+
             return lhs.start < rhs.start
         }
     }

@@ -22,7 +22,7 @@ class PatternTile_ExtTests: XCTestCase {
             .undecided,
             .dark
         )
-        
+
         XCTAssertEqual(sut.darkTileRuns(), [
             (1..<2),
             (4..<5),
@@ -31,7 +31,7 @@ class PatternTile_ExtTests: XCTestCase {
             (13..<14),
         ])
     }
-    
+
     func testAvailableSpaceRuns() {
         // Tiles: (O = dark, ▋ = light, empty = undecided)
         // [ ][O][ ][ ][O][▋][O][O][▋][ ][O][O][ ][O]
@@ -51,14 +51,14 @@ class PatternTile_ExtTests: XCTestCase {
             .undecided,
             .dark
         )
-        
+
         XCTAssertEqual(sut.availableSpaceRuns(), [
             (0..<5),
             (6..<8),
             (9..<14),
         ])
     }
-    
+
     func testNextAvailableSpace() {
         // Tiles: (O = dark, ▋ = light, empty = undecided)
         // [ ][O][ ][ ][O][ ][O][O][▋][ ][O][O][ ][ ]

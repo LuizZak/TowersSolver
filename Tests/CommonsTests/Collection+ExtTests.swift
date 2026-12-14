@@ -7,7 +7,7 @@ class Collection_ExtTests: XCTestCase {
         let sut = [
             0, 1, -5, 6, 0, -1, -2, 10, 15, 7
         ]
-        
+
         XCTAssertEqual(sut.indexRanges(where: { $0 >= 0 }), [
             (0..<2),
             (3..<5),
@@ -19,7 +19,7 @@ class Collection_ExtTests: XCTestCase {
         let sut = [
             -1, -2, -3, -5, -1, -10
         ]
-        
+
         XCTAssertEqual(sut.indexRanges(where: { $0 >= 0 }), [])
     }
 
@@ -27,7 +27,7 @@ class Collection_ExtTests: XCTestCase {
         let sut = [
             1, 2, 3, 5, 1, 10
         ]
-        
+
         XCTAssertEqual(sut.indexRanges(where: { $0 >= 0 }), [
             (0..<6)
         ])

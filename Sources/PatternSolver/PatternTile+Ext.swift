@@ -56,7 +56,7 @@ extension Collection where Element == PatternTile {
 
         for index in indices {
             let state = self[index].state
-            
+
             if state == .undecided {
                 currentRunStart = nil
                 break

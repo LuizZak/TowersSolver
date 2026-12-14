@@ -89,7 +89,7 @@ public class Solver: GameSolverType {
         let path = paths[0]
 
         var current = 1
-        
+
         for node in path {
             let tile = grid[node.coordinates]
 
@@ -99,7 +99,7 @@ public class Solver: GameSolverType {
 
             current += 1
         }
-        
+
         return true
     }
 
@@ -124,7 +124,7 @@ public class Solver: GameSolverType {
                     if from.count == 1 {
                         let start = node
                         let end = from[0]
-                        
+
                         didChange = _exclusiveConnect(start: start, end: end) || didChange
                         solutionGridGraph.connectExclusive(start: start, end: end)
                     }
@@ -190,7 +190,7 @@ public class Solver: GameSolverType {
             guard grid[tileCoord].connectedTo == nil else {
                 continue
             }
-            
+
             guard let number = grid.effectiveNumberForTile(column: tileCoord.column, row: tileCoord.row) else {
                 continue
             }
@@ -244,11 +244,11 @@ public class Solver: GameSolverType {
             .filter {
                 $0.count == targetLength
             }
-        
+
         guard !paths.isEmpty else {
             return false
         }
-        
+
         var changed = false
 
         // For single viable paths, connect directly.
@@ -289,7 +289,7 @@ public class Solver: GameSolverType {
     /// internal grid state, `true` if they where not and a connection was made.
     private func _exclusiveConnect(start: GridGraph.Node, end: GridGraph.Node) -> Bool {
         connectionsGridGraph.connectExclusive(start: start, end: end)
-        
+
         if grid[start.coordinates].connectedTo == end.coordinates {
             return false
         }
@@ -307,7 +307,7 @@ public class Solver: GameSolverType {
         if grid.tileConnectedFrom(column: node.column, row: node.row) != nil {
             return []
         }
-        
+
         let subgraph = solutionGridGraph.subgraph(forNode: node)
 
         var nodes = connectionsGridGraph.nodesConnected(from: node)
@@ -320,7 +320,7 @@ public class Solver: GameSolverType {
                 nodes.remove(at: i)
                 continue
             }
-            
+
             // Exclude nodes in the same subgraph
             if subgraph.nodes.contains(next) {
                 nodes.remove(at: i)
@@ -352,7 +352,7 @@ public class Solver: GameSolverType {
         if grid.tileConnectedFrom(column: node.column, row: node.row) != nil {
             return []
         }
-        
+
         let subgraph = solutionGridGraph.subgraph(forNode: node)
 
         var nodes = connectionsGridGraph.nodesConnected(towards: node)
@@ -419,12 +419,12 @@ public class Solver: GameSolverType {
             guard let number = grid[tileCoord].solution else {
                 continue
             }
-            
+
             candidates.append((.init(tileCoord), number))
         }
 
         candidates.sort { $0.number < $1.number }
-        
+
         var endOfLastRun: (node: GridGraph.Node, number: Int)?
         var result: [NumberedPair] = []
 
@@ -436,7 +436,7 @@ public class Solver: GameSolverType {
         // connected tiles, they are treated as one contiguous tile run.
         while !candidates.isEmpty {
             let candidate = candidates.removeFirst()
-            
+
             // Travel back through the connected tiles to find the earliest
             // numbered tile
             var entry = candidate

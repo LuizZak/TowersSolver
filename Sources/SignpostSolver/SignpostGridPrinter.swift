@@ -128,7 +128,7 @@ public class SignpostGridPrinter: ConsolePrintBuffer {
                             )
                         }
                 }
-            
+
             // Add a letter label for each sequence, starting from [a, b, c, ...]
             var counter = 0
             subsequences =
@@ -145,7 +145,7 @@ public class SignpostGridPrinter: ConsolePrintBuffer {
 
                     return .init(label: letter.description, nodes: $0.element)
                 }
-            
+
             // Go back into the sequences and label each node within according
             // to the first letter of the sequence + a numerical index.
             for subsequence in subsequences {

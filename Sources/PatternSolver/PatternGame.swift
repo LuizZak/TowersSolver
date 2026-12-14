@@ -5,7 +5,7 @@ public class PatternGame: GameDescriptor {
     public typealias SolverType = PatternSolver
 
     public init() {
-        
+
     }
 
     public func createSolver(_ state: PatternGrid) -> PatternSolver {

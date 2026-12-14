@@ -18,7 +18,7 @@ struct LoopySolverCommand: ParsableCommand {
 
     @Flag(help: "Whether to colorize the output in the terminal.")
     var colorized: Bool = false
-    
+
     func run() throws {
         let game = LoopyGame()
 
@@ -28,7 +28,7 @@ struct LoopySolverCommand: ParsableCommand {
         solver.maxNumberOfGuesses = maxGuesses
 
         var isSolved = false
-        
+
         let timer = Stopwatch.timing {
             isSolved = solver.solve() == .solved
         }
@@ -38,14 +38,14 @@ struct LoopySolverCommand: ParsableCommand {
             print("")
 
             printer.printGrid(grid: solver.grid)
-            
+
             print("Total time: \(timer.intervalString)")
         } else {
             print("Could not solve game ID provided within \(maxGuesses) guesses.")
             print("")
 
             printer.printGrid(grid: solver.grid)
-            
+
             print("Total time: \(timer.intervalString)")
 
             Self.exit(withError: Error.unsolved)

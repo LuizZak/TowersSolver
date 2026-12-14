@@ -38,7 +38,7 @@ public class GraphViz {
         let id = _nextId
 
         let node = Node(id: id, label: label)
-        
+
         _rootGroup.getOrCreateGroup(groups).addNode(node)
 
         return node.id
@@ -87,7 +87,7 @@ public class GraphViz {
             guard lhs.idFrom == rhs.idFrom else {
                 return lhs.idFrom < rhs.idFrom
             }
-            
+
             switch (lhs.label, rhs.label) {
             case (nil, nil):
                 return false
@@ -313,7 +313,7 @@ public class GraphViz {
             addSubgroup(group)
             return group.getOrCreateGroup(remaining)
         }
-        
+
         func addSubgroup(_ group: Group) {
             group.supergroup = self
             subgroups.append(group)
@@ -374,9 +374,9 @@ private final class StringOutput {
     var indentDepth: Int = 0
     var ignoreCallChange = false
     private(set) public var buffer: String = ""
-    
+
     init() {
-        
+
     }
 
     func callAsFunction() {
@@ -397,53 +397,53 @@ private final class StringOutput {
         indented(perform: block)
         output(line: "}")
     }
-    
+
     func outputRaw(_ text: String) {
         buffer += text
     }
-    
+
     func output(line: String) {
         if !line.isEmpty {
             outputIndentation()
             buffer += line
         }
-        
+
         outputLineFeed()
     }
-    
+
     func outputIndentation() {
         buffer += indentString()
     }
-    
+
     func outputLineFeed() {
         buffer += "\n"
     }
-    
+
     func outputInline(_ content: String) {
         buffer += content
     }
-    
+
     func increaseIndentation() {
         indentDepth += 1
     }
-    
+
     func decreaseIndentation() {
         guard indentDepth > 0 else { return }
-        
+
         indentDepth -= 1
     }
-    
+
     func outputInlineWithSpace(_ content: String) {
         outputInline(content)
         outputInline(" ")
     }
-    
+
     func indented(perform block: () -> Void) {
         increaseIndentation()
         block()
         decreaseIndentation()
     }
-    
+
     private func indentString() -> String {
         return String(repeating: " ", count: 4 * indentDepth)
     }

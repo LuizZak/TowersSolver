@@ -14,7 +14,7 @@ class mainTests: XCTestCase {
 
         assertMultilineContains(result.standardOutput, """
             After solve:
-            
+
                  3     4           1                 3     5     5     
               ╭─────┬─────┬─────┬─────┬─────┬─────┬─────┬─────┬─────╮  
               │     │     │     │     │     │     │     │     │     │  
@@ -55,7 +55,7 @@ class mainTests: XCTestCase {
               ╰─────┴─────┴─────┴─────┴─────┴─────┴─────┴─────┴─────╯  
                  3                 2           2     4                 
             """)
-        
+
         XCTAssertEqual(result.standardError, "")
         XCTAssertEqual(result.terminationStatus, 0)
     }
@@ -125,7 +125,7 @@ class mainTests: XCTestCase {
             │       │   │   │   │   │       │   │   │   │   │   │   │       │   │   │   │   │   │   │   │   │       │
             ╰───────┴───┴───┴───┴───┴───────┴───┴───┴───┴───┴───┴───┴───────┴───┴───┴───┴───┴───┴───┴───┴───┴───────╯
             """)
-        
+
         XCTAssertEqual(result.standardError, "")
         XCTAssertEqual(result.terminationStatus, 0)
     }
@@ -142,7 +142,7 @@ class mainTests: XCTestCase {
 
         assertMultilineContains(result.standardOutput, """
             After solve:
-            
+
             •═══•   •   •═══•   •═══•═══•
             ║   ║       ║ 3 ║ 3 ║     3 ║
             •   •   •═══•   •═══•   •═══•
@@ -159,7 +159,7 @@ class mainTests: XCTestCase {
             ║ 3               2 ║ 2      
             •═══•═══•═══•═══•═══•   •   •
             """)
-        
+
         XCTAssertEqual(result.standardError, "")
         XCTAssertEqual(result.terminationStatus, 0)
     }
@@ -194,7 +194,7 @@ class mainTests: XCTestCase {
             │   ↑ │   → │   → │   ↗ │   * │
             ╰─────┴─────┴─────┴─────┴─────╯
             """)
-        
+
         XCTAssertEqual(result.standardError, "")
         XCTAssertEqual(result.terminationStatus, 0)
     }
@@ -211,7 +211,7 @@ class mainTests: XCTestCase {
 
         assertMultilineContains(result.standardOutput, """
             After solve:
-            
+
                           1   2   2
                   1   2   1   2   2
                 ╭───▗▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▖
@@ -226,7 +226,7 @@ class mainTests: XCTestCase {
               3 │   │   ▐███████████▌
                 ╰───┴───▝▀▀▀▀▀▀▀▀▀▀▀▘
             """)
-        
+
         XCTAssertEqual(result.standardError, "")
         XCTAssertEqual(result.terminationStatus, 0)
     }
@@ -270,7 +270,7 @@ class mainTests: XCTestCase {
             │ ▪ │ ▪ │ ▪ │ ▪ │ ▪ │ ▪ │ ◌ │ ▪ │ ▪ │ ▪ │ ▪ │ ▪ │
             ╰───┴───┴───┴───┴───┴───┴───┴───┴───┴───┴───┴───╯
             """)
-        
+
         XCTAssertEqual(result.standardError, "")
         XCTAssertEqual(result.terminationStatus, 0)
     }

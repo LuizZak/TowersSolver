@@ -17,7 +17,7 @@ struct SolveCommand: ParsableCommand {
             LightUpSolverCommand.self,
         ]
     )
-    
+
     func run() throws {
         print("See solving steps interactively? (y/n)")
         let interactive = (readLine()?.lowercased().first?.description ?? "n") == "y"

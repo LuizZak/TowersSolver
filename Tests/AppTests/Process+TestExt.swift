@@ -11,23 +11,23 @@ func runProcess(_ process: Process, stdinData: Data?) throws -> ProcessResult {
     let errorPipe = Pipe()
     process.standardOutput = pipe
     process.standardError = errorPipe
-    
+
     if let stdin = stdinData {
         let stdinPipe = Pipe()
         stdinPipe.fileHandleForWriting.write(stdin)
-        
+
         process.standardInput = stdinPipe
     }
 
     try process.run()
     process.waitUntilExit()
-    
+
     let data = pipe.fileHandleForReading.readDataToEndOfFile()
     let output = String(decoding: data, as: UTF8.self)
-    
+
     let errorData = errorPipe.fileHandleForReading.readDataToEndOfFile()
     let errorOutput = String(decoding: errorData, as: UTF8.self)
-    
+
     return ProcessResult(
         standardOutput: output,
         standardError: errorOutput,

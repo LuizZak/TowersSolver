@@ -15,7 +15,7 @@ struct TowersSolverCommand: ParsableCommand {
 
     @Option(help: "The maximum number of guesses to use when solving the game.")
     var maxGuesses: Int = 10
-    
+
     @Flag(help: "Whether to colorize the output in the terminal.")
     var colorized: Bool = false
 
@@ -24,7 +24,7 @@ struct TowersSolverCommand: ParsableCommand {
 
     var interactive: Bool = false
     var descriptive: Bool = false
-    
+
     func run() throws {
         let game = TowersGame()
 

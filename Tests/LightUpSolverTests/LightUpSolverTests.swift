@@ -227,7 +227,7 @@ class LightUpSolverTests: XCTestCase {
 
                 case .space(.empty), .space(.marker):
                     return "s"
-                
+
                 case .space(.light):
                     return "l"
                 }

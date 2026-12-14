@@ -33,7 +33,7 @@ public class LightUpGridPrinter: ConsolePrintBuffer {
             topEdge: Character? = nil,
             topRightCorner: Character? = nil
         ) {
-            
+
             _edgePatterns.append(
                 .init(
                     stateMatch: state,
@@ -233,7 +233,7 @@ public class LightUpGridPrinter: ConsolePrintBuffer {
         }
 
         // Print joiners for dark cells across grid boundaries
-        
+
         for y in 0...grid.rows {
             for x in 0...grid.columns {
                 let boxX = startX + x * cellWidth
@@ -401,10 +401,10 @@ public class LightUpGridPrinter: ConsolePrintBuffer {
 
             /// Matches any tile that is not wall, including out-of-bounds
             case nonWall
-            
+
             /// Matches space tiles
             case space
-            
+
             /// Matches any tile (except out-of-bounds)
             case anyInBounds
 
@@ -421,7 +421,7 @@ public class LightUpGridPrinter: ConsolePrintBuffer {
                 switch self {
                 case .any:
                     return true
-                
+
                 case .none:
                     return false
 
@@ -435,7 +435,7 @@ public class LightUpGridPrinter: ConsolePrintBuffer {
                     default:
                         return false
                     }
-                
+
                 case .nonWall:
                     switch state {
                     case .wall:

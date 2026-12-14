@@ -142,7 +142,7 @@ extension PolygonGraph {
             v.x == x && v.y == y
         }
     }
-    
+
     @inlinable
     public func linearPathGraphEdges(around face: FaceId) -> [Set<EdgeId>] {
         let edges = self.edges(forFace: face)

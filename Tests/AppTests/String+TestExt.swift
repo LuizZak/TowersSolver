@@ -81,7 +81,7 @@ func assertMultilineContains(
         }
 
         let slice = actualLines[match..<endIndex]
-        
+
         if firstMismatchedLineIndex(slice, expectedLines) == nil {
             // Success!
             return
@@ -135,7 +135,7 @@ private func firstMismatchedLineIndex<C: Collection>(
     _ actualLines: C,
     _ expectedLines: C
 ) -> Int? where C.Element == Substring {
-    
+
     precondition(actualLines.count == expectedLines.count)
 
     for (line, (actualLine, expectedLine)) in zip(actualLines, expectedLines).enumerated() {

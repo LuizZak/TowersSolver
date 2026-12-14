@@ -153,7 +153,7 @@ public final class Solver: GameSolverType {
             printer.printGrid(grid: grid)
             print("^^ input grid")
             _ = readLine()
-        } 
+        }
 
         basicSolveCycle()
 
@@ -256,7 +256,7 @@ public final class Solver: GameSolverType {
         var grid = grid
         for step in steps where !_diagnosedInconsistentState {
             let newGrid = step.apply(to: grid, self)
-            
+
             if !isChildSolver && grid.isConsistent != newGrid.isConsistent {
                 print("Solver step produced inconsistent grid state: \(type(of: step))")
             }

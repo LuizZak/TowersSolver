@@ -18,7 +18,7 @@ struct LightUpSolverCommand: ParsableCommand {
 
     @Flag(help: "Whether to colorize the output in the terminal.")
     var colorized: Bool = false
-    
+
     func run() throws {
         let game = LightUpGame()
 
@@ -38,14 +38,14 @@ struct LightUpSolverCommand: ParsableCommand {
             print("")
 
             printer.printGrid(grid: solver.grid)
-            
+
             print("Total time: \(timer.intervalString)")
         } else {
             print("Could not solve game ID provided within \(maxGuesses) guesses.")
             print("")
 
             printer.printGrid(grid: solver.grid)
-            
+
             print("Total time: \(timer.intervalString)")
 
             Self.exit(withError: Error.unsolved)

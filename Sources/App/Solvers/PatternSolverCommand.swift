@@ -34,14 +34,14 @@ struct PatternSolverCommand: ParsableCommand {
             print("")
 
             printer.printGrid(grid: solver.grid)
-            
+
             print("Total time: \(timer.intervalString)")
         } else {
             print("Could not solve game ID provided.")
             print("")
 
             printer.printGrid(grid: solver.grid)
-            
+
             print("Total time: \(timer.intervalString)")
 
             Self.exit(withError: Error.unsolved)

@@ -35,7 +35,7 @@ public struct Grid: GridType {
         set {
             ensureUnique()
             _cache.invalidate()
-            
+
             let coords = indexToColumnRow(index)
 
             self[coords] = newValue
@@ -49,7 +49,7 @@ public struct Grid: GridType {
         set {
             ensureUnique()
             _cache.invalidate()
-            
+
             self[column: column][row] = newValue
         }
     }
@@ -61,7 +61,7 @@ public struct Grid: GridType {
         set {
             ensureUnique()
             _cache.invalidate()
-            
+
             self[column: coordinates.column, row: coordinates.row] = newValue
         }
     }
@@ -256,7 +256,7 @@ public struct Grid: GridType {
     func tileConnectedFrom(column: Int, row: Int) -> Coordinates? {
         self[column: column, row: row].connectedTo
     }
-    
+
     /// Returns the coordinates of a tile that is connecting towards a given
     /// tile's coordinates, or `nil`, if none is found.
     func tileConnectedTo(_ coordinates: Coordinates) -> Coordinates? {

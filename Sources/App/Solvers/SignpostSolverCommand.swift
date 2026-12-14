@@ -15,7 +15,7 @@ struct SignpostSolverCommand: ParsableCommand {
 
     @Flag(help: "Whether to colorize the output in the terminal. Note: Unused for Signpost solvers")
     var colorized: Bool = false
-    
+
     func run() throws {
         let game = SignpostGame()
 
@@ -32,14 +32,14 @@ struct SignpostSolverCommand: ParsableCommand {
             print("")
 
             printer.printGrid(grid: solver.grid)
-            
+
             print("Total time: \(timer.intervalString)")
         } else {
             print("Could not solve game ID provided.")
             print("")
 
             printer.printGrid(grid: solver.grid)
-            
+
             print("Total time: \(timer.intervalString)")
 
             Self.exit(withError: Error.unsolved)

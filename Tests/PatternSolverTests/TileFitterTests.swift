@@ -501,9 +501,9 @@ class TileFitterTests: XCTestCase {
 
         XCTAssertNil(result)
     }
-    
+
     // MARK: - fitRunsLatest
-    
+
     func testFitRunsLatest_fullFill_emptyTiles_singleHint() {
         // Runs:
         // [O][O]
@@ -1102,7 +1102,7 @@ class TileFitterTests: XCTestCase {
             .init(state: $0)
         }
     }
-    
+
     private func tilesArray(_ states: [PatternTile.State]) -> [PatternTile] {
         states.map {
             .init(state: $0)
