@@ -11,8 +11,8 @@ public extension Collection {
         return result
     }
 
-    /// Returns the interval of indices of the elements in this collection that
-    /// satisfy `predicate`, optionally starting from index `start`.
+    /// Returns the earliest interval of indices of the elements in this collection
+    /// that satisfy `predicate`, optionally starting from index `start`.
     ///
     /// If `start` is `nil`, it is assumed to be `self.startIndex`.
     ///
@@ -66,6 +66,15 @@ public extension BidirectionalCollection {
             start = self.index(before: start)
         }
 
-        return nextIndexRange(fromIndex: start, where: predicate)
+        var end = self.index(after: start)
+        while end < endIndex && predicate(self[end]) {
+            end = self.index(after: end)
+        }
+
+        if predicate(self[start]) {
+            return start..<end
+        }
+
+        return self.index(after: start)..<end
     }
 }

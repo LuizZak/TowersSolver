@@ -103,8 +103,6 @@ extension BidirectionalCollection where Element == PatternTile {
     ///
     /// - precondition: `self.indices.contains(index)`.
     func availableSpaceSurrounding(index: Index) -> Range<Index>? {
-        let predicate: (Element) -> Bool = { !$0.state.isSeparator }
-
-        return indicesSurrounding(index: index, where: predicate)
+        indicesSurrounding(index: index, where: { !$0.state.isSeparator })
     }
 }

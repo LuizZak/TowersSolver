@@ -27,7 +27,7 @@ public class PatternSolver: GameSolverType {
         repeat {
             // Run a round of regular grid resolution
             while _pending.hasPendingChecks {
-                grid = PatternSolver.analyzeGrid(grid: grid, entries: _pending)
+                PatternSolver.analyzeGrid(grid: &grid, entries: _pending)
             }
 
             updateState()
@@ -57,7 +57,7 @@ public class PatternSolver: GameSolverType {
                 self.state = subSolver.state
 
             case .unsolvable, .invalid:
-                grid = PatternSolver.applyMoves(guess.invalidatingMoves, to: grid, entries: _pending)
+                PatternSolver.applyMoves(guess.invalidatingMoves, to: &grid, entries: _pending)
 
             case .unsolved:
                 break
@@ -88,32 +88,29 @@ public class PatternSolver: GameSolverType {
 
     private static func applyMove(
         _ move: PatternMove,
-        to grid: PatternGrid,
+        to grid: inout PatternGrid,
         entries: PendingCheckList
-    ) -> PatternGrid {
-
+    ) {
         entries.markTilesPending(move.affectedTileCoordinates)
 
-        return move.applied(to: grid)
+        move.apply(to: &grid)
     }
 
     private static func applyMoves(
         _ moves: [PatternMove],
-        to grid: PatternGrid,
+        to grid: inout PatternGrid,
         entries: PendingCheckList
-    ) -> PatternGrid {
-
+    ) {
         entries.markTilesPending(moves.reduce([], { $0 + $1.affectedTileCoordinates }))
 
-        return moves.applied(to: grid)
+        moves.apply(to: &grid)
     }
 
     private static func analyzeGrid(
-        grid: PatternGrid,
+        grid: inout PatternGrid,
         entries: PendingCheckList
-    ) -> PatternGrid {
-
-        let result = runStepAcrossLines(grid, entries: entries) { (hint, tiles, setState) in
+    ) {
+        runStepAcrossLines(&grid, entries: entries) { (hint, tiles, setState) in
             func stateAt(_ index: Int) -> PatternTile.State? {
                 if index < 0 || index >= tiles.count {
                     return nil
@@ -121,8 +118,12 @@ public class PatternSolver: GameSolverType {
 
                 return tiles[index].state
             }
-            func setStates<S: Sequence<Int>>(_ indices: S, _ state: PatternTile.State) {
+            func setStates(_ indices: some Sequence<Int>, _ state: PatternTile.State) {
                 for index in indices {
+                    if stateAt(index) == state {
+                        continue
+                    }
+
                     setState(index, state)
                 }
             }
@@ -188,10 +189,14 @@ public class PatternSolver: GameSolverType {
                 let run = hint.runs[i]
                 if overlap.count == run {
                     if overlap.lowerBound > 0 {
-                        setState(overlap.lowerBound - 1, .light)
+                        if stateAt(overlap.lowerBound - 1) != .light {
+                            setState(overlap.lowerBound - 1, .light)
+                        }
                     }
                     if overlap.upperBound < tiles.count {
-                        setState(overlap.upperBound, .light)
+                        if stateAt(overlap.upperBound) != .light {
+                            setState(overlap.upperBound, .light)
+                        }
                     }
                 }
             }
@@ -201,7 +206,6 @@ public class PatternSolver: GameSolverType {
                 let earliest = tileFitter.earliestAlignedRuns(),
                 let latest = tileFitter.latestAlignedRuns()
             {
-
                 assert(earliest.count == latest.count)
 
                 for index in 0..<(earliest.count - 1) {
@@ -241,18 +245,16 @@ public class PatternSolver: GameSolverType {
                             continue
                         }
 
-                        if darkTileRun.lowerBound > 0 {
+                        if darkTileRun.lowerBound > 0 && stateAt(darkTileRun.lowerBound - 1) != .light {
                             setState(darkTileRun.lowerBound - 1, .light)
                         }
-                        if darkTileRun.upperBound < tiles.count {
+                        if darkTileRun.upperBound < tiles.count && stateAt(darkTileRun.upperBound) != .light {
                             setState(darkTileRun.upperBound, .light)
                         }
                     }
                 }
             }
         }
-
-        return result
     }
 
     /// Runs a given closure for each solution direction (column, row) in the
@@ -266,32 +268,35 @@ public class PatternSolver: GameSolverType {
     /// Returns a new grid that the closure has modified, along with a set of
     /// columns/rows that where affected in the process.
     private static func runStepAcrossLines(
-        _ grid: PatternGrid,
+        _ grid: inout PatternGrid,
         entries: PendingCheckList,
         _ step: @Sendable @escaping (
             _ hint: PatternGrid.RunsHint,
             _ tiles: GridTileView<PatternGrid>,
             _ setState: (_ index: Int, _ state: PatternTile.State) -> Void
         ) -> Void
-    ) -> PatternGrid {
-
+    ) {
         let _moves: ConcurrentValue<[PatternMove]> = .init(wrappedValue: [])
+
+        let localGrid = grid
 
         @Sendable
         func addMove(_ coordinate: PatternGrid.CoordinateType, setState state: PatternTile.State) {
-            _moves.modifyingValue { moves in
-                // Ignore redundant moves to avoid spurious grid invalidation
-                guard grid[coordinate].state != state else {
-                    return
-                }
+            // Ignore redundant moves to avoid spurious grid invalidation
+            guard localGrid[coordinate].state != state else {
+                return
+            }
 
+            _moves.modifyingValue { moves in
                 switch state {
                 case .dark:
-                    moves.append(.markAsDark(grid.viewForTile(coordinate)))
+                    moves.append(.markAsDark(localGrid.viewForTile(coordinate)))
+
                 case .light:
-                    moves.append(.markAsLight(grid.viewForTile(coordinate)))
+                    moves.append(.markAsLight(localGrid.viewForTile(coordinate)))
+
                 case .undecided:
-                    moves.append(.markAsUndecided(grid.viewForTile(coordinate)))
+                    moves.append(.markAsUndecided(localGrid.viewForTile(coordinate)))
                 }
             }
         }
@@ -331,7 +336,7 @@ public class PatternSolver: GameSolverType {
         entries.satisfyAll()
 
         // Apply moves and return
-        return applyMoves(_moves.wrappedValue, to: grid, entries: entries)
+        applyMoves(_moves.wrappedValue, to: &grid, entries: entries)
     }
 
     /// Marks columns/rows of a grid as pending checks.

@@ -55,6 +55,7 @@ internal class PatternGuesser {
 
             case (false, true):
                 return false
+
             case (true, false):
                 return true
             }

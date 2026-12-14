@@ -32,7 +32,6 @@ public class PatternGridPrinter: ConsolePrintBuffer {
             topEdge: Character? = nil,
             topRightCorner: Character? = nil
         ) {
-
             _edgePatterns.append(
                 .init(
                     stateMatch: state,
@@ -256,7 +255,6 @@ public class PatternGridPrinter: ConsolePrintBuffer {
         }
 
         // Print joiners for dark cells across grid boundaries
-
         for y in 0...grid.rows {
             for x in 0...grid.columns {
                 let boxX = startX + x * cellWidth
@@ -286,7 +284,6 @@ public class PatternGridPrinter: ConsolePrintBuffer {
         width: Int,
         height: Int
     ) {
-
         switch tile.state {
         case .undecided:
             fillRect(
@@ -354,7 +351,6 @@ public class PatternGridPrinter: ConsolePrintBuffer {
             if !stateMatch.matches(stateOffset(dx: 0, dy: 0)) {
                 return false
             }
-
             if !leftStateMatch.matches(stateOffset(dx: -1, dy: 0)) {
                 return false
             }
@@ -378,7 +374,6 @@ public class PatternGridPrinter: ConsolePrintBuffer {
             cellWidth: Int,
             cellHeight: Int
         ) {
-
             if let leftEdge = leftEdge, cellHeight > 1 {
                 for y in (cellY + 1)..<(cellY + cellHeight) {
                     buffer.putChar(leftEdge, x: cellX, y: y)
@@ -461,7 +456,7 @@ public class PatternGridPrinter: ConsolePrintBuffer {
 
 extension PatternGridPrinter {
     static func bufferWidth(for grid: PatternGrid) -> Int {
-        return 
+        return
             cellWidth(for: grid) * grid.columns
             + startGridX(for: grid)
             + 2 // Right padding for newline

@@ -330,7 +330,6 @@ private func _fitRuns<TileList: BidirectionalCollection>(
     hint: PatternGrid.RunsHint,
     tiles: TileList
 ) -> [Range<Int>]? where TileList.Element == PatternTile, TileList.Index == Int {
-
     var enclosedRuns: [Range<Int>] = []
 
     // Skip past enclosed tile runs that are solved
@@ -358,19 +357,17 @@ private func _fitRuns<TileList: BidirectionalCollection>(
         state = nil
     }
 
-    var runs: [Range<Int>]
-    runs = enclosedRuns
-    runs += Array<Range<Int>>(repeating: 0..<0, count: hint.runCount - enclosedRuns.count)
+    enclosedRuns += Array<Range<Int>>(repeating: 0..<0, count: hint.runCount - enclosedRuns.count)
 
     if
         _fitRunsRecursive(
             hint: hint,
             tiles: tiles,
             state: state,
-            resultArray: &runs
+            resultArray: &enclosedRuns
         )
     {
-        return runs
+        return enclosedRuns
     }
 
     return nil
@@ -389,7 +386,6 @@ private func _fitRunsRecursive<TileList: BidirectionalCollection>(
     state: (startHintIndex: Int, startTileIndex: Int)? = nil,
     resultArray: inout [Range<Int>]
 ) -> Bool where TileList.Element == PatternTile, TileList.Index == Int {
-
     var currentIndex = state?.startTileIndex ?? 0
 
     // Hints have been satisfied
@@ -473,7 +469,6 @@ private func _fitRunsRecursive<TileList: BidirectionalCollection>(
                     resultArray: &resultArray
                 )
             {
-
                 resultArray[resultIndex] = index..<end
 
                 foundFit = true

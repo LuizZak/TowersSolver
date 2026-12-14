@@ -45,6 +45,26 @@ public enum PatternMove: Sendable {
 
         return result
     }
+
+    /// Applies this move to a given grid.
+    public func apply(to grid: inout PatternGrid) {
+        switch self {
+        case .markAsDark(let tiles):
+            for coord in tiles.coordinates {
+                grid[coord].state = .dark
+            }
+
+        case .markAsLight(let tiles):
+            for coord in tiles.coordinates {
+                grid[coord].state = .light
+            }
+
+        case .markAsUndecided(let tiles):
+            for coord in tiles.coordinates {
+                grid[coord].state = .undecided
+            }
+        }
+    }
 }
 
 extension Sequence where Element == PatternMove {
@@ -52,5 +72,12 @@ extension Sequence where Element == PatternMove {
     /// given grid.
     public func applied(to grid: PatternGrid) -> PatternGrid {
         self.reduce(grid, { $1.applied(to: $0) })
+    }
+
+    /// Applies each `PatternMove` in this sequence to a given grid.
+    public func apply(to grid: inout PatternGrid) {
+        for move in self {
+            move.apply(to: &grid)
+        }
     }
 }

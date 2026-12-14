@@ -111,7 +111,7 @@ public struct PatternGrid: GridType, Equatable, Sendable {
     /// sequences of potential dark tile run hints can be fit in the current
     /// dark tile runs in the grid.
     public func isValid() -> Bool {
-        for row in (0..<rows) {
+        for row in 0..<rows {
             let hint = hintForRow(row)
             let tiles = tilesInRow(row)
 
@@ -121,7 +121,7 @@ public struct PatternGrid: GridType, Equatable, Sendable {
             }
         }
 
-        for column in (0..<columns) {
+        for column in 0..<columns {
             let hint = hintForColumn(column)
             let tiles = tilesInColumn(column)
 
