@@ -1,10 +1,6 @@
 import Commons
 import MiniLexer
 
-private func ascii(for char: UnicodeScalar) -> Int {
-    return Int(char.value)
-}
-
 /// Generator for Net game grids.
 public class NetGridGenerator {
     public let columns: Int
@@ -57,8 +53,10 @@ public class NetGridGenerator {
                 // Tiles
                 case ascii(for: "0")...ascii(for: "9"):
                     charInt = char - ascii(for: "0")
+
                 case ascii(for: "a")...ascii(for: "f"):
                     charInt = char - ascii(for: "a") + 10
+
                 case ascii(for: "A")...ascii(for: "F"):
                     charInt = char - ascii(for: "A") + 10
 
@@ -149,7 +147,7 @@ extension NetGridGenerator {
             return nil
         }
 
-        if value & EncodedTileConstants.lockedBitcode != 0 {
+        if value & EncodedTileConstants.lockedBitCode != 0 {
             tile.isLocked = true
         }
 
@@ -159,16 +157,16 @@ extension NetGridGenerator {
     static func edgePortsFromEncoded(_ value: Int) -> Set<EdgePort> {
         var ports: Set<EdgePort> = []
 
-        if value & EncodedTileConstants.rightBitcode != 0 {
+        if value & EncodedTileConstants.rightBitCode != 0 {
             ports.insert(.right)
         }
-        if value & EncodedTileConstants.upBitcode != 0 {
+        if value & EncodedTileConstants.upBitCode != 0 {
             ports.insert(.top)
         }
-        if value & EncodedTileConstants.leftBitcode != 0 {
+        if value & EncodedTileConstants.leftBitCode != 0 {
             ports.insert(.left)
         }
-        if value & EncodedTileConstants.downBitcode != 0 {
+        if value & EncodedTileConstants.downBitCode != 0 {
             ports.insert(.bottom)
         }
 
@@ -178,9 +176,13 @@ extension NetGridGenerator {
 
 /// Constants for tile  decoding
 enum EncodedTileConstants {
-    static let rightBitcode = 0x01
-    static let upBitcode = 0x02
-    static let leftBitcode = 0x04
-    static let downBitcode = 0x08
-    static let lockedBitcode = 0x10
+    static let rightBitCode = 0x01
+    static let upBitCode = 0x02
+    static let leftBitCode = 0x04
+    static let downBitCode = 0x08
+    static let lockedBitCode = 0x10
+}
+
+private func ascii(for char: UnicodeScalar) -> Int {
+    return Int(char.value)
 }

@@ -48,7 +48,7 @@ struct LoopDetectionSolverStep: NetSolverStep, Sendable {
             }
         }.sorted(by: {
             // Sort by column/row to make results deterministic for testing
-            Network.Coordinate.isEarlierInTopBottomLeftRightSweep($0.coordinate, $1.coordinate)
+            Network.CoordinateAndPorts.isEarlierInTopBottomLeftRightSweep($0.coordinate, $1.coordinate)
         })
 
         // Look for neighbors to check for loops
@@ -127,11 +127,11 @@ struct LoopDetectionSolverStep: NetSolverStep, Sendable {
 
     /// Represents the tile that an open port on a network points to
     struct OpenPortTile {
-        var coordinate: Network.Coordinate
+        var coordinate: Network.CoordinateAndPorts
 
         /// Represents the tile from the original network that point to this
         /// open port tile
-        var originTile: Network.Coordinate
+        var originTile: Network.CoordinateAndPorts
 
         var column: Int {
             return coordinate.column
@@ -146,12 +146,12 @@ struct LoopDetectionSolverStep: NetSolverStep, Sendable {
             return coordinate.ports
         }
 
-        init(coordinate: Network.Coordinate, originTile: Network.Coordinate) {
+        init(coordinate: Network.CoordinateAndPorts, originTile: Network.CoordinateAndPorts) {
             self.coordinate = coordinate
             self.originTile = originTile
         }
 
-        init(column: Int, row: Int, ports: Set<EdgePort>, originTile: Network.Coordinate) {
+        init(column: Int, row: Int, ports: Set<EdgePort>, originTile: Network.CoordinateAndPorts) {
             self.coordinate = .init(column: column, row: row, ports: ports)
             self.originTile = originTile
         }

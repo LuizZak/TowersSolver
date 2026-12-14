@@ -153,9 +153,7 @@ public struct Grid: GridType, Equatable, Sendable {
     /// If querying tiles at the edge of the grid with a direction that points to
     /// out-of-bounds, the resulting column/row are wrapped around to the
     /// opposite side of the grid.
-    public func columnRowByMoving(column: Int, row: Int, direction: EdgePort) -> (
-        column: Int, row: Int
-    ) {
+    public func columnRowByMoving(column: Int, row: Int, direction: EdgePort) -> (column: Int, row: Int) {
         var column = column
         var row = row
 

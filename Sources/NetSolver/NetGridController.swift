@@ -3,6 +3,8 @@ import Geometry
 public class NetGridController {
     private(set) public var grid: Grid
 
+    private let allCoordinates: Set<Coordinates>
+
     public var columns: Int {
         return grid.columns
     }
@@ -25,6 +27,12 @@ public class NetGridController {
 
     public init(grid: Grid) {
         self.grid = grid
+
+        allCoordinates = Set((0..<grid.columns).flatMap { column in
+            (0..<grid.rows).map { row in
+                Coordinates(column: column, row: row)
+            }
+        })
     }
 
     /// Returns whether a tile at a given column/row can be rotated.
@@ -57,6 +65,7 @@ public class NetGridController {
         switch direction {
         case .counterClockwise:
             grid[column: column, row: row].orientation.rotateLeft()
+
         case .clockwise:
             grid[column: column, row: row].orientation.rotateRight()
         }
@@ -138,13 +147,16 @@ public class NetGridController {
                 for port in grid[column: x, row: y].ports {
                     switch port {
                     case .top:
-                        tile |= EncodedTileConstants.upBitcode
+                        tile |= EncodedTileConstants.upBitCode
+
                     case .right:
-                        tile |= EncodedTileConstants.rightBitcode
+                        tile |= EncodedTileConstants.rightBitCode
+
                     case .bottom:
-                        tile |= EncodedTileConstants.downBitcode
+                        tile |= EncodedTileConstants.downBitCode
+
                     case .left:
-                        tile |= EncodedTileConstants.leftBitcode
+                        tile |= EncodedTileConstants.leftBitCode
                     }
                 }
 
@@ -185,75 +197,62 @@ public class NetGridController {
 
         let networks = Network.fromLockedTiles(onGrid: grid)
 
+        if networks.contains(where: { $0.hasLoops(onGrid: grid, splitNetworks: false) }) {
+            return true
+        }
+
         // Detect closed sub-networks that do not contain the whole grid
         if let closedNetwork = networks.first(where: { $0.isClosed(onGrid: grid) }) {
-            if !closedNetwork.isCompleteNetwork(ofGrid: grid) {
+            if !closedNetwork.isCompleteNetwork(ofGrid: grid, checkInBounds: false) {
                 return true
             }
         }
 
-        return networks.contains { $0.hasLoops(onGrid: grid) }
+        return false
     }
 
-    // TODO: Consider replacing implementation with simple a Network creation
-    // followed by a check on its structure, taking into consideration the
-    // performance penalty that that may incur.
     private func checkIsSolved() -> Bool {
         var tilesToCheck: [(Coordinates, incomingPort: EdgePort?)] = [(.zero, nil)]
-        var tilesChecked: [Coordinates] = []
+        var tilesChecked: Set<Coordinates> = []
 
-        // Checks a tile into the tilesToCheck array in case it has a given port
-        // available. Returns `true` if the tile has been checked before, signaling
-        // a loop.
-        func checkTile(atX x: Int, y: Int, port: EdgePort) -> Bool {
+        // Queues a neighboring  tile into the tilesToCheck array in case it has
+        // a given port available.
+        func queueTile(atX x: Int, y: Int, port: EdgePort) {
             guard x >= 0 && x < columns && y >= 0 && y < rows else {
-                return false
-            }
-
-            guard !tilesChecked.contains(where: { $0 == Coordinates(column: x, row: y) }) else {
-                return true
+                return
             }
 
             if grid[column: x, row: y].ports.contains(port) {
                 tilesToCheck.append((Coordinates(column: x, row: y), port))
             }
-
-            return false
         }
 
         while !tilesToCheck.isEmpty {
-            let current = tilesToCheck.removeFirst()
-            tilesChecked.append(current.0)
+            let (currentCoordinate, incomingPort) = tilesToCheck.removeFirst()
 
-            let tile = grid[current.0]
+            let (inserted, _) = tilesChecked.insert(currentCoordinate)
+            guard inserted else {
+                return false
+            }
 
-            let barriers = grid.barriersForTile(atColumn: current.0.column, row: current.0.row)
+            let tile = grid[currentCoordinate]
+
+            let barriers = grid.barriersForTile(atColumn: currentCoordinate.column, row: currentCoordinate.row)
 
             // Check in all four directions if a tile with a matching port
             // is connected with an available port on the tile
-            for port in tile.ports where port != current.incomingPort && !barriers.contains(port) {
+            for port in tile.ports where port != incomingPort && !barriers.contains(port) {
                 let next = grid.columnRowByMoving(
-                    column: current.0.column,
-                    row: current.0.row,
+                    column: currentCoordinate.column,
+                    row: currentCoordinate.row,
                     direction: port
                 )
 
-                if checkTile(atX: next.column, y: next.row, port: port.opposite) {
-                    return false
-                }
+                queueTile(atX: next.column, y: next.row, port: port.opposite)
             }
         }
 
-        // Check all tiles are represented in the tiles that where traversed.
-        for y in 0..<rows {
-            for x in 0..<columns {
-                if !tilesChecked.contains(where: { $0 == Coordinates(column: x, row: y) }) {
-                    return false
-                }
-            }
-        }
-
-        return true
+        return tilesChecked == allCoordinates
     }
 }
 

@@ -2,12 +2,30 @@
 /// Contains the tiles that form the network, along with their ports at the time
 /// of creation.
 struct Network: Equatable, Sendable {
-    var tiles: Set<Coordinate>
+    typealias Coordinates = Grid.CoordinateType
+
+    private(set) var tiles: Set<CoordinateAndPorts>
+    private(set) var availableTileCoordinates: Set<Coordinates>
+
+    init(tiles: Set<CoordinateAndPorts>) {
+        self.tiles = tiles
+        self.availableTileCoordinates = Set(tiles.map(\.asGridCoordinate))
+    }
+
+    init(tiles: Set<CoordinateAndPorts>, availableTileCoordinates: Set<Coordinates>) {
+        self.tiles = tiles
+        self.availableTileCoordinates = availableTileCoordinates
+    }
+
+    mutating func insertCoordinate(_ coordinate: CoordinateAndPorts) {
+        tiles.insert(coordinate)
+        availableTileCoordinates.insert(coordinate.asGridCoordinate)
+    }
 
     /// Returns `true` if this network contains a tile for a given column/row
     /// combination.
     func hasTile(forColumn column: Int, row: Int) -> Bool {
-        return tile(forColumn: column, row: row) != nil
+        availableTileCoordinates.contains(Coordinates(column: column, row: row))
     }
 
     /// Returns `true` if this network contains a tile that neighbors a tile at
@@ -39,7 +57,7 @@ struct Network: Equatable, Sendable {
     }
 
     /// Returns `true` if this network represents a closed network, where all
-    /// tiles have ports that only connect to other tiles on this same network.
+    /// tiles have ports that only connect to other tiles within this network.
     ///
     /// The provided grid is used to perform grid wrapping.
     func isClosed(onGrid grid: Grid) -> Bool {
@@ -69,7 +87,11 @@ struct Network: Equatable, Sendable {
 
     /// Returns `true` if the tiles in this network form any loops.
     /// The provided grid is used to perform grid wrapping.
-    func hasLoops(onGrid grid: Grid) -> Bool {
+    func hasLoops(onGrid grid: Grid, splitNetworks: Bool = true) -> Bool {
+        if !splitNetworks {
+            return _internalHasLoops(onGrid: grid)
+        }
+
         let subNetworks = splitNetwork(onGrid: grid)
 
         return subNetworks.contains(where: { $0._internalHasLoops(onGrid: grid) })
@@ -77,14 +99,22 @@ struct Network: Equatable, Sendable {
 
     /// Returns `true` if this network has the same set of tiles than the given
     /// grid.
+    ///
     /// If any of the tiles is out-of-bounds on the given grid, `false` is returned.
     /// Only tile coordinates are checked, current tile ports are ignored.
-    func isCompleteNetwork(ofGrid grid: Grid) -> Bool {
+    ///
+    /// Passing `checkInBounds` as `false` skips bounds checking and returns true
+    /// simply if the tile counts are the same.
+    func isCompleteNetwork(ofGrid grid: Grid, checkInBounds: Bool = true) -> Bool {
         if tiles.count != grid.tileCount {
             return false
         }
 
-        return tiles.allSatisfy { grid.isWithinBounds(column: $0.column, row: $0.row) }
+        guard checkInBounds else {
+            return true
+        }
+
+        return availableTileCoordinates.allSatisfy(grid.isWithinBounds)
     }
 
     private func _internalHasLoops(onGrid grid: Grid) -> Bool {
@@ -92,32 +122,27 @@ struct Network: Equatable, Sendable {
             return false
         }
 
-        var visited: Set<Coordinate> = []
-        var toCheck: [(Coordinate, incomingPort: EdgePort?)] = [(Array(tiles)[0], nil)]
+        var visited: Set<CoordinateAndPorts> = []
+        var toCheck: [(CoordinateAndPorts, incomingPort: EdgePort?)] = [(Array(tiles)[0], nil)]
 
-        // Checks a tile into the tilesToCheck array in case it has a given port
-        // available and is locked. Returns `true` if the tile has been checked
-        // before, signaling a loop.
-        func checkTile(_ x: Int, _ y: Int, port: EdgePort) -> Bool {
+        // Queues a tile into the tilesToCheck array in case it has a given port
+        // available.
+        func queueTile(_ x: Int, _ y: Int, port: EdgePort) {
             guard let tile = self.tile(forColumn: x, row: y) else {
-                return false
-            }
-
-            // Check for loops
-            guard !visited.contains(tile) else {
-                return true
+                return
             }
 
             if tile.ports.contains(port) {
                 toCheck.append((tile, port))
             }
-
-            return false
         }
 
         while !toCheck.isEmpty {
             let current = toCheck.removeFirst()
-            defer { visited.insert(current.0) }
+            let (inserted, _) = visited.insert(current.0)
+            if !inserted {
+                return true
+            }
 
             let barriers = grid.barriersForTile(atColumn: current.0.column, row: current.0.row)
 
@@ -131,9 +156,7 @@ struct Network: Equatable, Sendable {
                     direction: port
                 )
 
-                if checkTile(next.column, next.row, port: port.opposite) {
-                    return true
-                }
+                queueTile(next.column, next.row, port: port.opposite)
             }
         }
 
@@ -148,8 +171,8 @@ struct Network: Equatable, Sendable {
     /// unconnected.
     ///
     /// The provided grid is used to perform grid wrapping.
-    func openPorts(onGrid grid: Grid) -> Set<Coordinate> {
-        var result: Set<Coordinate> = []
+    func openPorts(onGrid grid: Grid) -> Set<CoordinateAndPorts> {
+        var result: Set<CoordinateAndPorts> = []
 
         for tile in tiles {
             var ports: Set<EdgePort> = []
@@ -172,7 +195,7 @@ struct Network: Equatable, Sendable {
             }
 
             if !ports.isEmpty {
-                result.insert(Coordinate(column: tile.column, row: tile.row, ports: ports))
+                result.insert(CoordinateAndPorts(column: tile.column, row: tile.row, ports: ports))
             }
         }
 
@@ -248,12 +271,12 @@ struct Network: Equatable, Sendable {
         return nil
     }
 
-    private func tile(forColumn column: Int, row: Int) -> Coordinate? {
+    private func tile(forColumn column: Int, row: Int) -> CoordinateAndPorts? {
         return tiles.first(where: { $0.column == column && $0.row == row })
     }
 
-    private static func removeDuplicates(from list: [Coordinate], grid: Grid) -> Set<Coordinate> {
-        var result: Set<Coordinate> = []
+    private static func removeDuplicates(from list: [CoordinateAndPorts], grid: Grid) -> Set<CoordinateAndPorts> {
+        var result: Set<CoordinateAndPorts> = []
 
         for item in list where !result.contains(item) {
             if item.column >= grid.columns || item.row >= grid.rows {
@@ -262,16 +285,20 @@ struct Network: Equatable, Sendable {
             }
 
             let tile = grid[column: item.column, row: item.row]
-            result.insert(Coordinate(column: item.column, row: item.row, ports: tile.ports))
+            result.insert(CoordinateAndPorts(column: item.column, row: item.row, ports: tile.ports))
         }
 
         return result
     }
 
-    struct Coordinate: Hashable, Sendable {
+    struct CoordinateAndPorts: Hashable, Sendable {
         var column: Int
         var row: Int
         var ports: Set<EdgePort>
+
+        var asGridCoordinate: Coordinates {
+            return .init(column: column, row: row)
+        }
 
         func hash(into hasher: inout Hasher) {
             hasher.combine(column)
@@ -283,16 +310,14 @@ struct Network: Equatable, Sendable {
 extension Network {
     /// Creates a network from the given list of coordinates, fetching information
     /// about tile ports from the provided grid.
-    static func fromCoordinates(onGrid grid: Grid, _ coordinates: [(column: Int, row: Int)])
-        -> Network
-    {
+    static func fromCoordinates(onGrid grid: Grid, _ coordinates: [(column: Int, row: Int)]) -> Network {
         var result = Network(tiles: [])
 
         for coord in coordinates {
             let tile = grid[column: coord.column, row: coord.row]
 
-            let netCoord = Coordinate(column: coord.column, row: coord.row, ports: tile.ports)
-            result.tiles.insert(netCoord)
+            let netCoord = CoordinateAndPorts(column: coord.column, row: coord.row, ports: tile.ports)
+            result.insertCoordinate(netCoord)
         }
 
         return result
@@ -308,7 +333,7 @@ extension Network {
             for column in 0..<grid.columns {
                 let tile = grid[column: column, row: row]
 
-                network.tiles.insert(Coordinate(column: column, row: row, ports: tile.ports))
+                network.insertCoordinate(CoordinateAndPorts(column: column, row: row, ports: tile.ports))
             }
         }
 
@@ -326,7 +351,7 @@ extension Network {
                     continue
                 }
 
-                network.tiles.insert(Coordinate(column: column, row: row, ports: tile.ports))
+                network.insertCoordinate(CoordinateAndPorts(column: column, row: row, ports: tile.ports))
             }
         }
 
@@ -338,7 +363,7 @@ extension Network {
     ///
     /// Barriers are taking into consideration when traversing the grid.
     static func allConnectedStartingFrom(column: Int, row: Int, onGrid grid: Grid) -> Network {
-        var tiles: Set<Coordinate> = []
+        var tiles: Set<CoordinateAndPorts> = []
         var queue: [(column: Int, row: Int)] = [(column, row)]
 
         while !queue.isEmpty {
@@ -351,7 +376,7 @@ extension Network {
             let tile = grid[column: current.column, row: current.row]
             let barriers = grid.barriersForTile(atColumn: current.column, row: current.row)
 
-            tiles.insert(Coordinate(column: current.column, row: current.row, ports: tile.ports))
+            tiles.insert(CoordinateAndPorts(column: current.column, row: current.row, ports: tile.ports))
 
             for port in tile.ports where !barriers.contains(port) {
                 let neighbor = grid.columnRowByMoving(
@@ -384,19 +409,21 @@ extension Network {
         onNetwork network: Network,
         onGrid grid: Grid
     ) -> Network {
-
         guard let start = network.tile(forColumn: column, row: row) else {
             return Network(tiles: [])
         }
 
-        var tiles: Set<Coordinate> = []
-        var queue: [Coordinate] = [start]
+        var tiles: Set<CoordinateAndPorts> = []
+        var coordinates: Set<Coordinates> = []
+        var queue: [CoordinateAndPorts] = [start]
 
         while !queue.isEmpty {
             let current = queue.removeFirst()
             if !tiles.insert(current).inserted {
                 continue
             }
+
+            coordinates.insert(current.asGridCoordinate)
 
             let barriers = grid.barriersForTile(atColumn: current.column, row: current.row)
 
@@ -415,11 +442,11 @@ extension Network {
             }
         }
 
-        return Network(tiles: tiles)
+        return Network(tiles: tiles, availableTileCoordinates: coordinates)
     }
 }
 
-extension Network.Coordinate {
+extension Network.CoordinateAndPorts {
     /// Returns `true` if `coord1` comes first in a top-bottom/left-right sweep
     /// of the grid compared to `coord2`, `false` otherwise.
     ///

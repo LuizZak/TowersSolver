@@ -114,93 +114,93 @@ class NetGridGeneratorTests: XCTestCase {
 
     func testEdgePortsFromEncoded_singular() {
         assertEdgePortsFromEncoded(
-            EncodedTileConstants.upBitcode,
+            EncodedTileConstants.upBitCode,
             expected: [.top]
         )
         assertEdgePortsFromEncoded(
-            EncodedTileConstants.leftBitcode,
+            EncodedTileConstants.leftBitCode,
             expected: [.left]
         )
         assertEdgePortsFromEncoded(
-            EncodedTileConstants.rightBitcode,
+            EncodedTileConstants.rightBitCode,
             expected: [.right]
         )
         assertEdgePortsFromEncoded(
-            EncodedTileConstants.downBitcode,
+            EncodedTileConstants.downBitCode,
             expected: [.bottom]
         )
     }
 
     func testEdgePortsFromEncoded_composedTwo() {
         assertEdgePortsFromEncoded(
-            EncodedTileConstants.upBitcode | EncodedTileConstants.rightBitcode,
+            EncodedTileConstants.upBitCode | EncodedTileConstants.rightBitCode,
             expected: [.top, .right]
         )
         assertEdgePortsFromEncoded(
-            EncodedTileConstants.rightBitcode | EncodedTileConstants.downBitcode,
+            EncodedTileConstants.rightBitCode | EncodedTileConstants.downBitCode,
             expected: [.right, .bottom]
         )
         assertEdgePortsFromEncoded(
-            EncodedTileConstants.downBitcode | EncodedTileConstants.leftBitcode,
+            EncodedTileConstants.downBitCode | EncodedTileConstants.leftBitCode,
             expected: [.bottom, .left]
         )
         assertEdgePortsFromEncoded(
-            EncodedTileConstants.leftBitcode | EncodedTileConstants.upBitcode,
+            EncodedTileConstants.leftBitCode | EncodedTileConstants.upBitCode,
             expected: [.left, .top]
         )
     }
 
     func testEdgePortsFromEncoded_composedThree() {
         assertEdgePortsFromEncoded(
-            EncodedTileConstants.leftBitcode | EncodedTileConstants.upBitcode
-                | EncodedTileConstants.rightBitcode,
+            EncodedTileConstants.leftBitCode | EncodedTileConstants.upBitCode
+                | EncodedTileConstants.rightBitCode,
             expected: [.left, .top, .right]
         )
         assertEdgePortsFromEncoded(
-            EncodedTileConstants.upBitcode | EncodedTileConstants.rightBitcode
-                | EncodedTileConstants.downBitcode,
+            EncodedTileConstants.upBitCode | EncodedTileConstants.rightBitCode
+                | EncodedTileConstants.downBitCode,
             expected: [.top, .right, .bottom]
         )
         assertEdgePortsFromEncoded(
-            EncodedTileConstants.rightBitcode | EncodedTileConstants.downBitcode
-                | EncodedTileConstants.leftBitcode,
+            EncodedTileConstants.rightBitCode | EncodedTileConstants.downBitCode
+                | EncodedTileConstants.leftBitCode,
             expected: [.right, .bottom, .left]
         )
         assertEdgePortsFromEncoded(
-            EncodedTileConstants.downBitcode | EncodedTileConstants.leftBitcode
-                | EncodedTileConstants.upBitcode,
+            EncodedTileConstants.downBitCode | EncodedTileConstants.leftBitCode
+                | EncodedTileConstants.upBitCode,
             expected: [.bottom, .left, .top]
         )
     }
 
     func testEdgePortsFromEncoded_composedFour() {
         assertEdgePortsFromEncoded(
-            EncodedTileConstants.leftBitcode
-                | EncodedTileConstants.upBitcode
-                | EncodedTileConstants.rightBitcode
-                | EncodedTileConstants.downBitcode,
+            EncodedTileConstants.leftBitCode
+                | EncodedTileConstants.upBitCode
+                | EncodedTileConstants.rightBitCode
+                | EncodedTileConstants.downBitCode,
             expected: [.left, .top, .right, .bottom]
         )
     }
 
     func testTileFromEncoded_endPoint() throws {
         try assertTileFromEncoded(
-            EncodedTileConstants.upBitcode,
+            EncodedTileConstants.upBitCode,
             matchesKind: .endPoint,
             orientation: .north
         )
         try assertTileFromEncoded(
-            EncodedTileConstants.rightBitcode,
+            EncodedTileConstants.rightBitCode,
             matchesKind: .endPoint,
             orientation: .east
         )
         try assertTileFromEncoded(
-            EncodedTileConstants.downBitcode,
+            EncodedTileConstants.downBitCode,
             matchesKind: .endPoint,
             orientation: .south
         )
         try assertTileFromEncoded(
-            EncodedTileConstants.leftBitcode,
+            EncodedTileConstants.leftBitCode,
             matchesKind: .endPoint,
             orientation: .west
         )
@@ -208,12 +208,12 @@ class NetGridGeneratorTests: XCTestCase {
 
     func testTileFromEncoded_lineTile() throws {
         try assertTileFromEncoded(
-            EncodedTileConstants.upBitcode | EncodedTileConstants.downBitcode,
+            EncodedTileConstants.upBitCode | EncodedTileConstants.downBitCode,
             matchesKind: .I,
             orientation: .north
         )
         try assertTileFromEncoded(
-            EncodedTileConstants.leftBitcode | EncodedTileConstants.rightBitcode,
+            EncodedTileConstants.leftBitCode | EncodedTileConstants.rightBitCode,
             matchesKind: .I,
             orientation: .east
         )
@@ -221,22 +221,22 @@ class NetGridGeneratorTests: XCTestCase {
 
     func testTileFromEncoded_cornerTile() throws {
         try assertTileFromEncoded(
-            EncodedTileConstants.upBitcode | EncodedTileConstants.rightBitcode,
+            EncodedTileConstants.upBitCode | EncodedTileConstants.rightBitCode,
             matchesKind: .L,
             orientation: .north
         )
         try assertTileFromEncoded(
-            EncodedTileConstants.rightBitcode | EncodedTileConstants.downBitcode,
+            EncodedTileConstants.rightBitCode | EncodedTileConstants.downBitCode,
             matchesKind: .L,
             orientation: .east
         )
         try assertTileFromEncoded(
-            EncodedTileConstants.downBitcode | EncodedTileConstants.leftBitcode,
+            EncodedTileConstants.downBitCode | EncodedTileConstants.leftBitCode,
             matchesKind: .L,
             orientation: .south
         )
         try assertTileFromEncoded(
-            EncodedTileConstants.leftBitcode | EncodedTileConstants.upBitcode,
+            EncodedTileConstants.leftBitCode | EncodedTileConstants.upBitCode,
             matchesKind: .L,
             orientation: .west
         )
@@ -244,26 +244,26 @@ class NetGridGeneratorTests: XCTestCase {
 
     func testTileFromEncoded_tripleTile() throws {
         try assertTileFromEncoded(
-            EncodedTileConstants.leftBitcode | EncodedTileConstants.upBitcode
-                | EncodedTileConstants.rightBitcode,
+            EncodedTileConstants.leftBitCode | EncodedTileConstants.upBitCode
+                | EncodedTileConstants.rightBitCode,
             matchesKind: .T,
             orientation: .north
         )
         try assertTileFromEncoded(
-            EncodedTileConstants.upBitcode | EncodedTileConstants.rightBitcode
-                | EncodedTileConstants.downBitcode,
+            EncodedTileConstants.upBitCode | EncodedTileConstants.rightBitCode
+                | EncodedTileConstants.downBitCode,
             matchesKind: .T,
             orientation: .east
         )
         try assertTileFromEncoded(
-            EncodedTileConstants.rightBitcode | EncodedTileConstants.downBitcode
-                | EncodedTileConstants.leftBitcode,
+            EncodedTileConstants.rightBitCode | EncodedTileConstants.downBitCode
+                | EncodedTileConstants.leftBitCode,
             matchesKind: .T,
             orientation: .south
         )
         try assertTileFromEncoded(
-            EncodedTileConstants.downBitcode | EncodedTileConstants.leftBitcode
-                | EncodedTileConstants.upBitcode,
+            EncodedTileConstants.downBitCode | EncodedTileConstants.leftBitCode
+                | EncodedTileConstants.upBitCode,
             matchesKind: .T,
             orientation: .west
         )
@@ -303,7 +303,7 @@ extension NetGridGeneratorTests {
         let sut = try NetGridGenerator(gameId: "5x5:91424547aadcaec8ded14c8e3")
 
         let result = sut.grid
-        
+
         let controller = NetGridController(grid: result)
         XCTAssertFalse(result.wrapping)
         // Row 0
@@ -357,7 +357,7 @@ extension NetGridGeneratorTests {
         let sut = try NetGridGenerator(gameId: "3x5w:8688aaab6d7c688")
 
         let result = sut.grid
-        
+
         let controller = NetGridController(grid: result)
         XCTAssertTrue(result.wrapping)
         // Row 0

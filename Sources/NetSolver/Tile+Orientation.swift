@@ -32,9 +32,7 @@ extension Tile {
     ///   kind are available
     /// - Returns: A list of orientations where the tile kind offers the provided
     /// ports
-    static func orientationsForKind(kind: Kind, includingPorts includedPorts: Set<EdgePort>) -> Set<
-        Orientation
-    > {
+    static func orientationsForKind(kind: Kind, includingPorts includedPorts: Set<EdgePort>) -> Set<Orientation> {
         return Set(
             Orientation.allCases.filter { orientation -> Bool in
                 let tile = Tile(kind: kind, orientation: orientation)
@@ -52,9 +50,7 @@ extension Tile {
     ///   kind are not available
     /// - Returns: A list of orientations where the tile kind does not offer
     /// the provided ports
-    static func orientationsForKind(kind: Kind, excludingPorts excludedPorts: Set<EdgePort>) -> Set<
-        Orientation
-    > {
+    static func orientationsForKind(kind: Kind, excludingPorts excludedPorts: Set<EdgePort>) -> Set<Orientation> {
         return Set(
             Orientation.allCases.filter { orientation -> Bool in
                 let tile = Tile(kind: kind, orientation: orientation)

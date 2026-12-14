@@ -273,7 +273,7 @@ class NetworkTests: XCTestCase {
                 (0, 1),
             ]
         )
-        sut.tiles.insert(.init(column: 2, row: 1, ports: [.top]))
+        sut.insertCoordinate(.init(column: 2, row: 1, ports: [.top]))
 
         XCTAssertFalse(sut.isCompleteNetwork(ofGrid: grid))
     }
@@ -846,10 +846,10 @@ class NetworkTests: XCTestCase {
     }
 
     func testHashOfCoordinatesMatchByColumnRowOnly() {
-        let coord1 = Network.Coordinate(column: 0, row: 0, ports: [.left])
-        let coord2 = Network.Coordinate(column: 0, row: 0, ports: [.right])
-        let coord3 = Network.Coordinate(column: 1, row: 0, ports: [.left])
-        let coord4 = Network.Coordinate(column: 1, row: 0, ports: [.right])
+        let coord1 = Network.CoordinateAndPorts(column: 0, row: 0, ports: [.left])
+        let coord2 = Network.CoordinateAndPorts(column: 0, row: 0, ports: [.right])
+        let coord3 = Network.CoordinateAndPorts(column: 1, row: 0, ports: [.left])
+        let coord4 = Network.CoordinateAndPorts(column: 1, row: 0, ports: [.right])
 
         XCTAssertEqual(coord1.hashValue, coord2.hashValue)
         XCTAssertEqual(coord3.hashValue, coord4.hashValue)
@@ -858,19 +858,19 @@ class NetworkTests: XCTestCase {
     }
 
     func testisEarlierInTopBottomLeftRightSweep() {
-        let coord0x0 = Network.Coordinate(column: 0, row: 0, ports: [])
-        let coord1x0 = Network.Coordinate(column: 1, row: 0, ports: [])
-        let coord1x1 = Network.Coordinate(column: 1, row: 1, ports: [])
-        let coord0x1 = Network.Coordinate(column: 0, row: 1, ports: [])
+        let coord0x0 = Network.CoordinateAndPorts(column: 0, row: 0, ports: [])
+        let coord1x0 = Network.CoordinateAndPorts(column: 1, row: 0, ports: [])
+        let coord1x1 = Network.CoordinateAndPorts(column: 1, row: 1, ports: [])
+        let coord0x1 = Network.CoordinateAndPorts(column: 0, row: 1, ports: [])
 
-        XCTAssertTrue(Network.Coordinate.isEarlierInTopBottomLeftRightSweep(coord0x0, coord0x1))
-        XCTAssertFalse(Network.Coordinate.isEarlierInTopBottomLeftRightSweep(coord0x1, coord0x0))
-        XCTAssertTrue(Network.Coordinate.isEarlierInTopBottomLeftRightSweep(coord0x0, coord1x0))
-        XCTAssertFalse(Network.Coordinate.isEarlierInTopBottomLeftRightSweep(coord1x0, coord0x0))
+        XCTAssertTrue(Network.CoordinateAndPorts.isEarlierInTopBottomLeftRightSweep(coord0x0, coord0x1))
+        XCTAssertFalse(Network.CoordinateAndPorts.isEarlierInTopBottomLeftRightSweep(coord0x1, coord0x0))
+        XCTAssertTrue(Network.CoordinateAndPorts.isEarlierInTopBottomLeftRightSweep(coord0x0, coord1x0))
+        XCTAssertFalse(Network.CoordinateAndPorts.isEarlierInTopBottomLeftRightSweep(coord1x0, coord0x0))
 
-        XCTAssertTrue(Network.Coordinate.isEarlierInTopBottomLeftRightSweep(coord0x0, coord1x1))
-        XCTAssertFalse(Network.Coordinate.isEarlierInTopBottomLeftRightSweep(coord1x1, coord0x0))
-        XCTAssertTrue(Network.Coordinate.isEarlierInTopBottomLeftRightSweep(coord1x0, coord0x1))
-        XCTAssertFalse(Network.Coordinate.isEarlierInTopBottomLeftRightSweep(coord0x1, coord1x0))
+        XCTAssertTrue(Network.CoordinateAndPorts.isEarlierInTopBottomLeftRightSweep(coord0x0, coord1x1))
+        XCTAssertFalse(Network.CoordinateAndPorts.isEarlierInTopBottomLeftRightSweep(coord1x1, coord0x0))
+        XCTAssertTrue(Network.CoordinateAndPorts.isEarlierInTopBottomLeftRightSweep(coord1x0, coord0x1))
+        XCTAssertFalse(Network.CoordinateAndPorts.isEarlierInTopBottomLeftRightSweep(coord0x1, coord1x0))
     }
 }
