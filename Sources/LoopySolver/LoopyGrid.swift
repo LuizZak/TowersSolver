@@ -166,14 +166,6 @@ public struct LoopyGrid: Equatable, PolygonGraph {
         }
     }
 
-    /// List of states for every edge on this grid.
-    /// Has same length as `edgeIds` and `edges` arrays, and is laid down
-    /// sequentially the same way.
-    @inlinable
-    public var edgeStates: [Edge.State] {
-        return edges.map { $0.state }
-    }
-
     /// Returns a value specifying whether this grid is consistent.
     /// Consistency is based upon a partial or full solution attempt, be that the
     /// actual solution to the playfield or not.

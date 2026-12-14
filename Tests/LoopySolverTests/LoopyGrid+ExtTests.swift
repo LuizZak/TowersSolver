@@ -121,7 +121,7 @@ class LoopyGrid_ExtTests: XCTestCase {
         let grid = controller.grid
 
         let result = grid.singlePathEdges(fromEdge: grid.edgeIds[6])
-        let resultIds = result.map { grid.edgeId(forEdge: $0)! }.map { $0.value }.sorted()
+        let resultIds = result.map { $0.value }.sorted()
         XCTAssertEqual(resultIds, [0, 1, 3, 6, 11, 12, 13, 16, 17, 21, 22, 23])
     }
 }
