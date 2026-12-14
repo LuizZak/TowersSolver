@@ -386,16 +386,16 @@ class NetworkTests: XCTestCase {
         XCTAssertEqual(
             1,
             result.count(where: {
-                $0.tiles == [
-                    .init(column: 0, row: 0, ports: [.top])
+                $0.tileMap == [
+                    .init(column: 0, row: 0): [.top]
                 ]
             })
         )
         XCTAssertEqual(
             1,
             result.count(where: {
-                $0.tiles == [
-                    .init(column: 1, row: 0, ports: [.bottom])
+                $0.tileMap == [
+                    .init(column: 1, row: 0): [.bottom]
                 ]
             })
         )
@@ -417,7 +417,7 @@ class NetworkTests: XCTestCase {
         let result = sut.splitNetwork(onGrid: grid)
 
         XCTAssertEqual(result.count, 1)
-        XCTAssertEqual(result[0].tiles, sut.tiles)
+        XCTAssertEqual(result[0].tileMap, sut.tileMap)
     }
 
     func testSplitNetwork_disconnectedNetwork_nonWrapping() {
@@ -440,16 +440,16 @@ class NetworkTests: XCTestCase {
         XCTAssertEqual(
             1,
             result.count(where: {
-                $0.tiles == [
-                    .init(column: 0, row: 0, ports: [.left])
+                $0.tileMap == [
+                    .init(column: 0, row: 0): [.left]
                 ]
             })
         )
         XCTAssertEqual(
             1,
             result.count(where: {
-                $0.tiles == [
-                    .init(column: 1, row: 0, ports: [.right])
+                $0.tileMap == [
+                    .init(column: 1, row: 0): [.right]
                 ]
             })
         )
@@ -472,7 +472,7 @@ class NetworkTests: XCTestCase {
         let result = sut.splitNetwork(onGrid: grid)
 
         XCTAssertEqual(result.count, 1)
-        XCTAssertEqual(result[0].tiles, sut.tiles)
+        XCTAssertEqual(result[0].tileMap, sut.tileMap)
     }
 
     func testAttemptJoin_nonConnectedNetworks() {
@@ -499,10 +499,10 @@ class NetworkTests: XCTestCase {
         let result = try XCTUnwrap(net1.attemptJoin(other: net2, onGrid: grid))
 
         XCTAssertEqual(
-            result.tiles,
+            result.tileMap,
             [
-                .init(column: 0, row: 0, ports: [.right]),
-                .init(column: 1, row: 0, ports: [.left, .right]),
+                .init(column: 0, row: 0): [.right],
+                .init(column: 1, row: 0): [.left, .right],
             ]
         )
     }
@@ -519,10 +519,10 @@ class NetworkTests: XCTestCase {
         let result = try XCTUnwrap(net1.attemptJoin(other: net2, onGrid: grid))
 
         XCTAssertEqual(
-            result.tiles,
+            result.tileMap,
             [
-                .init(column: 0, row: 0, ports: [.left]),
-                .init(column: 1, row: 0, ports: [.left, .right]),
+                .init(column: 0, row: 0): [.left],
+                .init(column: 1, row: 0): [.left, .right],
             ]
         )
     }
@@ -552,11 +552,11 @@ class NetworkTests: XCTestCase {
         let result = try XCTUnwrap(net1.attemptJoin(other: net2, onGrid: grid))
 
         XCTAssertEqual(
-            result.tiles,
+            result.tileMap,
             [
-                .init(column: 1, row: 0, ports: [.bottom]),
-                .init(column: 0, row: 0, ports: [.top]),
-                .init(column: 0, row: 1, ports: [.left]),
+                .init(column: 1, row: 0): [.bottom],
+                .init(column: 0, row: 0): [.top],
+                .init(column: 0, row: 1): [.left],
             ]
         )
     }
@@ -589,10 +589,10 @@ class NetworkTests: XCTestCase {
             )
 
         XCTAssertEqual(
-            result.tiles,
+            result.tileMap,
             [
-                .init(column: 0, row: 0, ports: [.right]),
-                .init(column: 1, row: 1, ports: [.left, .top, .bottom]),
+                .init(column: 0, row: 0): [.right],
+                .init(column: 1, row: 1): [.left, .top, .bottom],
             ]
         )
     }
@@ -608,10 +608,10 @@ class NetworkTests: XCTestCase {
 
         XCTAssertEqual(result.count, 1)
         XCTAssertEqual(
-            result[0].tiles,
+            result[0].tileMap,
             [
-                .init(column: 0, row: 0, ports: [.bottom, .right]),
-                .init(column: 0, row: 1, ports: [.top, .bottom]),
+                .init(column: 0, row: 0): [.bottom, .right],
+                .init(column: 0, row: 1): [.top, .bottom],
             ]
         )
     }
@@ -629,16 +629,16 @@ class NetworkTests: XCTestCase {
         XCTAssertEqual(
             1,
             result.count(where: {
-                $0.tiles == [
-                    .init(column: 0, row: 0, ports: [.bottom, .right])
+                $0.tileMap == [
+                    .init(column: 0, row: 0): [.bottom, .right],
                 ]
             })
         )
         XCTAssertEqual(
             1,
             result.count(where: {
-                $0.tiles == [
-                    .init(column: 0, row: 2, ports: [.top, .bottom])
+                $0.tileMap == [
+                    .init(column: 0, row: 2): [.top, .bottom],
                 ]
             })
         )
@@ -653,10 +653,10 @@ class NetworkTests: XCTestCase {
         let result = Network.allConnectedStartingFrom(column: 0, row: 0, onGrid: grid)
 
         XCTAssertEqual(
-            result.tiles,
+            result.tileMap,
             [
-                .init(column: 0, row: 0, ports: [.right, .bottom]),
-                .init(column: 0, row: 1, ports: [.top]),
+                .init(column: 0, row: 0): [.right, .bottom],
+                .init(column: 0, row: 1): [.top],
             ]
         )
     }
@@ -672,12 +672,12 @@ class NetworkTests: XCTestCase {
         let result = Network.allConnectedStartingFrom(column: 0, row: 0, onGrid: grid)
 
         XCTAssertEqual(
-            result.tiles,
+            result.tileMap,
             [
-                .init(column: 0, row: 0, ports: [.bottom, .right]),
-                .init(column: 1, row: 0, ports: [.left, .bottom]),
-                .init(column: 0, row: 1, ports: [.top, .right]),
-                .init(column: 1, row: 1, ports: [.top, .left]),
+                .init(column: 0, row: 0): [.bottom, .right],
+                .init(column: 1, row: 0): [.left, .bottom],
+                .init(column: 0, row: 1): [.top, .right],
+                .init(column: 1, row: 1): [.top, .left],
             ]
         )
     }
@@ -691,9 +691,9 @@ class NetworkTests: XCTestCase {
         let result = Network.allConnectedStartingFrom(column: 0, row: 0, onGrid: grid)
 
         XCTAssertEqual(
-            result.tiles,
+            result.tileMap,
             [
-                .init(column: 0, row: 0, ports: [.left])
+                .init(column: 0, row: 0): [.left]
             ]
         )
     }
@@ -708,10 +708,10 @@ class NetworkTests: XCTestCase {
         let result = Network.allConnectedStartingFrom(column: 0, row: 0, onGrid: grid)
 
         XCTAssertEqual(
-            result.tiles,
+            result.tileMap,
             [
-                .init(column: 0, row: 0, ports: [.left]),
-                .init(column: 1, row: 0, ports: [.right]),
+                .init(column: 0, row: 0): [.left],
+                .init(column: 1, row: 0): [.right],
             ]
         )
     }
@@ -736,9 +736,9 @@ class NetworkTests: XCTestCase {
         )
 
         XCTAssertEqual(
-            result.tiles,
+            result.tileMap,
             [
-                .init(column: 0, row: 0, ports: [.right, .bottom])
+                .init(column: 0, row: 0): [.right, .bottom],
             ]
         )
     }
@@ -765,9 +765,9 @@ class NetworkTests: XCTestCase {
         )
 
         XCTAssertEqual(
-            result.tiles,
+            result.tileMap,
             [
-                .init(column: 0, row: 0, ports: [.left, .right])
+                .init(column: 0, row: 0): [.left, .right],
             ]
         )
     }
@@ -789,12 +789,12 @@ class NetworkTests: XCTestCase {
         )
 
         XCTAssertEqual(
-            result.tiles,
+            result.tileMap,
             [
-                .init(column: 0, row: 0, ports: [.bottom, .right]),
-                .init(column: 1, row: 0, ports: [.left, .bottom]),
-                .init(column: 0, row: 1, ports: [.top, .right]),
-                .init(column: 1, row: 1, ports: [.top, .left]),
+                .init(column: 0, row: 0): [.bottom, .right],
+                .init(column: 1, row: 0): [.left, .bottom],
+                .init(column: 0, row: 1): [.top, .right],
+                .init(column: 1, row: 1): [.top, .left],
             ]
         )
     }
@@ -814,9 +814,9 @@ class NetworkTests: XCTestCase {
         )
 
         XCTAssertEqual(
-            result.tiles,
+            result.tileMap,
             [
-                .init(column: 0, row: 0, ports: [.left])
+                .init(column: 0, row: 0): [.left],
             ]
         )
     }
@@ -837,10 +837,10 @@ class NetworkTests: XCTestCase {
         )
 
         XCTAssertEqual(
-            result.tiles,
+            result.tileMap,
             [
-                .init(column: 0, row: 0, ports: [.left]),
-                .init(column: 1, row: 0, ports: [.right]),
+                .init(column: 0, row: 0): [.left],
+                .init(column: 1, row: 0): [.right],
             ]
         )
     }
