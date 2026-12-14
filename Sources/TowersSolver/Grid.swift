@@ -62,19 +62,21 @@ public struct Grid: Sendable {
     ///
     /// Solved cells are left untouched.
     public mutating func markNot(x: Int, y: Int, height: Int) {
-        let cell = cellAt(x: x, y: y)
-
-        switch cell {
-        case .hint(let hints):
-            setCellAt(x: x, y: y, to: .hint(hints.subtracting([height])))
-        default:
-            break
+        modifyingCellAt(x: x, y: y) { cell in
+            switch cell {
+            case .hint(let hints):
+                cell = .hint(hints.subtracting([height]))
+            default:
+                break
+            }
         }
     }
 
     /// Marks a cell at a given x, y coordinate as solved with a given height
     public mutating func markSolved(x: Int, y: Int, height: Int) {
-        setCellAt(x: x, y: y, to: .solved(height))
+        modifyingCellAt(x: x, y: y) { cell in
+            cell = .solved(height)
+        }
     }
 
     /// Returns an array of cells that represents the cells at a vertical column
@@ -111,6 +113,10 @@ public struct Grid: Sendable {
     /// Changes the cell at a given coordinate to a specified cell value.
     mutating func setCellAt(x: Int, y: Int, to cell: Cell) {
         cells[_index(forX: x, y: y)] = cell
+    }
+
+    mutating func modifyingCellAt(x: Int, y: Int, _ closure: (inout Cell) -> Void) {
+        closure(&cells[_index(forX: x, y: y)])
     }
 
     func _index(forX x: Int, y: Int) -> Int {
@@ -213,6 +219,7 @@ public enum Cell: Equatable, Sendable {
         switch self {
         case .hint(let hints):
             return hints
+
         default:
             return nil
         }
@@ -224,6 +231,7 @@ public enum Cell: Equatable, Sendable {
         if case .solved = self {
             return true
         }
+
         return false
     }
 
@@ -245,9 +253,11 @@ public enum Cell: Equatable, Sendable {
         if heights.count == 0 {
             return .empty
         }
+
         if heights.count == 1 {
             return .solved(heights.first!)
         }
+
         return .hint(heights)
     }
 }

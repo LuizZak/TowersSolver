@@ -103,6 +103,7 @@ struct TowerVisibilityNode: Sendable {
     mutating func stripShallower(than depth: Int) {
         for i in (0..<children.count).reversed() {
             children[i].stripShallower(than: depth - 1)
+
             if children[i].depth() < depth {
                 children.remove(at: i)
             }
@@ -140,7 +141,6 @@ struct TowerVisibilityNode: Sendable {
 }
 
 extension TowerVisibilityNode {
-
     /// Returns a root visibility node of value -1, with children that represent
     /// all possible permutations of combinations of available heights for the
     /// given cell list.
@@ -173,8 +173,7 @@ extension TowerVisibilityNode {
         }
     }
 
-    private static func _strippingHeight<S: Sequence>(_ height: Int, from cells: S) -> [Cell]
-    where S.Iterator.Element == Cell {
+    private static func _strippingHeight(_ height: Int, from cells: some Sequence<Cell>) -> [Cell] {
         let heightTest: (Int) -> Bool = { h in h != height }
 
         return cells.map { cell in
@@ -184,6 +183,7 @@ extension TowerVisibilityNode {
 
             case .hint(let heights):
                 let newHeights = heights.filter(heightTest)
+
                 return Cell.fromHeights(newHeights)
 
             case .solved(let height):
