@@ -9,15 +9,19 @@
 /// edges of the face also cannot be marked, since it would require marking the
 /// two edges to make the corner, which would exceed the requirement, as well.
 ///
+/// ```
 ///     .___.___.
 ///     !___!___║
 ///     !___!_1_!
 ///
+/// ```
 /// This solver step also deals with cases of semi-complete edges that have an
 /// entry point that enters through an edge:
+/// ```
 ///     .___.___.
 ///     !___!___║
 ///     !___!_3_!
+/// ```
 ///
 /// It also handles cases of corner entries that result in a split between possible
 /// paths taken around a face, one of which results in an invalid grid state, e.g.:
@@ -29,6 +33,7 @@
 /// resulting in the aforementioned down-left path to be an invalid play, and thus
 /// discarded:
 ///
+/// ```
 /// ══•                               ══•
 ///    ⤡ (1)                             ⤡
 ///     •───•       Marking edge          •   •      Which leaves the 4-cell
@@ -38,6 +43,7 @@
 ///     •───•                             •───•
 ///    /     \                           /     \
 /// ──•       •──                     ──•       •──
+/// ```
 ///
 public class CornerEntrySolverStep: SolverStep {
     public func apply(to grid: LoopyGrid, _ delegate: SolverStepDelegate) -> LoopyGrid {

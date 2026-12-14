@@ -9,6 +9,7 @@
 /// result in the marked (*) edge to be taken, since choosing either edge automatically
 /// invalidates the other as a possible exit path:
 ///
+/// ```
 ///     •───•       •───•
 ///    /     \\          \
 ///   •       •═══•       •
@@ -18,9 +19,11 @@
 ///   •       •───•       •
 ///    \    */     \     /
 ///     •───•       •───•
+/// ```
 ///
 /// Both options for the 4-cell mark the same edge going bottom-right of the cell:
 ///
+/// ```
 ///    •───•       •───•           •───•       •───•
 ///   /     \\          \         /     \\          \
 ///  •       •═══•       •       •       •═══•       •
@@ -30,6 +33,7 @@
 ///  •       •═══•       •       •       •   •       •
 ///   \  -> //    \     /         \  -> //    \     /
 ///    •───•       •───•           •───•       •───•
+/// ```
 ///
 /// So this edge should be marked as part of the solution, even though we may
 /// still not be sure which of the edges from the 4-cell is part of the solution.

@@ -14,6 +14,7 @@ import Commons
 /// faces' states:
 ///
 /// input:
+/// ```
 ///     •───•───•
 ///   1 |   |   |
 /// •───•───•───•
@@ -21,8 +22,10 @@ import Commons
 /// •───•───•───•
 /// |   |   |   |
 /// •───•───•───•
+/// ```
 ///
 /// result:
+/// ```
 ///     •───•───•
 ///   1 |   |   |
 /// •───•───•───•
@@ -30,11 +33,13 @@ import Commons
 /// •───•   •───•
 /// |   |   |   |
 /// •───•───•───•
+/// ```
 ///
 /// The recursive nature of the propagation also allows cascading of vertex
 /// entries across multiple faces:
 ///
 /// input:
+/// ```
 ///     •───•───•───•
 ///   1 |   |   |   |
 /// •───•───•───•───•
@@ -44,8 +49,10 @@ import Commons
 /// •───•───•───•───•
 /// |   |   |       |
 /// •───•───•───•───•
+/// ```
 ///
 /// result:
+/// ```
 ///     •───•───•───•
 ///   1 |   |   |   |
 /// •───•───•───•───•
@@ -55,6 +62,7 @@ import Commons
 /// •───•───•───•===•
 /// |   |   |       |
 /// •───•───•───•───•
+/// ```
 ///
 public class VertexPropagationSolverStep: SolverStep {
     public func apply(to grid: LoopyGrid, _ delegate: SolverStepDelegate) -> LoopyGrid {

@@ -5,14 +5,18 @@
 /// and not part of the solution, and the left-most edge is now a dead end edge
 /// (the line ends abruptly at the corner):
 ///
+/// ```
 ///     .  .__.
 ///     !__!__!
+/// ```
 ///
 /// This step would remove the dead-end edges until all edges present point to
 /// vertices with at least two valid edges:
 ///
+/// ```
 ///     .  .__.
 ///     .  !__!
+/// ```
 ///
 public class DeadEndRemovalSolverStep: SolverStep {
     public func apply(to grid: LoopyGrid, _ delegate: SolverStepDelegate) -> LoopyGrid {

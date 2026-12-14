@@ -4,16 +4,20 @@
 /// In the following example, the marked edge ends up in a corner, with some disabled
 /// edges around it:
 ///
+/// ```
 ///     ........
 ///     !__.__._ -
 ///        '
+/// ```
 ///
 /// To satisfy the loop requirement, the line must be extended such that it connects
 /// with the only possible next path:
 ///
+/// ```
 ///     .__.__._
 ///     !__.__._ -
 ///        '
+/// ```
 ///
 public class SolePathEdgeExtenderSolverStep: SolverStep {
     public func apply(to grid: LoopyGrid, _ delegate: SolverStepDelegate) -> LoopyGrid {

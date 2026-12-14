@@ -3,7 +3,6 @@ import XCTest
 @testable import LoopySolver
 
 class InsideOutsideSolverStepTests: XCTestCase {
-
     var sut: InsideOutsideSolverStep!
     var delegate: SolverStepDelegate!
 

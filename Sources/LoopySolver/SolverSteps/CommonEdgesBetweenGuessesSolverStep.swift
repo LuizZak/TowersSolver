@@ -8,21 +8,25 @@
 /// `1` cell, and if it does, both paths taken will result in two edges being the
 /// same state in both solutions:
 ///
+/// ```
 /// .___.___.___.        .___.___.___.        .___.___.___.
 /// !___!___!___!        !___!___!___!        !___!___!___!
 /// !___!___!___!        ║₌₌₌║   !___!        .   ║   !___!
 /// . 1 !_1_.___! either . 1 .₌1₌.___!   or   . 1 ║ 1 .___!
 /// .___║___!___!        .___║___!___!        .___║___!___!
 /// !___!___!___!        !___!___!___!        !___!___!___!
+/// ```
 ///
 /// Results in common marked edges shown in this mask:
 ///
+/// ```
 /// .   .   .   .                .   .   .   .
 /// .   .   .   .  <- marked     .   .   .   .
 /// .   ║   .   .     edges      .   .₌₌₌.   .
 /// . 1 . 1 .   .                . 1 . 1 .   .
 /// .   .   .   .   disabled     .   .   .   .
 /// .   .   .   .      edges ->  .   .   .   .
+/// ```
 ///
 /// So both changes would be made accordingly.
 ///
