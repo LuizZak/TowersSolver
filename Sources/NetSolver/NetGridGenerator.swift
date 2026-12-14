@@ -115,8 +115,8 @@ public class NetGridGenerator {
         /// Initializes a parsed game from a game ID with the regex format
         /// `(\d+)x(\d+)(w?):(.+)`
         init(string: String) throws {
-            let lexer = Lexer(input: string)
-            
+            var lexer = Lexer(input: string)
+
             // Width x Height
             width = try lexer.consumeInt("Expected width integer value")
             try lexer.advance(expectingCurrent: "x")
@@ -131,7 +131,7 @@ public class NetGridGenerator {
 
             // Separator
             try lexer.advance(expectingCurrent: ":")
-            
+
             // Game string
             field = String(lexer.consumeRemaining())
         }

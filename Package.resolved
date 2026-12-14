@@ -1,13 +1,13 @@
 {
-  "originHash" : "5a115f3135a7322d923e5bcb4e8a4a5bddee62c2a9ccedaeceef8c8dc7a8e443",
+  "originHash" : "e0fba9cc8a1cf2a6fbe521da61f49ff5866d288e35239651271162978adb0ee5",
   "pins" : [
     {
       "identity" : "minilexer",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/LuizZak/MiniLexer.git",
       "state" : {
-        "revision" : "c614d432f1ef6873761d99141d4363a6d9b08d43",
-        "version" : "0.11.0"
+        "revision" : "f35e7ec8b2121c030c6fd04acfc14425cd6f7694",
+        "version" : "0.14.0"
       }
     },
     {

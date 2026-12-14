@@ -220,9 +220,7 @@ public struct Grid: GridType, Equatable, Sendable {
     ///
     /// Edge port ignores tile kinds and orientations and operates solely on
     /// coordinates.
-    public func edgePort(from tile1: (column: Int, row: Int), to tile2: (column: Int, row: Int))
-        -> EdgePort?
-    {
+    public func edgePort(from tile1: (column: Int, row: Int), to tile2: (column: Int, row: Int)) -> EdgePort? {
         guard
             areNeighbors(
                 atColumn1: tile1.column,

@@ -23,9 +23,9 @@ public class PatternGridGenerator {
     }
 
     public func loadFromGameID(_ gameId: String) throws {
-        let lexer = Lexer(input: gameId)
+        var lexer = Lexer(input: gameId)
 
-        func readRunHints(lexer: Lexer, maximum: Int, identifier: @autoclosure () -> String) throws -> PatternGrid.RunsHint {
+        func readRunHints(maximum: Int, identifier: @autoclosure () -> String) throws -> PatternGrid.RunsHint {
             var hint = PatternGrid.RunsHint(runs: [])
 
             var expectsNumber = false
@@ -61,11 +61,10 @@ public class PatternGridGenerator {
             let maximum = index < columns ? rows : columns
 
             try grid.hints[index] = readRunHints(
-                lexer: lexer,
                 maximum: maximum,
                 identifier: index < columns ? "column \(index)" : "row \(index - columns)"
             )
-            
+
             if lexer.advanceIf(equals: "/") {
                 // Hints separator
                 if index + 1 == hintsCount {
@@ -76,6 +75,7 @@ public class PatternGridGenerator {
                 if index + 1 < hintsCount {
                     throw ParseError.invalidHints(message: "Too few hints. Expected \(hintsCount) found \(index + 1)")
                 }
+
                 break
             }
         }
@@ -103,8 +103,8 @@ public class PatternGridGenerator {
         /// Initializes a parsed game from a game ID with the regex format
         /// `(\d+)(x(\d+))?:(.+)`
         init(string: String) throws {
-            let lexer = Lexer(input: string)
-            
+            var lexer = Lexer(input: string)
+
             // Width x Height
             width = try lexer.consumeInt("Expected width integer value")
 
@@ -117,7 +117,7 @@ public class PatternGridGenerator {
 
             // Separator
             try lexer.advance(expectingCurrent: ":")
-            
+
             // Game string
             field = String(lexer.consumeRemaining())
         }

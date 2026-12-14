@@ -24,7 +24,7 @@ public class LightUpGridGenerator {
     }
 
     public func loadFromGameID(_ gameId: String) throws {
-        let lexer = Lexer(input: gameId)
+        var lexer = Lexer(input: gameId)
 
         var run = 0
 
@@ -47,12 +47,12 @@ public class LightUpGridGenerator {
                             row: row,
                             .wall(hint: ParseUtils.charToInt(try lexer.next(), startIndex: "0") - 1)
                         )
-                    
+
                     // Black square
                     case "B":
                         try lexer.advance()
                         setTileState(column: column, row: row, .wall())
-                    
+
                     default:
                         throw lexer.unexpectedCharacterError(char: try lexer.peek(), "Unexpected character in Light Up game ID")
                     }
@@ -77,8 +77,8 @@ public class LightUpGridGenerator {
         /// Initializes a parsed game from a game ID with the regex format
         /// `(\d+)(x(\d+))?:(.+)`
         init(string: String) throws {
-            let lexer = Lexer(input: string)
-            
+            var lexer = Lexer(input: string)
+
             // Width x Height
             width = try lexer.consumeInt("Expected width integer value")
 
@@ -91,7 +91,7 @@ public class LightUpGridGenerator {
 
             // Separator
             try lexer.advance(expectingCurrent: ":")
-            
+
             // Game string
             field = String(lexer.consumeRemaining())
         }

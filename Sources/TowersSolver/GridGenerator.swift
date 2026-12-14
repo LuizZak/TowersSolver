@@ -15,9 +15,8 @@ public class GridGenerator {
 
     public func loadHints(_ gameId: String) {
         do {
+            var lexer = Lexer(input: gameId)
 
-            let lexer = Lexer(input: gameId)
-            
             let expectedSideClues = grid.size * 4
 
             // Order of side hint loading:
@@ -109,7 +108,7 @@ public class GridGenerator {
                         let r = min(UInt8(run), 26)
                         let scalar: UInt8 = r - 1 + asciiByte(for: "a")
                         run -= Int(r)
-                        
+
                         hints.append(
                             Character(Unicode.Scalar(scalar))
                         )
@@ -142,14 +141,14 @@ public class GridGenerator {
         /// Initializes a parsed game from a game ID with the regex format
         /// `(\d+):(.+)`
         init(string: String) throws {
-            let lexer = Lexer(input: string)
-            
+            var lexer = Lexer(input: string)
+
             // Width
             width = try lexer.consumeInt("Expected width integer value")
 
             // Separator
             try lexer.advance(expectingCurrent: ":")
-            
+
             // Game string
             field = String(lexer.consumeRemaining())
         }

@@ -44,7 +44,7 @@ public class SignpostGridGenerator {
 
         while index < gameId.endIndex {
             defer { _ = gameId.formIndex(&index, offsetBy: 1, limitedBy: gameId.endIndex) }
-            
+
             if i >= grid.tileCount {
                 print("Game description longer than expected")
                 return
@@ -84,7 +84,7 @@ public class SignpostGridGenerator {
                 }
 
                 grid[sequential: i].orientation = orientation
-                
+
                 i += 1
             } else {
                 print("Invalid character in game description: \(char)")
@@ -126,8 +126,8 @@ public class SignpostGridGenerator {
         /// Initializes a parsed game from a game ID with the regex format
         /// `(\d+)x(\d+):(.+)`
         init(string: String) throws {
-            let lexer = Lexer(input: string)
-            
+            var lexer = Lexer(input: string)
+
             // Width x Height
             width = try lexer.consumeInt("Expected width integer value")
             try lexer.advance(expectingCurrent: "x")
@@ -135,7 +135,7 @@ public class SignpostGridGenerator {
 
             // Separator
             try lexer.advance(expectingCurrent: ":")
-            
+
             // Game string
             field = String(lexer.consumeRemaining())
         }

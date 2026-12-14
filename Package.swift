@@ -13,7 +13,7 @@ let package = Package(
         .library(name: "LightUpSolver", targets: ["LightUpSolver"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/LuizZak/MiniLexer.git", from: "0.11.0"),
+        .package(url: "https://github.com/LuizZak/MiniLexer.git", from: "0.14.0"),
         .package(url: "https://github.com/apple/swift-argument-parser.git", exact: "1.8.2"),
     ],
     targets: [

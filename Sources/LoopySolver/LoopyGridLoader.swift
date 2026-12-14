@@ -32,8 +32,8 @@ public class LoopyGridLoader {
         /// Initializes a parsed game from a game ID with the regex format
         /// `(\d+)x(\d+)t(\d+):(.+)`
         init(string: String) throws {
-            let lexer = Lexer(input: string)
-            
+            var lexer = Lexer(input: string)
+
             // Width x Height
             width = try lexer.consumeInt("Expected width integer value")
             try lexer.advance(expectingCurrent: "x")
@@ -46,7 +46,7 @@ public class LoopyGridLoader {
 
             // Separator
             try lexer.advance(expectingCurrent: ":")
-            
+
             // Game string
             field = String(lexer.consumeRemaining())
         }
@@ -61,7 +61,7 @@ public class LoopyGridLoader {
             switch self {
             case .square:
                 return LoopyGridPrinter(squareGridColumns: width, rows: height)
-            
+
             case .honeycomb:
                 return LoopyGridPrinter(honeycombGridColumns: width, rows: height)
 
