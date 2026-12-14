@@ -38,6 +38,18 @@ public class LoopySquareGridGen: BaseLoopyGridGenerator {
         .init(y * width + x)
     }
 
+    public override func generateGameId() -> String {
+        var buffer = ""
+
+        buffer += "\(width)x\(height)"
+        buffer += "t\(LoopyGridLoader.GridType.square.rawValue)"
+        buffer += ":"
+
+        buffer += generateHintsString()
+
+        return buffer
+    }
+
     public override func generate() -> LoopyGrid {
         var grid = LoopyGrid()
 

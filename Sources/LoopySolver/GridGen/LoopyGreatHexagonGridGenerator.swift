@@ -23,6 +23,18 @@ public class LoopyGreatHexagonGridGenerator: BaseLoopyGridGenerator {
         super.init(facesCount: count)
     }
 
+    public override func generateGameId() -> String {
+        var buffer = ""
+
+        buffer += "\(width)x\(height)"
+        buffer += "t\(LoopyGridLoader.GridType.greatHexagon.rawValue)"
+        buffer += ":"
+
+        buffer += generateHintsString()
+
+        return buffer
+    }
+
     public override func generate() -> LoopyGrid {
         let a = greatHexA
         let b = greatHexB

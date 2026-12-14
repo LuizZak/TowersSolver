@@ -3,7 +3,6 @@ import XCTest
 @testable import LoopySolver
 
 class LoopyGreatHexagonGridGeneratorTests: XCTestCase {
-
     func testGenerate() {
         let sut = LoopyGreatHexagonGridGenerator(width: 4, height: 4)
         sut.setHint(faceIndex: 0, hint: 2)
@@ -52,5 +51,56 @@ class LoopyGreatHexagonGridGeneratorTests: XCTestCase {
                 }
             }
         }
+    }
+
+    func testLoadHints3x3() throws {
+        let gen = LoopyGreatHexagonGridGenerator(width: 3, height: 3)
+        try gen.loadHints(from: "51b2a21b5b2a1a13c2b2a2133a3")
+
+        XCTAssertEqual(gen.hints, [
+            0: 5,
+            1: 1,
+            4: 2,
+            6: 2,
+            7: 1,
+            10: 5,
+            13: 2,
+            15: 1,
+            17: 1,
+            18: 3,
+            22: 2,
+            25: 2,
+            27: 2,
+            28: 1,
+            29: 3,
+            30: 3,
+            32: 3,
+        ])
+    }
+
+    func testGenerateGameId3x3() {
+        let gen = LoopyGreatHexagonGridGenerator(width: 3, height: 3)
+        gen.hints = [
+            0: 5,
+            1: 1,
+            4: 2,
+            6: 2,
+            7: 1,
+            10: 5,
+            13: 2,
+            15: 1,
+            17: 1,
+            18: 3,
+            22: 2,
+            25: 2,
+            27: 2,
+            28: 1,
+            29: 3,
+            30: 3,
+            32: 3,
+        ]
+        let result = gen.generateGameId()
+
+        XCTAssertEqual(result, "3x3t5:51b2a21b5b2a1a13c2b2a2133a3")
     }
 }

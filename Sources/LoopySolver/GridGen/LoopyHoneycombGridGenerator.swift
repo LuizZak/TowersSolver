@@ -36,6 +36,18 @@ public class LoopyHoneycombGridGenerator: BaseLoopyGridGenerator {
         return hints[face]
     }
 
+    public override func generateGameId() -> String {
+        var buffer = ""
+
+        buffer += "\(width)x\(height)"
+        buffer += "t\(LoopyGridLoader.GridType.honeycomb.rawValue)"
+        buffer += ":"
+
+        buffer += generateHintsString()
+
+        return buffer
+    }
+
     public override func generate() -> LoopyGrid {
         var grid = LoopyGrid()
 

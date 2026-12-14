@@ -262,6 +262,7 @@ class SolverTests: XCTestCase {
     }
 
     func testSolveHard10x10() {
+        // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/loopy.html#10x10t0:322233a12a2e0b23e213d23b1b1311b23a2b2e12a32a102b3d1g322210a23d233b
         // .___.___.___.___.___.___.___.___.___.___.
         // !_3_!_2_!_2_!_2_!_3_!_3_!___!_1_!_2_!___!
         // !_2_!___!___!___!___!___!_0_!___!___!_2_!
@@ -286,6 +287,7 @@ class SolverTests: XCTestCase {
         gridGen.setHints(atRow: 7, hints: [n, n, n, n, 1, n, n, n, n, n])
         gridGen.setHints(atRow: 8, hints: [n, n, 3, 2, 2, 2, 1, 0, n, 2])
         gridGen.setHints(atRow: 9, hints: [3, n, n, n, n, 2, 3, 3, n, n])
+        print(gridGen.generateGameId())
         let solver = Solver(grid: gridGen.generate())
         solver.maxNumberOfGuesses = 0
 
