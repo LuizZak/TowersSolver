@@ -38,7 +38,6 @@ class BaseSolverStepTestClass: XCTestCase {
         file: StaticString = #file,
         line: UInt = #line
     ) {
-
         guard !mockDelegate.didCallEnqueue.isEmpty else {
             XCTFail(
                 """
@@ -75,7 +74,6 @@ class BaseSolverStepTestClass: XCTestCase {
         file: StaticString = #file,
         line: UInt = #line
     ) {
-
         XCTAssertTrue(
             orientations.contains(tile.orientation),
             """

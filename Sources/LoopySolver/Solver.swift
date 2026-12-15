@@ -435,8 +435,8 @@ public final class Solver: GameSolverType {
 }
 
 extension Solver: SolverStepDelegate {
-    public func metadataForSolverStepClass<T: SolverStep>(_ solverStepType: T.Type) -> SolverStepMetadata {
-        let key = T.metadataKey
+    public func metadataForSolverStepClass(_ solverStepType: (some SolverStep).Type) -> SolverStepMetadata {
+        let key = solverStepType.metadataKey
 
         if let meta = metadataList[key] {
             return meta
@@ -470,7 +470,7 @@ extension Solver: SolverStepDelegate {
         _diagnosedInconsistentState = true
     }
 
-    public func withSubSolver<T>(grid: LoopyGrid, do closure: (Solver) throws -> T) rethrows -> T {
+    public func withSubSolver<T, E>(grid: LoopyGrid, do closure: (Solver) throws(E) -> T) throws(E) -> T {
         let solver = makeSubSolver(grid: grid)
         defer {
             guessesAvailable -= solver.maxNumberOfGuesses - solver.guessesAvailable

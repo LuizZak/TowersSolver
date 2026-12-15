@@ -26,7 +26,7 @@ public protocol SolverStepDelegate: AnyObject {
     /// Gets the shared metadata for a given solver step type.
     ///
     /// If no metadata is available, one is created for the solver step.
-    func metadataForSolverStepClass<T: SolverStep>(_ solverStepType: T.Type) -> SolverStepMetadata
+    func metadataForSolverStepClass(_ solverStepType: (some SolverStep).Type) -> SolverStepMetadata
 
     /// Called by a SolverStep when an invalid state is diagnosed ahead of time.
     func solverStepDidReportInconsistentState(_ step: SolverStep)

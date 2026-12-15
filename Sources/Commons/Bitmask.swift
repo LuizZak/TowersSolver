@@ -147,7 +147,7 @@ public struct Bitmask<Storage: FixedWidthInteger> {
                 count += 1
             }
 
-            return Array<Storage>(unsafeUninitializedCapacity: count) { (arrayBuffer, counter) in
+            return Array(unsafeUninitializedCapacity: count) { (arrayBuffer, counter) in
                 buffer.withMemoryRebound(to: UInt8.self) { ptr in
                     ptr.copyBytes(to: arrayBuffer)
 

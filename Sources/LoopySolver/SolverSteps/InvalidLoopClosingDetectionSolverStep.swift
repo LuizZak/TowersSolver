@@ -77,7 +77,7 @@ private class InternalSolver {
         return entries
     }
 
-    private func apply<S: Sequence>(on entry: Entry, allMarked: S) where S.Element == Edge.Id {
+    private func apply(on entry: Entry, allMarked: some Sequence<Edge.Id>) {
         // Check if the edges from the entry link to one another
         let path =
             grid.singlePathEdges(fromEdge: entry.firstEdge) { edge in

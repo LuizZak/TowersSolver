@@ -114,11 +114,10 @@ public class NetGridController {
     ///   - rng: The random number generator that will be used to derive the random
     ///   orientation of the tiles.
     ///   - rotateLockedTiles: Whether to rotate locked tiles. Defaults to false.
-    public func shuffle<RNG: RandomNumberGenerator>(
-        using rng: inout RNG,
+    public func shuffle(
+        using rng: inout some RandomNumberGenerator,
         rotateLockedTiles: Bool = false
     ) {
-
         let orientations = Tile.Orientation.allCases
 
         for y in 0..<columns {

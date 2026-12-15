@@ -131,11 +131,10 @@ private func assertLinesMatch(
 /// returns the index of the first non-matching index in the sequences.
 ///
 /// - precondition: `actualLines.count == expectedLines.count`
-private func firstMismatchedLineIndex<C: Collection>(
-    _ actualLines: C,
-    _ expectedLines: C
-) -> Int? where C.Element == Substring {
-
+private func firstMismatchedLineIndex(
+    _ actualLines: some Collection<Substring>,
+    _ expectedLines: some Collection<Substring>
+) -> Int? {
     precondition(actualLines.count == expectedLines.count)
 
     for (line, (actualLine, expectedLine)) in zip(actualLines, expectedLines).enumerated() {

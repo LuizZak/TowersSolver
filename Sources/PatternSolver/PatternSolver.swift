@@ -416,7 +416,7 @@ public class PatternSolver: GameSolverType {
         }
 
         /// Marks a list of tiles as pending a check.
-        mutating func markTilesPending<S: Sequence<PatternGrid.CoordinateType>>(_ coordinates: S) {
+        mutating func markTilesPending(_ coordinates: some Sequence<PatternGrid.CoordinateType>) {
             for coord in coordinates {
                 markTilePending(coord)
             }

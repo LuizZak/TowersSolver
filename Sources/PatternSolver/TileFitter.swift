@@ -210,13 +210,13 @@ struct TileFitter<TileList: BidirectionalCollection<PatternTile>> where TileList
     /// definitely dark, based on the potential run lengths that cross the tile
     /// and its surrounding boundaries.
     func guaranteedDarkTilesSurrounding(tileAtIndex index: Int) -> [Int] {
+        guard let runIndices = potentialRunIndices(forTileAt: index) else {
+            return []
+        }
         guard let availableSpace = tiles.availableSpaceSurrounding(index: index) else {
             return []
         }
 
-        guard let runIndices = potentialRunIndices(forTileAt: index) else {
-            return []
-        }
         let runLengths = runIndices.map { runs[$0].count }
 
         let minLength = runLengths.min() ?? 0
