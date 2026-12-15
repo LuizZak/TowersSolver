@@ -1298,6 +1298,44 @@ struct BitmaskTests {
     }
 
     @Test
+    func xorSwap_unequalLength_arrayBacking_zeroLengthArray() {
+        let bitmask1 = Bitmask64(_storage: .multiple([
+            0xBADF00D,
+            0xF00DBAD,
+        ]))
+        let bitmask2 = Bitmask64(_storage: .multiple([]))
+
+        var bit1 = bitmask1
+        var bit2 = bitmask2
+
+        bit1 ^= bit2
+        bit2 ^= bit1
+        bit1 ^= bit2
+
+        assertEqual(bit2, bitmask: bitmask1)
+        assertEqual(bit1, bitmask: bitmask2)
+    }
+
+    @Test
+    func xorSwap_unequalLength_arrayBacking_zeroLengthArray_swapped() {
+        let bitmask1 = Bitmask64(_storage: .multiple([]))
+        let bitmask2 = Bitmask64(_storage: .multiple([
+            0xBADF00D,
+            0xF00DBAD,
+        ]))
+
+        var bit1 = bitmask1
+        var bit2 = bitmask2
+
+        bit1 ^= bit2
+        bit2 ^= bit1
+        bit1 ^= bit2
+
+        assertEqual(bit2, bitmask: bitmask1)
+        assertEqual(bit1, bitmask: bitmask2)
+    }
+
+    @Test
     func withContiguousStorageIfAvailable_past64Bits() {
         let sut = Bitmask64(bits: [
             0xBADF00D,

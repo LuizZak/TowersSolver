@@ -1007,8 +1007,7 @@ public struct Bitmask<Storage: FixedWidthInteger> {
             }
         }
 
-        //@inlinable
-        @usableFromInline
+        @inlinable
         static func _binaryAssignOp(lhs: inout Self, rhs: Self, op: (Storage, Storage) -> Storage) {
             switch (lhs, rhs) {
             case (.single(let lValue), .single(let rValue)):
@@ -1051,15 +1050,17 @@ public struct Bitmask<Storage: FixedWidthInteger> {
                     lPacked[index] = op(lPacked[index], rPacked[index])
                 }
 
-                if lPackedCount < rPacked.count {
-                    // Operate on 0 + rhs
-                    for index in lPackedCount..<rPacked.count {
-                        lPacked[index] = op(0x0, rPacked[index])
-                    }
-                } else {
-                    // Operate on lhs + 0
-                    for index in rPacked.count..<lPackedCount {
-                        lPacked[index] = op(lPacked[index], 0x00)
+                if lPackedCount != rPacked.count {
+                    if lPackedCount < rPacked.count {
+                        // Operate on 0 + rhs
+                        for index in lPackedCount..<rPacked.count {
+                            lPacked[index] = op(0x0, rPacked[index])
+                        }
+                    } else {
+                        // Operate on lhs + 0
+                        for index in rPacked.count..<lPackedCount {
+                            lPacked[index] = op(lPacked[index], 0x00)
+                        }
                     }
                 }
 
