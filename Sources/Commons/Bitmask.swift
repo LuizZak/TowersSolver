@@ -493,7 +493,7 @@ public struct Bitmask<Storage: FixedWidthInteger> {
 
     /// Sets all the bits available on this bitmask to a specified state.
     ///
-    /// The total number of bits set is always `Storage.bitWidth * self.storageLength`.
+    /// The total number of bits set is always `Storage.bitWidth`.
     @inlinable
     public mutating func setAllBits(state: Bool) {
         let newValue: Storage = state ? ~0 : 0
