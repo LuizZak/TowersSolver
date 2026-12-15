@@ -67,13 +67,7 @@ public struct Bitmask<Storage: FixedWidthInteger> {
     /// Returns whether all bits in this bitmask are zero.
     @inlinable
     public var isAllZeroes: Bool {
-        for index in 0..<storageLength {
-            if self[storageIndex: index] != 0 {
-                return false
-            }
-        }
-
-        return true
+        _storage.isAllZeroes
     }
 
     /// Returns whether any bit in this bitmask is not a zero.
@@ -606,6 +600,23 @@ public struct Bitmask<Storage: FixedWidthInteger> {
                 }
 
                 return last.leadingZeroBitCount
+            }
+        }
+
+        @inlinable
+        var isAllZeroes: Bool {
+            switch self {
+            case .single(let value):
+                return value == 0
+
+            case .multiple(let packed):
+                for entry in packed.storage {
+                    if entry != 0 {
+                        return false
+                    }
+                }
+
+                return true
             }
         }
 

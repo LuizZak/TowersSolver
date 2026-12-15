@@ -61,14 +61,18 @@ class BitmaskTests: XCTestCase {
 
     func testIsAllZeroes() {
         XCTAssertTrue((0b0 as Bitmask64).isAllZeroes)
+        XCTAssertTrue(Bitmask64(bits: [0, 0]).isAllZeroes)
         XCTAssertFalse((0b1 as Bitmask64).isAllZeroes)
         XCTAssertFalse((0b1010 as Bitmask64).isAllZeroes)
+        XCTAssertFalse(Bitmask64(bits: [0, 1, 0]).isAllZeroes)
     }
 
     func testIsNonZero() {
         XCTAssertFalse((0b0 as Bitmask64).isNonZero)
+        XCTAssertFalse(Bitmask64(bits: [0, 0]).isNonZero)
         XCTAssertTrue((0b1 as Bitmask64).isNonZero)
         XCTAssertTrue((0b1010 as Bitmask64).isNonZero)
+        XCTAssertTrue(Bitmask64(bits: [0, 1, 0]).isNonZero)
     }
 
     func testNonzeroBitCount() {
