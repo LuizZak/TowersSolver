@@ -1008,6 +1008,55 @@ public struct Bitmask<Storage: FixedWidthInteger> {
         }
 
         @inlinable
+        static func _binaryAssignOp(lhs: inout Self, rhs: Self, op: (Storage, Storage) -> Storage) {
+            switch (lhs, rhs) {
+            case (.single(let lValue), .single(let rValue)):
+                lhs = .single(op(lValue, rValue))
+
+            case (.single(let lValue), .multiple(let rPacked)):
+                var storage = [Storage](repeating: 0b0, count: rPacked.count)
+                storage[0] = op(lValue, rPacked[0])
+
+                for index in 1..<storage.count {
+                    storage[index] = op(0b0, rPacked[index])
+                }
+
+                lhs = .multiple(storage)
+
+            case (.multiple(var lPacked), .single(let rValue)):
+                lPacked[0] = op(lPacked[0], rValue)
+
+                for index in 1..<lPacked.count {
+                    lPacked[index] = op(lPacked[index], 0b0)
+                }
+
+                lhs = .multiple(lPacked)
+
+            case (.multiple(var lPacked), .multiple(let rPacked)):
+                let minCount = Swift.min(lPacked.count, rPacked.count)
+                let totalCount = Swift.max(lPacked.count, rPacked.count)
+
+                if lPacked.count < totalCount {
+                    lPacked.append(contentsOf: [Storage](repeating: 0, count: totalCount - lPacked.count))
+                }
+
+                // Fill the common storage amount
+                for index in 0..<minCount {
+                    lPacked[index] = op(lPacked[index], rPacked[index])
+                }
+
+                // Apply operator to remaining elements past minimum common storage
+                if lPacked.count > rPacked.count {
+                    for index in minCount..<totalCount {
+                        lPacked[index] = op(lPacked[index], 0b0)
+                    }
+                }
+
+                lhs = .multiple(lPacked)
+            }
+        }
+
+        @inlinable
         static func _unaryOp(value: Self, op: (Storage) -> Storage) -> Self {
             switch value {
             case .single(let v):
@@ -1096,7 +1145,7 @@ public extension Bitmask {
     /// Performs an in-place union of two bitmasks.
     @inlinable
     static func |= (lhs: inout Self, rhs: Self) {
-        lhs = _binaryOp(lhs, rhs, op: |)
+        _binaryAssignOp(&lhs, rhs, op: |)
     }
 
     /// Returns the intersection of two bitmasks.
@@ -1108,7 +1157,7 @@ public extension Bitmask {
     /// Performs an in-place intersection of two bitmasks.
     @inlinable
     static func &= (lhs: inout Self, rhs: Self) {
-        lhs = _binaryOp(lhs, rhs, op: &)
+        _binaryAssignOp(&lhs, rhs, op: &)
     }
 
     /// Returns the xor of two bitmasks.
@@ -1120,7 +1169,7 @@ public extension Bitmask {
     /// Performs an in-place xor of two bitmasks.
     @inlinable
     static func ^= (lhs: inout Self, rhs: Self) {
-        lhs = _binaryOp(lhs, rhs, op: ^)
+        _binaryAssignOp(&lhs, rhs, op: ^)
     }
 
     /// Returns the inverse of a bitmask.
@@ -1136,6 +1185,15 @@ public extension Bitmask {
         op: (Storage, Storage) -> Storage
     ) -> Self {
         Self(_storage: _Storage._binaryOp(lhs: lhs._storage, rhs: rhs._storage, op: op))
+    }
+
+    @inlinable
+    static internal func _binaryAssignOp(
+        _ lhs: inout Self,
+        _ rhs: Self,
+        op: (Storage, Storage) -> Storage
+    ) {
+        _Storage._binaryAssignOp(lhs: &lhs._storage, rhs: rhs._storage, op: op)
     }
 
     @inlinable
