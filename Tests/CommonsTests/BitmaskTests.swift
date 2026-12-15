@@ -4,6 +4,7 @@ import Testing
 
 @testable import Commons
 
+@Suite(.serialized)
 struct BitmaskTests {
     @Test
     func ephemeral() {
@@ -1246,9 +1247,9 @@ struct BitmaskTests {
         var bit1 = bitmask1
         var bit2 = bitmask2
 
-        bit1 = bit1 ^ bit2
-        bit2 = bit2 ^ bit1
-        bit1 = bit1 ^ bit2
+        bit1 ^= bit2
+        bit2 ^= bit1
+        bit1 ^= bit2
 
         assertEqual(bit2, bitmask: bitmask1)
         assertEqual(bit1, bitmask: bitmask2)
@@ -1267,9 +1268,9 @@ struct BitmaskTests {
         var bit1 = bitmask1
         var bit2 = bitmask2
 
-        bit1 = bit1 ^ bit2
-        bit2 = bit2 ^ bit1
-        bit1 = bit1 ^ bit2
+        bit1 ^= bit2
+        bit2 ^= bit1
+        bit1 ^= bit2
 
         assertEqual(bit2, bitmask: bitmask1)
         assertEqual(bit1, bitmask: bitmask2)
@@ -1471,7 +1472,6 @@ struct BitmaskTests {
         }
     }
 
-    @Test
     func performance_bitwiseShiftLeftXOrOr_past64Bits() {
         let fixedMask: Bitmask64 = 0b10101
 

@@ -3,6 +3,7 @@ import TestCommons
 
 import NetSolver
 
+@Suite(.serialized)
 struct Solver_PerformanceTests {
     @Test
     func solve_4x4_performance() {

@@ -3,6 +3,7 @@ import TestCommons
 
 @testable import NetSolver
 
+@Suite(.serialized)
 struct Network_PerformanceTests {
     @Test
     func splitNetwork_unsolvedGrid_performance() {

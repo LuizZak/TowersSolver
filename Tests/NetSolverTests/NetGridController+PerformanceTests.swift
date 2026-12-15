@@ -3,6 +3,7 @@ import TestCommons
 
 @testable import NetSolver
 
+@Suite(.serialized)
 struct NetGridController_PerformanceTests {
     @Test
     func isInvalid_unsolvedGrid_performance() {
