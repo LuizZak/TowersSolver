@@ -124,9 +124,7 @@ public struct Bitmask<Storage: FixedWidthInteger> {
             return
         }
 
-        self._storage = .multiple(
-            .init(storage: bits)
-        )
+        self._storage = .multiple(bits)
     }
 
     @inlinable
@@ -170,7 +168,7 @@ public struct Bitmask<Storage: FixedWidthInteger> {
         }
 
         if let newStorage = newStorage {
-            self.init(_storage: .multiple(.init(storage: newStorage)))
+            self.init(_storage: .multiple(newStorage))
         } else {
             // Fallback to slower indexing method
             self.init()
@@ -581,15 +579,16 @@ public struct Bitmask<Storage: FixedWidthInteger> {
     @usableFromInline
     internal enum _Storage: Hashable, Collection {
         case single(Storage)
-        case multiple(_PackedStorage)
+        case multiple([Storage])
 
         @inlinable
         var firstValue: Storage {
             switch self {
             case .single(let value):
                 return value
+
             case .multiple(let packed):
-                return packed.lead
+                return packed[0]
             }
         }
 
@@ -600,7 +599,7 @@ public struct Bitmask<Storage: FixedWidthInteger> {
                 return value.leadingZeroBitCount
 
             case .multiple(let packed):
-                guard let last = packed.storage.last else {
+                guard let last = packed.last else {
                     return 0
                 }
 
@@ -615,7 +614,7 @@ public struct Bitmask<Storage: FixedWidthInteger> {
                 return value == 0
 
             case .multiple(let packed):
-                for entry in packed.storage {
+                for entry in packed {
                     if entry != 0 {
                         return false
                     }
@@ -637,7 +636,7 @@ public struct Bitmask<Storage: FixedWidthInteger> {
                 return 1
 
             case .multiple(let packed):
-                return packed.storage.count
+                return packed.count
             }
         }
 
@@ -651,7 +650,7 @@ public struct Bitmask<Storage: FixedWidthInteger> {
                     return value
 
                 case .multiple(let packed):
-                    return packed.storage[position]
+                    return packed[position]
                 }
             }
             @inlinable
@@ -666,7 +665,7 @@ public struct Bitmask<Storage: FixedWidthInteger> {
                     self = .single(newValue)
 
                 case .multiple(var packed):
-                    packed.storage[position] = newValue
+                    packed[position] = newValue
                     self = .multiple(packed)
                 }
             }
@@ -679,7 +678,7 @@ public struct Bitmask<Storage: FixedWidthInteger> {
             } else if values.count == 1 {
                 self = .single(values[0])
             } else {
-                self = .multiple(.init(storage: values))
+                self = .multiple(values)
             }
         }
 
@@ -695,10 +694,10 @@ public struct Bitmask<Storage: FixedWidthInteger> {
                 return self
 
             case .multiple(let packed):
-                if let lastNonZero = packed.storage.lastIndex(where: { $0 != 0 }) {
-                    let newStorage = Array(packed.storage[...lastNonZero])
+                if let lastNonZero = packed.lastIndex(where: { $0 != 0 }) {
+                    let newStorage = Array(packed[...lastNonZero])
 
-                    return .multiple(.init(storage: newStorage))
+                    return .multiple(newStorage)
                 } else {
                     return .single(0b0)
                 }
@@ -736,7 +735,7 @@ public struct Bitmask<Storage: FixedWidthInteger> {
                 try closure(value)
 
             case .multiple(let packed):
-                for entry in packed.storage {
+                for entry in packed {
                     try closure(entry)
                 }
             }
@@ -757,17 +756,13 @@ public struct Bitmask<Storage: FixedWidthInteger> {
                     bufferCount = count
                 }
 
-                self = .multiple(
-                    .init(
-                        storage: newStorage
-                    )
-                )
+                self = .multiple(newStorage)
 
             case .multiple(var packed):
-                let extraStorage = count - packed.storage.count
+                let extraStorage = count - packed.count
 
                 if extraStorage > 0 {
-                    packed.storage.append(contentsOf: [Storage](repeating: 0, count: extraStorage))
+                    packed.append(contentsOf: [Storage](repeating: 0, count: extraStorage))
                     self = .multiple(packed)
                 }
             }
@@ -783,7 +778,7 @@ public struct Bitmask<Storage: FixedWidthInteger> {
                 }
 
             case .multiple(let packed):
-                return try packed.storage.withContiguousStorageIfAvailable { _storagePtr in
+                return try packed.withContiguousStorageIfAvailable { _storagePtr in
                     try body(_storagePtr)
                 }
             }
@@ -796,53 +791,48 @@ public struct Bitmask<Storage: FixedWidthInteger> {
                 return .single(op(lValue, rValue))
 
             case (.single(let lValue), .multiple(let rPacked)):
-                var storage = [Storage](repeating: 0b0, count: rPacked.storage.count)
-                storage[0] = op(lValue, rPacked.lead)
+                var storage = [Storage](repeating: 0b0, count: rPacked.count)
+                storage[0] = op(lValue, rPacked[0])
 
                 for index in 1..<storage.count {
-                    storage[index] = op(0b0, rPacked.storage[index])
+                    storage[index] = op(0b0, rPacked[index])
                 }
 
-                return .multiple(.init(storage: storage))
+                return .multiple(storage)
 
             case (.multiple(let lPacked), .single(let rValue)):
-                var storage = [Storage](repeating: 0b0, count: lPacked.storage.count)
-                storage[0] = op(lPacked.lead, rValue)
+                var storage = [Storage](repeating: 0b0, count: lPacked.count)
+                storage[0] = op(lPacked[0], rValue)
 
                 for index in 1..<storage.count {
-                    storage[index] = op(lPacked.storage[index], 0b0)
+                    storage[index] = op(lPacked[index], 0b0)
                 }
 
-                return .multiple(.init(storage: storage))
+                return .multiple(storage)
 
             case (.multiple(let lPacked), .multiple(let rPacked)):
-                let lStorage = lPacked.storage
-                let rStorage = rPacked.storage
-
-                let minCount = Swift.min(lStorage.count, rStorage.count)
-                let totalCount = Swift.max(lStorage.count, rStorage.count)
+                let minCount = Swift.min(lPacked.count, rPacked.count)
+                let totalCount = Swift.max(lPacked.count, rPacked.count)
 
                 var storage = [Storage](repeating: 0b0, count: totalCount)
 
                 // Fill the common storage amount
                 for index in 0..<minCount {
-                    storage[index] = op(lStorage[index], rStorage[index])
+                    storage[index] = op(lPacked[index], rPacked[index])
                 }
 
                 // Apply operator to remaining elements past minimum common storage
-                if lStorage.count > rStorage.count {
+                if lPacked.count > rPacked.count {
                     for index in minCount..<totalCount {
-                        storage[index] = op(lStorage[index], 0b0)
+                        storage[index] = op(lPacked[index], 0b0)
                     }
-                } else if lStorage.count < rStorage.count {
+                } else if lPacked.count < rPacked.count {
                     for index in minCount..<totalCount {
-                        storage[index] = op(0b0, rStorage[index])
+                        storage[index] = op(0b0, rPacked[index])
                     }
                 }
 
-                return .multiple(
-                    .init(storage: storage)
-                )
+                return .multiple(storage)
             }
         }
 
@@ -853,36 +843,7 @@ public struct Bitmask<Storage: FixedWidthInteger> {
                 return .single(op(v))
 
             case .multiple(let packed):
-                return .multiple(
-                    .init(storage: packed.storage.map(op))
-                )
-            }
-        }
-
-        @usableFromInline
-        struct _PackedStorage: Hashable {
-            @usableFromInline
-            var storage: [Storage]
-
-            @usableFromInline
-            var lead: Storage {
-                @inlinable
-                get {
-                    storage[0]
-                }
-                @inlinable
-                set {
-                    storage[0] = newValue
-                }
-            }
-
-            @inlinable
-            internal init(storage: [Storage]) {
-                if storage.isEmpty {
-                    self.storage = [0b0]
-                } else {
-                    self.storage = storage
-                }
+                return .multiple(packed.map(op))
             }
         }
     }
@@ -909,7 +870,6 @@ extension Bitmask: Hashable {
 
 extension Bitmask: Sendable where Storage: Sendable { }
 extension Bitmask._Storage: Sendable where Storage: Sendable { }
-extension Bitmask._Storage._PackedStorage: Sendable where Storage: Sendable { }
 
 extension Bitmask: Decodable where Storage: Decodable {
     /// Decodes a bitmask from a given decoder.
