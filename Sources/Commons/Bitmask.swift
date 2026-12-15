@@ -1021,11 +1021,19 @@ extension Bitmask: Hashable { }
 extension Bitmask: Sendable where Storage: Sendable { }
 extension Bitmask._Storage: Sendable where Storage: Sendable { }
 
+extension Bitmask: Encodable where Storage: Encodable {
+    /// Encodes this bitmask into a given encoder.
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.unkeyedContainer()
+
+        for index in 0..<storageLength {
+            try container.encode(self[storageIndex: index])
+        }
+    }
+}
+
 extension Bitmask: Decodable where Storage: Decodable {
     /// Decodes a bitmask from a given decoder.
-    ///
-    /// Accepted values:
-    /// - `Storage` single value containers.
     public init(from decoder: Decoder) throws {
         var container = try decoder.unkeyedContainer()
         guard let count = container.count else {
@@ -1040,20 +1048,6 @@ extension Bitmask: Decodable where Storage: Decodable {
 
         for index in 0..<count {
             self[storageIndex: index] = try container.decode(Storage.self)
-        }
-    }
-}
-
-extension Bitmask: Encodable where Storage: Encodable {
-    /// Encodes this bitmask into a given encoder.
-    ///
-    /// Possible outputs of encoding:
-    /// - `Storage` single value container.
-    public func encode(to encoder: Encoder) throws {
-        var container = encoder.unkeyedContainer()
-
-        for index in 0..<storageLength {
-            try container.encode(self[storageIndex: index])
         }
     }
 }
