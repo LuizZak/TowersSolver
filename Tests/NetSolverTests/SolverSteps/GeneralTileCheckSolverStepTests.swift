@@ -8,13 +8,13 @@ class GeneralTileCheckSolverStepTests: BaseSolverStepTestClass {
             .setTileKind(0, 0, kind: .I)
             .build()
         mockDelegate.mock_prepare(forGrid: grid)
-        mockDelegate.mock_requiredPortsForTile = { (_, _) in
+        mockDelegate.mock_requiredPortsForTile = { _, _ in
             return [.top]
         }
-        mockDelegate.mock_unavailableIncomingPortsForTile = { (_, _) in
+        mockDelegate.mock_unavailableIncomingPortsForTile = { _, _ in
             return []
         }
-        mockDelegate.mock_possibleOrientationsForTile = { (_, _) in
+        mockDelegate.mock_possibleOrientationsForTile = { _, _ in
             return [.north]
         }
         let sut = GeneralTileCheckSolverStep(column: 0, row: 0)
@@ -28,10 +28,10 @@ class GeneralTileCheckSolverStepTests: BaseSolverStepTestClass {
         let grid = TestGridBuilder(columns: 1, rows: 1)
             .build()
         mockDelegate.mock_prepare(forGrid: grid)
-        mockDelegate.mock_requiredPortsForTile = { (_, _) in
+        mockDelegate.mock_requiredPortsForTile = { _, _ in
             return [.top, .left]
         }
-        mockDelegate.mock_guaranteedOutgoingUnavailablePortsForTile = { (_, _) in
+        mockDelegate.mock_guaranteedOutgoingUnavailablePortsForTile = { _, _ in
             return [.top, .right]
         }
         let sut = GeneralTileCheckSolverStep(column: 0, row: 0)
@@ -46,7 +46,7 @@ class GeneralTileCheckSolverStepTests: BaseSolverStepTestClass {
             .setTileKind(0, 0, kind: .L)
             .build()
         mockDelegate.mock_prepare(forGrid: grid)
-        mockDelegate.mock_unavailableIncomingPortsForTile = { (_, _) in
+        mockDelegate.mock_unavailableIncomingPortsForTile = { _, _ in
             return [.left, .bottom]
         }
         let sut = GeneralTileCheckSolverStep(column: 0, row: 0)
@@ -66,7 +66,7 @@ class GeneralTileCheckSolverStepTests: BaseSolverStepTestClass {
             .setTile(0, 0, kind: .I, orientation: .north)
             .build()
         mockDelegate.mock_prepare(forGrid: grid)
-        mockDelegate.mock_unavailableIncomingPortsForTile = { (_, _) in
+        mockDelegate.mock_unavailableIncomingPortsForTile = { _, _ in
             return [.left, .bottom]
         }
         let sut = GeneralTileCheckSolverStep(column: 0, row: 0)
@@ -86,10 +86,10 @@ class GeneralTileCheckSolverStepTests: BaseSolverStepTestClass {
             .setTile(0, 0, kind: .L, orientation: .north)
             .build()
         mockDelegate.mock_prepare(forGrid: grid)
-        mockDelegate.mock_requiredPortsForTile = { (_, _) in
+        mockDelegate.mock_requiredPortsForTile = { _, _ in
             return [.right]
         }
-        mockDelegate.mock_unavailableIncomingPortsForTile = { (_, _) in
+        mockDelegate.mock_unavailableIncomingPortsForTile = { _, _ in
             return []
         }
         let sut = GeneralTileCheckSolverStep(column: 0, row: 0)
@@ -110,7 +110,7 @@ class GeneralTileCheckSolverStepTests: BaseSolverStepTestClass {
             .setTileKind(1, 1, kind: .L)
             .build()
         mockDelegate.mock_prepare(forGrid: grid)
-        mockDelegate.mock_guaranteedOutgoingUnavailablePortsForTile = { (_, _) in
+        mockDelegate.mock_guaranteedOutgoingUnavailablePortsForTile = { _, _ in
             return [.right]
         }
         let sut = GeneralTileCheckSolverStep(column: 1, row: 1)
@@ -131,7 +131,7 @@ class GeneralTileCheckSolverStepTests: BaseSolverStepTestClass {
             .setTileKind(1, 1, kind: .I)
             .build()
         mockDelegate.mock_prepare(forGrid: grid)
-        mockDelegate.mock_requiredPortsForTile = { (_, _) in
+        mockDelegate.mock_requiredPortsForTile = { _, _ in
             return [.left]
         }
         let sut = GeneralTileCheckSolverStep(column: 1, row: 1)
@@ -147,10 +147,10 @@ class GeneralTileCheckSolverStepTests: BaseSolverStepTestClass {
             .setTileKind(1, 1, kind: .I)
             .build()
         mockDelegate.mock_prepare(forGrid: grid)
-        mockDelegate.mock_requiredPortsForTile = { (_, _) in
+        mockDelegate.mock_requiredPortsForTile = { _, _ in
             return [.left]
         }
-        mockDelegate.mock_unavailableIncomingPortsForTile = { (_, _) in
+        mockDelegate.mock_unavailableIncomingPortsForTile = { _, _ in
             return []
         }
         let sut = GeneralTileCheckSolverStep(column: 0, row: 1)
@@ -172,10 +172,10 @@ class GeneralTileCheckSolverStepTests: BaseSolverStepTestClass {
             .setTileKind(1, 1, kind: .I)
             .build()
         mockDelegate.mock_prepare(forGrid: grid)
-        mockDelegate.mock_requiredPortsForTile = { (_, _) in
+        mockDelegate.mock_requiredPortsForTile = { _, _ in
             return [.left]
         }
-        mockDelegate.mock_unavailableIncomingPortsForTile = { (_, _) in
+        mockDelegate.mock_unavailableIncomingPortsForTile = { _, _ in
             return [.right]
         }
         let sut = GeneralTileCheckSolverStep(column: 0, row: 1)

@@ -127,6 +127,7 @@ public struct Bitmask<Storage: FixedWidthInteger> {
         self._storage = .multiple(bits)
     }
 
+    /// Initializes this bitmask object as a copy of a given bitmask object.
     @inlinable
     public init(_ bitmask: Self) {
         self = bitmask
@@ -144,7 +145,7 @@ public struct Bitmask<Storage: FixedWidthInteger> {
                 count += 1
             }
 
-            return Array(unsafeUninitializedCapacity: count) { (arrayBuffer, counter) in
+            return Array(unsafeUninitializedCapacity: count) { arrayBuffer, counter in
                 buffer.withMemoryRebound(to: UInt8.self) { ptr in
                     ptr.copyBytes(to: arrayBuffer)
 
@@ -311,7 +312,7 @@ public struct Bitmask<Storage: FixedWidthInteger> {
     public func isBitRangeZero(offset: Int, count: Int) -> Bool {
         var result = true
 
-        withStorageRange(start: offset, count: count) { (bits, start, count) in
+        withStorageRange(start: offset, count: count) { bits, start, count in
             var mask: Storage = ~0 >> (Storage.bitWidth - count)
             mask = mask << Storage(start)
 
@@ -446,7 +447,7 @@ public struct Bitmask<Storage: FixedWidthInteger> {
     public mutating func setBitRange(offset: Int, count: Int, state: Bool) {
         ensureBitCount(offset + count)
 
-        withMutableStorageRange(start: offset, count: count) { (bits, offset, count) in
+        withMutableStorageRange(start: offset, count: count) { bits, offset, count in
             var mask: Storage = ~0 >> (Storage.bitWidth - count)
             mask = mask << Storage(offset)
 
@@ -749,7 +750,7 @@ public struct Bitmask<Storage: FixedWidthInteger> {
 
             switch self {
             case .single(let storage):
-                let newStorage = [Storage](unsafeUninitializedCapacity: count) { (buffer, bufferCount) in
+                let newStorage = [Storage](unsafeUninitializedCapacity: count) { buffer, bufferCount in
                     buffer.update(repeating: 0b0)
                     buffer[0] = storage
 

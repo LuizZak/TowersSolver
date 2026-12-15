@@ -385,7 +385,7 @@ public final class Solver: GameSolverType {
         //
         // Attempt to make the sort as stable as possible to make execution more
         // predictable, aiding in debugging if something goes awry
-        vertEntries.stableSort(by: { (v1, v2) in
+        vertEntries.stableSort(by: { v1, v2 in
             return v1.priority > v2.priority
         })
 

@@ -11,7 +11,7 @@ class EndPointNeighborsSolverStepTests: BaseSolverStepTestClass {
             .setTile(2, 2, kind: .endPoint, orientation: .south)
             .build()
         mockDelegate.mock_prepare(forGrid: grid)
-        mockDelegate.mock_unavailableIncomingPortsForTile = { (_, _) in
+        mockDelegate.mock_unavailableIncomingPortsForTile = { _, _ in
             return [.top]
         }
         let sut = EndPointNeighborsSolverStep(column: 2, row: 0)

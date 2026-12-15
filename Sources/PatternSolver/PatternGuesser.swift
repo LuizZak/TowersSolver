@@ -87,7 +87,7 @@ internal class PatternGuesser {
                 continue
             }
 
-            let undecidedRuns: Int = runRanges.reduce(0) { (total, run) in
+            let undecidedRuns: Int = runRanges.reduce(0) { total, run in
                 let isDecided = run.earliestStartIndex == run.latestStartIndex
                 return total + (isDecided ? 0 : 1)
             }

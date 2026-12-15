@@ -171,7 +171,7 @@ public class Solver: GameSolverType {
         // sequence. See `excludeHints()` method for more info.)
         // This helps prune search space when working with visibility trees.
 
-        runStepAcrossLines { (v, towers, coord) in
+        runStepAcrossLines { v, towers, coord in
             excludeHints(visible: v, towers: towers) { i, not in
                 let (x, y) = coord(i)
 
@@ -247,8 +247,8 @@ public class Solver: GameSolverType {
     }
 
     public func runTrivialStep() {
-        runStepAcrossLines { (visible, towers, coord) in
-            fillTrivial(visible: visible, towers: towers) { (i, n) in
+        runStepAcrossLines { visible, towers, coord in
+            fillTrivial(visible: visible, towers: towers) { i, n in
                 let (x, y) = coord(i)
 
                 markSolvedCell(x: x, y: y, height: n)
@@ -257,16 +257,16 @@ public class Solver: GameSolverType {
     }
 
     public func runComplexStep() {
-        runStepAcrossLines { (v, towers, coord) in
+        runStepAcrossLines { v, towers, coord in
             complexStep(
                 visible: v,
                 towers: towers,
-                markNot: { (i, not) in
+                markNot: { i, not in
                     let (x, y) = coord(i)
 
                     markCellNot(x: x, y: y, height: not)
                 },
-                solve: { (i, n) in
+                solve: { i, n in
                     let (x, y) = coord(i)
 
                     markSolvedCell(x: x, y: y, height: n)
@@ -441,7 +441,7 @@ public class Solver: GameSolverType {
         }
 
         func cellsForHint(hint: Int) -> [(Int, Cell)] {
-            return towers.enumerated().filter { (_, cell) in
+            return towers.enumerated().filter { _, cell in
                 switch cell {
                 case .hint(let hints):
                     return hints.contains(hint)
@@ -498,7 +498,7 @@ public class Solver: GameSolverType {
             possibleSets =
                 root
                 .permutations(ofVisibleTowers: visible)
-                .reduce(into: (0..<towers.count).map(Set<Int>.init)) { (res, heights) in
+                .reduce(into: (0..<towers.count).map(Set<Int>.init)) { res, heights in
                     for (i, h) in heights.enumerated() {
                         res[i].insert(h)
                     }
@@ -602,7 +602,7 @@ extension Solver {
             .enumerated()
             .filter {
                 ($0.element.hints?.count ?? 0) > 0
-            }.sorted { (pair1, pair2) in
+            }.sorted { pair1, pair2 in
                 let h1 = pair1.element.hints
                 let h2 = pair2.element.hints
 
@@ -756,7 +756,7 @@ extension Solver {
 
         do {
             // Detect earlier inconsistency by checking current solution rows
-            try runStepAcrossLines { (v, towers, coord) in
+            try runStepAcrossLines { v, towers, coord in
                 let heights = towers.solutionHeights()
                 let nonZeroHeights = heights.filter { $0 != 0 }
 

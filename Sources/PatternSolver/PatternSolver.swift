@@ -309,7 +309,7 @@ public class PatternSolver: GameSolverType {
             let tiles = grid.tilesInColumn(column)
 
             parallel.addBlock {
-                step(hint, tiles, { (index, state) in
+                step(hint, tiles, { index, state in
                     let coordinate = PatternGrid.CoordinateType(column: column, row: index)
 
                     addMove(coordinate, setState: state)
@@ -322,7 +322,7 @@ public class PatternSolver: GameSolverType {
             let tiles = grid.tilesInRow(row)
 
             parallel.addBlock {
-                step(hint, tiles, { (index, state) in
+                step(hint, tiles, { index, state in
                     let coordinate = PatternGrid.CoordinateType(column: index, row: row)
 
                     addMove(coordinate, setState: state)
