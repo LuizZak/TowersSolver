@@ -192,6 +192,32 @@ class BitmaskTests: XCTestCase {
         assertEqual(sut, value: 0b10000_00001)
     }
 
+    func testSetBitRange_largeRange() {
+        var sut: Bitmask64 = 0b10010_00101
+
+        sut.setBitRange(0...1024, state: true)
+
+        assertEqual(sut, value: [
+            0xFFFF_FFFF_FFFF_FFFF,
+            0xFFFF_FFFF_FFFF_FFFF,
+            0xFFFF_FFFF_FFFF_FFFF,
+            0xFFFF_FFFF_FFFF_FFFF,
+            0xFFFF_FFFF_FFFF_FFFF,
+            0xFFFF_FFFF_FFFF_FFFF,
+            0xFFFF_FFFF_FFFF_FFFF,
+            0xFFFF_FFFF_FFFF_FFFF,
+            0xFFFF_FFFF_FFFF_FFFF,
+            0xFFFF_FFFF_FFFF_FFFF,
+            0xFFFF_FFFF_FFFF_FFFF,
+            0xFFFF_FFFF_FFFF_FFFF,
+            0xFFFF_FFFF_FFFF_FFFF,
+            0xFFFF_FFFF_FFFF_FFFF,
+            0xFFFF_FFFF_FFFF_FFFF,
+            0xFFFF_FFFF_FFFF_FFFF,
+            0x0000_0000_0000_0001,
+        ])
+    }
+
     func testSetAllBits_true() {
         var sut: Bitmask64 = 0b10010_00101
 
@@ -616,6 +642,24 @@ class BitmaskTests: XCTestCase {
         XCTAssertTrue(sut.isBitRangeZero(offset: 1, count: 2))
         XCTAssertTrue(sut.isBitRangeZero(offset: 10, count: 120))
         XCTAssertFalse(sut.isBitRangeZero(offset: 63, count: 128))
+    }
+
+    func testExtractBits_singleStorageCell() {
+        let sut: Bitmask64 = 0b01010_11001
+
+        assertEqual(
+            sut.extractBits(offset: 0),
+            bits: 0b01010_11001
+        )
+    }
+
+    func testExtractBits_singleStorageCell_offset() {
+        let sut: Bitmask64 = 0b01010_11001
+
+        assertEqual(
+            sut.extractBits(offset: 1),
+            bits: 0b00101_01100
+        )
     }
 
     func testExtractBits_past64Bits_aligned() {

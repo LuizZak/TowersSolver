@@ -225,87 +225,6 @@ public struct Bitmask<Storage: FixedWidthInteger> {
         compact()
     }
 
-    @usableFromInline
-    mutating func ensureBitCount(_ count: Int) {
-        let (storageCount, remainder) = count.quotientAndRemainder(dividingBy: Storage.bitWidth)
-
-        if remainder > 0 {
-            _storage.ensureCapacity(count: storageCount + 1)
-        } else {
-            _storage.ensureCapacity(count: storageCount)
-        }
-    }
-
-    @inlinable
-    func storageIndex(for bitIndex: Int) -> Int {
-        bitIndex / Storage.bitWidth
-    }
-
-    /// For a given bit start and count, invokes a given closure to retrieve the
-    /// storage values that correspond to the bit indices covered by
-    /// `start..<start+count`.
-    ///
-    /// The invoked closure receives a storage value, and a `start` and `count`
-    /// of its own, indicating the bit range within that storage that overlaps
-    /// the bit range that was originally requested.
-    ///
-    /// - note: Bit indices are passed in little-endian order: the 0th bit is the
-    /// 0th index.
-    @inlinable
-    func withStorageRange<E>(
-        start: Int,
-        count: Int,
-        _ closure: (Storage, _ start: Int, _ count: Int) throws(E) -> Void
-    ) throws(E) {
-        let startStorage = storageIndex(for: start)
-        let endStorage = storageIndex(for: start + count)
-
-        if startStorage == 0 && startStorage == endStorage {
-            try closure(_storage[0], start, count)
-            return
-        }
-
-        let finalBitOffset = (start + count) % Storage.bitWidth
-        for index in startStorage...endStorage {
-            let startBit = index > startStorage ? 0 : start % Storage.bitWidth
-            let endBit = index < endStorage ? Storage.bitWidth : finalBitOffset
-
-            try closure(self[storageIndex: index], startBit, endBit - startBit)
-        }
-    }
-
-    /// For a given bit start and count, invokes a given closure to mutate storage
-    /// values that correspond to the bit indices covered by `start..<start+count`.
-    ///
-    /// The invoked closure receives a storage value to mutate, and a `start`
-    /// and `count` of its own, indicating the bit range within that storage that
-    /// overlaps the bit range that was originally requested.
-    ///
-    /// - note: Bit indices are passed in little-endian order: the 0th bit is the
-    /// 0th index.
-    @inlinable
-    mutating func withMutableStorageRange<E>(
-        start: Int,
-        count: Int,
-        _ closure: (inout Storage, _ start: Int, _ count: Int) throws(E) -> Void
-    ) throws(E) {
-        let startStorage = storageIndex(for: start)
-        let endStorage = storageIndex(for: start + count)
-
-        if startStorage == 0 && startStorage == endStorage {
-            try closure(&_storage[0], start, count)
-            return
-        }
-
-        let finalBitOffset = (start + count) % Storage.bitWidth
-        for index in startStorage...endStorage {
-            let startBit = index > startStorage ? 0 : start
-            let endBit = index < endStorage ? Storage.bitWidth : finalBitOffset
-
-            try closure(&self[storageIndex: index], startBit, endBit - startBit)
-        }
-    }
-
     /// Returns whether a bit on a given index is set within this bitmask.
     ///
     /// - precondition: `index >= 0`.
@@ -322,8 +241,11 @@ public struct Bitmask<Storage: FixedWidthInteger> {
     ///
     /// - note: Bit indices are passed in little-endian order: the 0th bit is the
     /// 0th index.
+    /// - precondition: `offset >= 0`.
     @inlinable
     public func isBitRangeZero(offset: Int, count: Int) -> Bool {
+        precondition(offset >= 0)
+
         var result = true
 
         withStorageRange(start: offset, count: count) { bits, start, count in
@@ -339,7 +261,11 @@ public struct Bitmask<Storage: FixedWidthInteger> {
     /// Extracts `Storage.bitWidth` of bits from the bitmask starting at the
     /// specified bit offset. Bits that are referenced beyond `self.bitWidth`
     /// are set to 0.
+    ///
+    /// - precondition: `offset >= 0`.
     public func extractBits(offset: Int) -> Storage {
+        precondition(offset >= 0)
+
         let bitStart = offset
         let bitEnd = offset + Storage.bitWidth
 
@@ -428,11 +354,12 @@ public struct Bitmask<Storage: FixedWidthInteger> {
     /// - precondition: `index >= 0`.
     @inlinable
     public mutating func setBitOn(_ index: Int) {
+        precondition(index >= 0)
+
         ensureBitCount(index + 1)
 
-        let modBit = index % Storage.bitWidth
+        let (storageIndex, modBit) = index.quotientAndRemainder(dividingBy: Storage.bitWidth)
         let mask: Storage = 0b1 << modBit
-        let storageIndex = storageIndex(for: index)
 
         self[storageIndex: storageIndex] |= mask
     }
@@ -444,11 +371,12 @@ public struct Bitmask<Storage: FixedWidthInteger> {
     /// - precondition: `index >= 0`.
     @inlinable
     public mutating func setBitOff(_ index: Int) {
+        precondition(index >= 0)
+
         ensureBitCount(index + 1)
 
-        let modBit = index % Storage.bitWidth
+        let (storageIndex, modBit) = index.quotientAndRemainder(dividingBy: Storage.bitWidth)
         let mask: Storage = 0b1 << modBit
-        let storageIndex = storageIndex(for: index)
 
         self[storageIndex: storageIndex] &= ~mask
     }
@@ -581,6 +509,89 @@ public struct Bitmask<Storage: FixedWidthInteger> {
             }
 
             totalLength += bits.bitWidth
+        }
+    }
+
+    @usableFromInline
+    mutating func ensureBitCount(_ count: Int) {
+        let (storageCount, remainder) = count.quotientAndRemainder(dividingBy: Storage.bitWidth)
+
+        if remainder > 0 {
+            _storage.ensureCapacity(count: storageCount + 1)
+        } else {
+            _storage.ensureCapacity(count: storageCount)
+        }
+    }
+
+    @inlinable
+    func storageIndex(for bitIndex: Int) -> Int {
+        bitIndex / Storage.bitWidth
+    }
+
+    /// For a given bit start and count, invokes a given closure to retrieve the
+    /// storage values that correspond to the bit indices covered by
+    /// `start..<start+count`.
+    ///
+    /// The invoked closure receives a storage value, and a `start` and `count`
+    /// of its own, indicating the bit range within that storage that overlaps
+    /// the bit range that was originally requested.
+    ///
+    /// - note: Bit indices are passed in little-endian order: the 0th bit is the
+    /// 0th index.
+    @inlinable
+    func withStorageRange<E>(
+        start: Int,
+        count: Int,
+        _ closure: (Storage, _ start: Int, _ count: Int) throws(E) -> Void
+    ) throws(E) {
+        let startStorage = storageIndex(for: start)
+        let endStorage = storageIndex(for: start + count)
+
+        // Start cell only access
+        if startStorage | endStorage == 0 {
+            try closure(_storage[0], start, count)
+            return
+        }
+
+        let finalBitOffset = (start + count) % Storage.bitWidth
+        for index in startStorage...endStorage {
+            let startBit = index > startStorage ? 0 : start % Storage.bitWidth
+            let endBit = index < endStorage ? Storage.bitWidth : finalBitOffset
+
+            try closure(self[storageIndex: index], startBit, endBit - startBit)
+        }
+    }
+
+    /// For a given bit start and count, invokes a given closure to mutate storage
+    /// values that correspond to the bit indices covered by `start..<start+count`.
+    ///
+    /// The invoked closure receives a storage value to mutate, and a `start`
+    /// and `count` of its own, indicating the bit range within that storage that
+    /// overlaps the bit range that was originally requested.
+    ///
+    /// - note: Bit indices are passed in little-endian order: the 0th bit is the
+    /// 0th index.
+    @inlinable
+    mutating func withMutableStorageRange<E>(
+        start: Int,
+        count: Int,
+        _ closure: (inout Storage, _ start: Int, _ count: Int) throws(E) -> Void
+    ) throws(E) {
+        let startStorage = storageIndex(for: start)
+        let endStorage = storageIndex(for: start + count)
+
+        // Start cell only access
+        if startStorage | endStorage == 0 {
+            try closure(&_storage[0], start, count)
+            return
+        }
+
+        let finalBitOffset = (start + count) % Storage.bitWidth
+        for index in startStorage...endStorage {
+            let startBit = index > startStorage ? 0 : start
+            let endBit = index < endStorage ? Storage.bitWidth : finalBitOffset
+
+            try closure(&self[storageIndex: index], startBit, endBit - startBit)
         }
     }
 
