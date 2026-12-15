@@ -46,9 +46,9 @@ public class PatternSolver: GameSolverType {
             guard let guess = guesser.generateNextGuess(index: _performedGuesses) else {
                 break
             }
-            let guessGrid = guess.applied(to: grid)
+            guess.apply(to: &guesser.grid)
 
-            let subSolver = makeSubSolver(grid: guessGrid)
+            let subSolver = makeSubSolver(grid: guesser.grid)
 
             let result = subSolver.solve()
             switch result {

@@ -2,23 +2,10 @@ import Geometry
 
 /// Class used to perform guessing fills of undecided tiles in a Pattern grid
 internal class PatternGuesser {
-    let grid: PatternGrid
+    var grid: PatternGrid
 
     init(grid: PatternGrid) {
         self.grid = grid
-    }
-
-    /// Generates a grid based on the nth available guess given the current
-    /// grid's state.
-    ///
-    /// Returns `nil` if no guess that leads to a valid game state could be
-    /// produced from the current grid.
-    func generateNextGuessGrid(index: Int = 0) -> PatternGrid? {
-        guard let guess = generateNextGuess(index: index) else {
-            return nil
-        }
-
-        return guess.applied(to: grid)
     }
 
     /// Generates the nth available guess given the current grid's state.
@@ -177,8 +164,8 @@ internal class PatternGuesser {
         /// logically invert it on the grid.
         var invalidatingMoves: [PatternMove]
 
-        func applied(to grid: PatternGrid) -> PatternGrid {
-            move.applied(to: grid)
+        func apply(to grid: inout PatternGrid) {
+            move.apply(to: &grid)
         }
     }
 }
