@@ -101,7 +101,9 @@ public class PatternSolver: GameSolverType {
         to grid: inout PatternGrid,
         entries: inout PendingCheckList
     ) {
-        entries.markTilesPending(moves.reduce([], { $0 + $1.affectedTileCoordinates }))
+        for move in moves {
+            entries.markTilesPending(move.affectedTileCoordinates)
+        }
 
         moves.apply(to: &grid)
     }
@@ -120,7 +122,7 @@ public class PatternSolver: GameSolverType {
             }
             func setStates(_ indices: some Sequence<Int>, _ state: PatternTile.State) {
                 for index in indices {
-                    if stateAt(index) == state {
+                    if tiles[index].state == state {
                         continue
                     }
 
@@ -279,54 +281,64 @@ public class PatternSolver: GameSolverType {
         let moves: ConcurrentValue<[PatternMove]> = .init(wrappedValue: [])
 
         let localGrid = grid
-
-        @Sendable
-        func addMove(_ coordinate: PatternGrid.CoordinateType, setState state: PatternTile.State) {
-            // Ignore redundant moves to avoid spurious grid invalidation
-            guard localGrid[coordinate].state != state else {
-                return
-            }
-
-            moves.modifyingValue { moves in
-                switch state {
-                case .dark:
-                    moves.append(.markAsDark(localGrid.viewForTile(coordinate)))
-
-                case .light:
-                    moves.append(.markAsLight(localGrid.viewForTile(coordinate)))
-
-                case .undecided:
-                    moves.append(.markAsUndecided(localGrid.viewForTile(coordinate)))
-                }
-            }
-        }
+        let localEntries = entries
 
         let parallel = ParallelQueue()
 
         // Examine each row/column and collect potential moves
-        entries.forEachPendingColumn { column in
-            let hint = grid.hintForColumn(column)
-            let tiles = grid.tilesInColumn(column)
+        parallel.addBlock {
+            var localMoves: [PatternMove] = []
 
-            parallel.addBlock {
+            localEntries.forEachPendingColumn { column in
+                let hint = localGrid.hintForColumn(column)
+                let tiles = localGrid.tilesInColumn(column)
+
                 step(hint, tiles, { index, state in
                     let coordinate = PatternGrid.CoordinateType(column: column, row: index)
 
-                    addMove(coordinate, setState: state)
+                    switch state {
+                    case .dark:
+                        localMoves.append(.markAsDark(localGrid.viewForTile(coordinate)))
+
+                    case .light:
+                        localMoves.append(.markAsLight(localGrid.viewForTile(coordinate)))
+
+                    case .undecided:
+                        localMoves.append(.markAsUndecided(localGrid.viewForTile(coordinate)))
+                    }
                 })
+            }
+
+            moves.modifyingValue { moves in
+                moves.append(contentsOf: localMoves)
             }
         }
 
-        entries.forEachPendingRow { row in
-            let hint = grid.hintForRow(row)
-            let tiles = grid.tilesInRow(row)
+        parallel.addBlock {
+            var localMoves: [PatternMove] = []
 
-            parallel.addBlock {
+            localEntries.forEachPendingRow { row in
+                let hint = localGrid.hintForRow(row)
+                let tiles = localGrid.tilesInRow(row)
+
                 step(hint, tiles, { index, state in
                     let coordinate = PatternGrid.CoordinateType(column: index, row: row)
 
-                    addMove(coordinate, setState: state)
+                    switch state {
+                    case .dark:
+                        localMoves.append(.markAsDark(localGrid.viewForTile(coordinate)))
+
+                    case .light:
+                        localMoves.append(.markAsLight(localGrid.viewForTile(coordinate)))
+
+                    case .undecided:
+                        localMoves.append(.markAsUndecided(localGrid.viewForTile(coordinate)))
+                    }
                 })
+            }
+
+            moves.modifyingValue { moves in
+                moves.append(contentsOf: localMoves)
             }
         }
 
@@ -411,11 +423,13 @@ public class PatternSolver: GameSolverType {
         }
 
         /// Marks a tile as pending a check.
+        @inline(always)
         mutating func markTilePending(_ coordinate: PatternGrid.CoordinateType) {
             markTilePending(column: coordinate.column, row: coordinate.row)
         }
 
         /// Marks a list of tiles as pending a check.
+        @inline(always)
         mutating func markTilesPending(_ coordinates: some Sequence<PatternGrid.CoordinateType>) {
             for coord in coordinates {
                 markTilePending(coord)
@@ -430,7 +444,7 @@ public class PatternSolver: GameSolverType {
     }
 }
 
-private class ParallelQueue {
+private final class ParallelQueue {
     let queue: OperationQueue = OperationQueue()
     var blocks: [@Sendable () -> Void] = []
 
@@ -438,6 +452,7 @@ private class ParallelQueue {
         blocks.append(block)
     }
 
+    @inline(always)
     func waitForCompletion(sequential: Bool = false) {
         defer { blocks.removeAll() }
 

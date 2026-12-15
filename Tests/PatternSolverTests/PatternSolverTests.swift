@@ -373,7 +373,7 @@ class PatternSolverTests: XCTestCase {
         let sut = PatternSolver(grid: gen.grid)
 
         XCTAssertEqual(sut.solve(), .solved)
-        XCTAssertTrue(sut.state != .invalid && sut.state != .unsolvable)
+        XCTAssertTrue(sut.state == .solved)
 
         printGrid(sut.grid)
     }
