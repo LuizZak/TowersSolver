@@ -2,7 +2,7 @@ import Foundation
 import Commons
 import Geometry
 
-public class LightUpSolver: GameSolverType {
+public final class LightUpSolver: GameSolverType {
     private(set) public var state: SolverState
     private(set) public var grid: LightUpGrid {
         get {
@@ -35,27 +35,28 @@ public class LightUpSolver: GameSolverType {
 
     @discardableResult
     public func solve() -> SolverState {
-        whileModifyingState { changeState in
+        whileModifyingState {
             if state == .invalid {
-                return
+                return false
             }
             if state == .solved {
-                return
+                return false
             }
 
-            applyMoves(moves_applyHintMarkers())
-            applyMoves(moves_satisfyCompleteHints())
-            applyMoves(moves_soleLightTiles())
-            applyMoves(moves_preventUnlitMarkers())
+            var changed = false
+            changed = applyMoves(moves_applyHintMarkers()) || changed
+            changed = applyMoves(moves_satisfyCompleteHints()) || changed
+            changed = applyMoves(moves_soleLightTiles()) || changed
+            changed = applyMoves(moves_preventUnlitMarkers()) || changed
 
             updateState()
 
             // Guess only when state is unchanged from simple solver steps
-            guard !changeState.hasChanged() else {
-                return
+            if !changed {
+                return applyGuesses()
             }
 
-            applyGuesses()
+            return changed
         }
 
         return state
@@ -73,14 +74,16 @@ public class LightUpSolver: GameSolverType {
 
     // MARK: Move management
 
-    private func applyMoves(_ moves: [LightUpMove]) {
+    private func applyMoves(_ moves: [LightUpMove]) -> Bool {
+        var changed = false
         for move in moves {
-            applyMove(move)
+            changed = applyMove(move) || changed
         }
+        return changed
     }
 
-    private func applyMove(_ move: LightUpMove) {
-        grid = move.applied(to: grid)
+    private func applyMove(_ move: LightUpMove) -> Bool {
+        var changed = move.apply(to: &grid)
 
         switch move {
         case .markAsLight(let tiles):
@@ -92,7 +95,14 @@ public class LightUpSolver: GameSolverType {
                     }
 
                     for coord in neighbors.coordinates {
-                        grid[coord].state = .space(.marker)
+                        switch grid[coord].state {
+                        case .space(.marker):
+                            break
+
+                        default:
+                            grid[coord].state = .space(.marker)
+                            changed = true
+                        }
                     }
                 }
             }
@@ -100,12 +110,14 @@ public class LightUpSolver: GameSolverType {
         default:
             break
         }
+
+        return changed
     }
 
-    private func applyGuesses() {
+    private func applyGuesses() -> Bool {
         // Only root solver can apply guesses
         guard !internalState.isSubSolver else {
-            return
+            return false
         }
 
         var guesses = generateGuesses()
@@ -117,26 +129,27 @@ public class LightUpSolver: GameSolverType {
 
             // Use sub-solver to inspect guess move
             let subSolver = makeSubSolver()
-            subSolver.applyMove(guess.asLightUpMove(on: subSolver.grid))
+            _=subSolver.applyMove(guess.asLightUpMove(on: subSolver.grid))
 
             switch subSolver.solve() {
             case .invalid:
                 // Invert move and apply change
                 if let inverted = guess.inverted {
-                    applyMove(inverted.asLightUpMove(on: grid))
-                    return
+                    return applyMove(inverted.asLightUpMove(on: grid))
                 }
 
             case .solved:
                 // Adopt sub-solver state
                 grid = subSolver.grid
                 state = subSolver.state
-                return
+                return true
 
             case .unsolvable, .unsolved:
                 break
             }
         }
+
+        return false
     }
 
     // MARK: Solver stages
@@ -375,16 +388,10 @@ public class LightUpSolver: GameSolverType {
         return guesses
     }
 
-    private func whileModifyingState(_ block: (ChangeWatcher) -> Void) {
-        while true {
-            let changed = ChangeWatcher(solver: self)
-
-            block(changed)
-
-            if !changed.hasChanged() {
-                break
-            }
-        }
+    /// Repeatedly invokes `block` until it returns false.
+    @inline(always)
+    private func whileModifyingState(_ block: () -> Bool) {
+        while block() { }
     }
 
     struct InternalState {
@@ -401,20 +408,6 @@ public class LightUpSolver: GameSolverType {
         }
     }
 
-    private class ChangeWatcher {
-        var initialState: InternalState
-        var solver: LightUpSolver
-
-        init(solver: LightUpSolver) {
-            self.initialState = solver.internalState
-            self.solver = solver
-        }
-
-        func hasChanged() -> Bool {
-            solver.internalState.changed(from: initialState)
-        }
-    }
-
     private enum Guess: Sendable {
         case markAsLight(Coordinates)
         case markAsMarker(Coordinates)
@@ -426,6 +419,7 @@ public class LightUpSolver: GameSolverType {
             switch self {
             case .markAsMarker(let coords):
                 return .markAsLight(coords)
+
             case .markAsLight(let coords):
                 return .markAsMarker(coords)
             }
@@ -435,6 +429,7 @@ public class LightUpSolver: GameSolverType {
             switch self {
             case .markAsLight(let coords):
                 return .markAsLight(grid.viewForTile(coords))
+
             case .markAsMarker(let coords):
                 return .markAsMarker(grid.viewForTile(coords))
             }
@@ -445,6 +440,7 @@ public class LightUpSolver: GameSolverType {
 extension LightUpGrid {
     /// Returns the tile that two diagonally adjacent tiles share their edge with,
     /// ignoring one of the potential tile coordinates.
+    ///
     /// Returns `nil` if the tiles are not diagonally adjacent.
     func orthogonalTileTo(diagonal1: Coordinates, diagonal2: Coordinates, ignoring ignore: Coordinates) -> Coordinates? {
         guard areDiagonallyAdjacent(diagonal1, diagonal2) else {

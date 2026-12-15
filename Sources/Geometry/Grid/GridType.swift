@@ -358,10 +358,6 @@ public extension GridType {
 public extension GridType where CoordinateType == Coordinates {
     @inlinable
     func areOrthogonallyAdjacent(_ coord1: CoordinateType, _ coord2: CoordinateType) -> Bool {
-        if coord1 == coord2 {
-            return false
-        }
-
         // Sharing row
         if coord1.row == coord2.row {
             return abs(coord2.column - coord1.column) == 1
@@ -376,10 +372,6 @@ public extension GridType where CoordinateType == Coordinates {
 
     @inlinable
     func areDiagonallyAdjacent(_ coord1: CoordinateType, _ coord2: CoordinateType) -> Bool {
-        if coord1.column == coord2.column || coord1.row == coord2.row {
-            return false
-        }
-
         let dc = abs(coord2.column - coord1.column)
         let dr = abs(coord2.row - coord1.row)
 

@@ -264,7 +264,6 @@ public class LightUpGridPrinter: ConsolePrintBuffer {
         width: Int,
         height: Int
     ) {
-
         switch tile.state {
         case .wall(let hint):
             fillRect(
@@ -376,7 +375,6 @@ public class LightUpGridPrinter: ConsolePrintBuffer {
             cellWidth: Int,
             cellHeight: Int
         ) {
-
             if let leftEdge = leftEdge, cellHeight > 1 {
                 for y in (cellY + 1)..<(cellY + cellHeight) {
                     buffer.putChar(leftEdge, x: cellX, y: y)
@@ -462,7 +460,7 @@ public class LightUpGridPrinter: ConsolePrintBuffer {
 
 extension LightUpGridPrinter {
     static func bufferWidth(for grid: LightUpGrid) -> Int {
-        return 
+        return
             cellWidth(for: grid) * grid.columns
             + startGridX(for: grid)
             + 2 // Right padding for newline

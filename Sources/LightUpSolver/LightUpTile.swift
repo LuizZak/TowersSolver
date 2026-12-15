@@ -136,12 +136,16 @@ extension LightUpTile: CustomStringConvertible {
         switch state {
         case .space(.empty):
             return " "
+
         case .space(.light):
             return "💡"
+
         case .space(.marker):
             return "▪"
+
         case .wall(let hint?):
             return hint.description
+
         case .wall(nil):
             return "█"
         }

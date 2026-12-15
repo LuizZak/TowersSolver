@@ -23,6 +23,54 @@ public enum LightUpMove: Sendable {
         }
     }
 
+    /// Applies this move to a given grid, returning whether any tile was changed.
+    public func apply(to grid: inout LightUpGrid) -> Bool {
+        var changed = false
+
+        switch self {
+        case .markAsMarker(let tiles):
+            for coord in tiles.coordinates {
+                switch grid[coord].state {
+                case .space(.empty):
+                    grid[coord].state = .space(.marker)
+                    changed = true
+
+                default:
+                    break
+                }
+            }
+
+        case .markAsLight(let tiles):
+            for coord in tiles.coordinates {
+                switch grid[coord].state {
+                case .space(.empty):
+                    grid[coord].state = .space(.light)
+                    changed = true
+
+                default:
+                    break
+                }
+            }
+
+        case .markAsEmpty(let tiles):
+            for coord in tiles.coordinates {
+                switch grid[coord].state {
+                case .space(.empty):
+                    break
+
+                case .space:
+                    grid[coord].state = .space(.empty)
+                    changed = true
+
+                default:
+                    break
+                }
+            }
+        }
+
+        return changed
+    }
+
     /// Returns the result of applying this move to given grid.
     public func applied(to grid: LightUpGrid) -> LightUpGrid {
         var result = grid
@@ -63,13 +111,5 @@ public enum LightUpMove: Sendable {
         }
 
         return result
-    }
-}
-
-extension Sequence where Element == LightUpMove {
-    /// Returns the result of applying each `LightUpMove` in this sequence to a
-    /// given grid.
-    public func applied(to grid: LightUpGrid) -> LightUpGrid {
-        self.reduce(grid, { $1.applied(to: $0) })
     }
 }

@@ -122,6 +122,34 @@ extension GridTileView where Grid.CoordinateType == Coordinates {
         }
     }
 
+    /* TODO: Consider reworking invariants of this type so we can instantiate potentially empty grid tile views.
+    /// Returns a subset of this `GridViewTile` by filtering each entry with a
+    /// given filter predicate.
+    @inlinable
+    public func subset<E>(where predicate: (Element) throws(E) -> Bool) throws(E) -> Self {
+        var result: [Coordinates] = []
+        var allPassed = true
+
+        for (coord, tile) in zip(coordinates, self) {
+            if try predicate(tile) {
+                result.append(coord)
+            } else {
+                allPassed = false
+            }
+        }
+
+        /// Avoid breaking up the Source composition if all elements passed.
+        if allPassed {
+            return self
+        }
+        if result.count == 1 {
+            return .init(grid: grid, source: .singleTile(result[0]))
+        }
+
+        return .init(grid: grid, source: .arbitrary(result))
+    }
+    */
+
     /// Returns an array of tuples that map each coordinate in this grid tile view
     /// to its respective tile in the base grid.
     public func pairs() -> [(Grid.CoordinateType, Grid.TileType)] {
