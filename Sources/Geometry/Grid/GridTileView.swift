@@ -246,7 +246,7 @@ extension GridTileView: Collection {
 }
 
 extension GridTileView: Sendable where Grid: Sendable, Grid.CoordinateType: Sendable { }
-extension GridTileView.Source: Sendable where Grid: Sendable, Grid.CoordinateType: Sendable { }
+extension GridTileView.Source: Sendable where Grid.CoordinateType: Sendable { }
 
 extension GridTileView: BidirectionalCollection {
     @inlinable

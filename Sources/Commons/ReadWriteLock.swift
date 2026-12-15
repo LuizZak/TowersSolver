@@ -3,7 +3,7 @@
 import WinSDK
 import ucrt
 
-public class ReadWriteLock {
+public final class ReadWriteLock {
     var lock: SRWLOCK
 
     public init() {
@@ -12,14 +12,14 @@ public class ReadWriteLock {
         InitializeSRWLock(&lock)
     }
 
-    public func lockingForRead<T>(_ block: () throws -> T) rethrows -> T {
+    public func lockingForRead<T, E>(_ block: () throws(E) -> T) throws(E) -> T {
         var l = lockForRead()
         defer { l.unlock() }
 
         return try block()
     }
 
-    public func lockingForWrite<T>(_ block: () throws -> T) rethrows -> T {
+    public func lockingForWrite<T, E>(_ block: () throws(E) -> T) throws(E) -> T {
         var l = lockForWrite()
         defer { l.unlock() }
 
@@ -66,7 +66,7 @@ import Darwin
 #error("Unsupported operating system")
 #endif
 
-public class ReadWriteLock {
+public final class ReadWriteLock {
     var lock: pthread_rwlock_t
 
     public init() {
@@ -78,16 +78,16 @@ public class ReadWriteLock {
         pthread_rwlock_destroy(&lock)
     }
 
-    public func lockingForRead<T>(_ block: () throws -> T) rethrows -> T {
-        var l = lockForRead()
-        defer { l.unlock() }
+    public func lockingForRead<T, E>(_ block: () throws(E) -> T) throws(E) -> T {
+        pthread_rwlock_rdlock(&lock)
+        defer { pthread_rwlock_unlock(&lock) }
 
         return try block()
     }
 
-    public func lockingForWrite<T>(_ block: () throws -> T) rethrows -> T {
-        var l = lockForWrite()
-        defer { l.unlock() }
+    public func lockingForWrite<T, E>(_ block: () throws(E) -> T) throws(E) -> T {
+        pthread_rwlock_wrlock(&lock)
+        defer { pthread_rwlock_unlock(&lock) }
 
         return try block()
     }

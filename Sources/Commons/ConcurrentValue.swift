@@ -19,18 +19,6 @@ public final class ConcurrentValue<T> {
     }
 
     @inlinable
-    public var projectedValue: T {
-        get {
-            _lock.lockingForRead { _value }
-        }
-        _modify {
-            var l = _lock.lockForWrite()
-            yield &_value
-            l.unlock()
-        }
-    }
-
-    @inlinable
     public init(wrappedValue: T) {
         _lock = ReadWriteLock()
 
@@ -38,8 +26,8 @@ public final class ConcurrentValue<T> {
     }
 
     @inlinable
-    public func modifyingValue<U>(_ block: (inout T) throws -> U) rethrows -> U {
-        return try _lock.lockingForWrite {
+    public func modifyingValue<U, E>(_ block: (inout T) throws(E) -> U) throws(E) -> U {
+        try _lock.lockingForWrite { () throws(E) in
             try block(&_value)
         }
     }

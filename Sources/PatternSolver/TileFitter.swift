@@ -1,4 +1,4 @@
-class TileFitter<TileList: BidirectionalCollection<PatternTile>> where TileList.Index == Int {
+struct TileFitter<TileList: BidirectionalCollection<PatternTile>> where TileList.Index == Int {
     private let hint: PatternGrid.RunsHint
     private let tiles: TileList
     private var runs: [RunEntry]
@@ -17,7 +17,7 @@ class TileFitter<TileList: BidirectionalCollection<PatternTile>> where TileList.
         fillHints()
     }
 
-    private func fillHints() {
+    private mutating func fillHints() {
         guard hint.requiredEmptySpace <= tiles.count else {
             return
         }

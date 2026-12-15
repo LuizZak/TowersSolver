@@ -27,7 +27,7 @@ public class PatternSolver: GameSolverType {
         repeat {
             // Run a round of regular grid resolution
             while _pending.hasPendingChecks {
-                PatternSolver.analyzeGrid(grid: &grid, entries: _pending)
+                PatternSolver.analyzeGrid(grid: &grid, entries: &_pending)
             }
 
             updateState()
@@ -57,7 +57,7 @@ public class PatternSolver: GameSolverType {
                 self.state = subSolver.state
 
             case .unsolvable, .invalid:
-                PatternSolver.applyMoves(guess.invalidatingMoves, to: &grid, entries: _pending)
+                PatternSolver.applyMoves(guess.invalidatingMoves, to: &grid, entries: &_pending)
 
             case .unsolved:
                 break
@@ -89,7 +89,7 @@ public class PatternSolver: GameSolverType {
     private static func applyMove(
         _ move: PatternMove,
         to grid: inout PatternGrid,
-        entries: PendingCheckList
+        entries: inout PendingCheckList
     ) {
         entries.markTilesPending(move.affectedTileCoordinates)
 
@@ -99,7 +99,7 @@ public class PatternSolver: GameSolverType {
     private static func applyMoves(
         _ moves: [PatternMove],
         to grid: inout PatternGrid,
-        entries: PendingCheckList
+        entries: inout PendingCheckList
     ) {
         entries.markTilesPending(moves.reduce([], { $0 + $1.affectedTileCoordinates }))
 
@@ -108,9 +108,9 @@ public class PatternSolver: GameSolverType {
 
     private static func analyzeGrid(
         grid: inout PatternGrid,
-        entries: PendingCheckList
+        entries: inout PendingCheckList
     ) {
-        runStepAcrossLines(&grid, entries: entries) { (hint, tiles, setState) in
+        runStepAcrossLines(&grid, entries: &entries) { hint, tiles, setState in
             func stateAt(_ index: Int) -> PatternTile.State? {
                 if index < 0 || index >= tiles.count {
                     return nil
@@ -269,14 +269,14 @@ public class PatternSolver: GameSolverType {
     /// columns/rows that where affected in the process.
     private static func runStepAcrossLines(
         _ grid: inout PatternGrid,
-        entries: PendingCheckList,
+        entries: inout PendingCheckList,
         _ step: @Sendable @escaping (
             _ hint: PatternGrid.RunsHint,
             _ tiles: GridTileView<PatternGrid>,
             _ setState: (_ index: Int, _ state: PatternTile.State) -> Void
         ) -> Void
     ) {
-        let _moves: ConcurrentValue<[PatternMove]> = .init(wrappedValue: [])
+        let moves: ConcurrentValue<[PatternMove]> = .init(wrappedValue: [])
 
         let localGrid = grid
 
@@ -287,7 +287,7 @@ public class PatternSolver: GameSolverType {
                 return
             }
 
-            _moves.modifyingValue { moves in
+            moves.modifyingValue { moves in
                 switch state {
                 case .dark:
                     moves.append(.markAsDark(localGrid.viewForTile(coordinate)))
@@ -336,11 +336,11 @@ public class PatternSolver: GameSolverType {
         entries.satisfyAll()
 
         // Apply moves and return
-        applyMoves(_moves.wrappedValue, to: &grid, entries: entries)
+        applyMoves(moves.wrappedValue, to: &grid, entries: &entries)
     }
 
     /// Marks columns/rows of a grid as pending checks.
-    private class PendingCheckList {
+    private struct PendingCheckList {
         private var columnCount: Int
         private var rowCount: Int
 
@@ -365,7 +365,7 @@ public class PatternSolver: GameSolverType {
             _rows.ensureCapacity(rowCount)
         }
 
-        convenience init(grid: PatternGrid) {
+        init(grid: PatternGrid) {
             self.init(columnCount: grid.columns, rowCount: grid.rows)
         }
 
@@ -382,27 +382,27 @@ public class PatternSolver: GameSolverType {
         }
 
         /// Marks all rows/columns as satisfied.
-        func satisfyAll() {
+        mutating func satisfyAll() {
             _columns.setAllBits(state: false)
             _rows.setAllBits(state: false)
         }
 
         /// Marks a given column index as satisfied.
-        func satisfyColumn(_ column: Int) {
+        mutating func satisfyColumn(_ column: Int) {
             assert(column < columnCount)
 
             _columns.setBitOff(column)
         }
 
         /// Marks a given row index as satisfied.
-        func satisfyRow(_ row: Int) {
+        mutating func satisfyRow(_ row: Int) {
             assert(row < rowCount)
 
             _rows.setBitOff(row)
         }
 
         /// Marks a tile as pending a check.
-        func markTilePending(column: Int, row: Int) {
+        mutating func markTilePending(column: Int, row: Int) {
             assert(column < columnCount)
             assert(row < rowCount)
 
@@ -411,19 +411,19 @@ public class PatternSolver: GameSolverType {
         }
 
         /// Marks a tile as pending a check.
-        func markTilePending(_ coordinate: PatternGrid.CoordinateType) {
+        mutating func markTilePending(_ coordinate: PatternGrid.CoordinateType) {
             markTilePending(column: coordinate.column, row: coordinate.row)
         }
 
         /// Marks a list of tiles as pending a check.
-        func markTilesPending<S: Sequence<PatternGrid.CoordinateType>>(_ coordinates: S) {
+        mutating func markTilesPending<S: Sequence<PatternGrid.CoordinateType>>(_ coordinates: S) {
             for coord in coordinates {
                 markTilePending(coord)
             }
         }
 
         /// Marks the whole set of columns and rows as pending.
-        func markGridPending() {
+        mutating func markGridPending() {
             _columns.setBitRange(offset: 0, count: columnCount, state: true)
             _rows.setBitRange(offset: 0, count: rowCount, state: true)
         }
