@@ -631,13 +631,24 @@ public struct Bitmask<Storage: FixedWidthInteger> {
         }
 
         @inlinable
-        var endIndex: Int {
+        var count: Int {
             switch self {
             case .single:
                 return 1
 
             case .multiple(let packed):
                 return packed.count
+            }
+        }
+
+        @inlinable
+        var endIndex: Int {
+            switch self {
+            case .single:
+                return 1
+
+            case .multiple(let packed):
+                return packed.endIndex
             }
         }
 
