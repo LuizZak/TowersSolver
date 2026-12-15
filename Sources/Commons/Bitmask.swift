@@ -129,7 +129,7 @@ public struct Bitmask<Storage: FixedWidthInteger> {
             return
         }
 
-        self._storage = .multiple(bits)
+        self._storage = .init(values: bits)
     }
 
     /// Initializes this bitmask object as a copy of a given bitmask object.
@@ -1007,14 +1007,20 @@ public struct Bitmask<Storage: FixedWidthInteger> {
             }
         }
 
-        @inlinable
+        //@inlinable
+        @usableFromInline
         static func _binaryAssignOp(lhs: inout Self, rhs: Self, op: (Storage, Storage) -> Storage) {
             switch (lhs, rhs) {
             case (.single(let lValue), .single(let rValue)):
                 lhs = .single(op(lValue, rValue))
 
             case (.single(let lValue), .multiple(let rPacked)):
-                var storage = [Storage](repeating: 0b0, count: rPacked.count)
+                if rPacked.count == 0 {
+                    lhs = .single(op(lValue, 0))
+                    return
+                }
+
+                var storage = [Storage](repeating: 0b0, count: Swift.max(1, rPacked.count))
                 storage[0] = op(lValue, rPacked[0])
 
                 for index in 1..<storage.count {
@@ -1034,21 +1040,26 @@ public struct Bitmask<Storage: FixedWidthInteger> {
 
             case (.multiple(var lPacked), .multiple(let rPacked)):
                 let minCount = Swift.min(lPacked.count, rPacked.count)
-                let totalCount = Swift.max(lPacked.count, rPacked.count)
+                let lPackedCount = lPacked.count
 
-                if lPacked.count < totalCount {
-                    lPacked.append(contentsOf: [Storage](repeating: 0, count: totalCount - lPacked.count))
+                if lPacked.count < rPacked.count {
+                    lPacked.append(contentsOf: [Storage](repeating: 0, count: rPacked.count - lPacked.count))
                 }
 
-                // Fill the common storage amount
+                // Operate on lhs + rhs
                 for index in 0..<minCount {
                     lPacked[index] = op(lPacked[index], rPacked[index])
                 }
 
-                // Apply operator to remaining elements past minimum common storage
-                if lPacked.count > rPacked.count {
-                    for index in minCount..<totalCount {
-                        lPacked[index] = op(lPacked[index], 0b0)
+                if lPackedCount < rPacked.count {
+                    // Operate on 0 + rhs
+                    for index in lPackedCount..<rPacked.count {
+                        lPacked[index] = op(0x0, rPacked[index])
+                    }
+                } else {
+                    // Operate on lhs + 0
+                    for index in rPacked.count..<lPackedCount {
+                        lPacked[index] = op(lPacked[index], 0x00)
                     }
                 }
 
