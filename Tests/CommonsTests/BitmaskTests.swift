@@ -21,7 +21,7 @@ class BitmaskTests: XCTestCase {
         assertEqual(sut, value: 0b00111_11100)
     }
 
-    func testInitWithIntegerLiteral_8BitWith64Bits() {
+    func testInitWithIntegerLiteral_8BitWithUInt64Bits() {
         let sut: Bitmask8 = 0b01010_00110_10101_11000_00100_11000_00001
 
         assertEqual(
@@ -38,6 +38,24 @@ class BitmaskTests: XCTestCase {
 
     func testInitWithIntegerLiteral_64BitWith64Bits() {
         let sut: Bitmask64 = 0b01010_00110_10101_11000_00100_11000_00001
+
+        assertEqual(
+            sut,
+            value: [
+                0b01010_00110_10101_11000_00100_11000_00001,
+            ]
+        )
+    }
+
+    func testInitWithIntegerLiteral_64BitWith8Bits() {
+        let bits: Bitmask8 = Bitmask8(bits: [
+            0b00000001,
+            0b00010011,
+            0b01011100,
+            0b10001101,
+            0b00000010,
+        ])
+        let sut: Bitmask64 = Bitmask64(bits)
 
         assertEqual(
             sut,
@@ -441,6 +459,34 @@ class BitmaskTests: XCTestCase {
         XCTAssertEqual(Bitmask64(onBitRange: 32..<80).nonzeroBitCount, 48)
     }
 
+    func testEquatable_scalars() {
+        let bitmask1 = Bitmask64(0)
+        let bitmask2 = Bitmask64(1)
+
+        XCTAssertEqual(bitmask1, bitmask1)
+        XCTAssertEqual(bitmask2, bitmask2)
+        XCTAssertNotEqual(bitmask1, bitmask2)
+        XCTAssertNotEqual(bitmask2, bitmask1)
+    }
+
+    func testEquatable_storageArray() {
+        let bitmask1 = Bitmask64(bits: [1, 0])
+        let bitmask2 = Bitmask64(bits: [0, 1])
+
+        XCTAssertEqual(bitmask1, bitmask1)
+        XCTAssertEqual(bitmask2, bitmask2)
+        XCTAssertNotEqual(bitmask1, bitmask2)
+        XCTAssertNotEqual(bitmask2, bitmask1)
+    }
+
+    func testEquatable_scalars_storageArray() {
+        let bitmask1 = Bitmask64(1)
+        let bitmask2 = Bitmask64(bits: [1, 0])
+
+        XCTAssertEqual(bitmask1, bitmask2)
+        XCTAssertEqual(bitmask2, bitmask1)
+    }
+
     func testEquatable_past64Bits_unequalLengthStorage() {
         let bitmask1 = Bitmask64(bits: [
             0b10110,
@@ -452,32 +498,67 @@ class BitmaskTests: XCTestCase {
         ])
 
         XCTAssertEqual(bitmask1, bitmask2)
+        XCTAssertEqual(bitmask2, bitmask1)
     }
 
-    func testHashable_past64Bits_unequalLengthStorage() {
-        let bitmask1 = Bitmask64(bits: [
-            0b10110,
-            0b0,
-            0b0,
-        ])
-        let bitmask2 = Bitmask64(bits: [
-            0b10110,
-        ])
+    func testHashable_emptyArrayStorage_equalsZeroBitmask() {
+        let bitmask1 = Bitmask64(_storage: .multiple([]))
+        let bitmask2 = Bitmask64(_storage: .single(0))
 
         XCTAssertEqual(bitmask1.hashValue, bitmask2.hashValue)
     }
 
+    func testHashable_zeroArrayStorage_equalsZeroBitmask() {
+        let bitmask1 = Bitmask64(_storage: .multiple([0, 0]))
+        let bitmask2 = Bitmask64(_storage: .single(0))
+
+        XCTAssertEqual(bitmask1.hashValue, bitmask2.hashValue)
+    }
+
+    func testHashable_arrayStorage_firstIsNonZero() {
+        let bitmask1 = Bitmask64(_storage: .multiple([1, 0]))
+        let bitmask2 = Bitmask64(_storage: .single(1))
+
+        XCTAssertEqual(bitmask1.hashValue, bitmask2.hashValue)
+    }
+
+    func testHashable_past64Bits_unequalLengthStorage() {
+        let bitmask1 = Bitmask64(_storage: .multiple([
+            0b10110,
+            0b0,
+            0b0,
+        ]))
+        let bitmask2 = Bitmask64(_storage: .multiple([
+            0b10110,
+        ]))
+
+        XCTAssertEqual(bitmask1.hashValue, bitmask2.hashValue)
+    }
+
+    func testHashable_past64Bits_unequalLengthStorage_leadingZeroes() {
+        let bitmask1 = Bitmask64(_storage: .multiple([
+            0b0,
+            0b0,
+            0b10110,
+        ]))
+        let bitmask2 = Bitmask64(_storage: .multiple([
+            0b10110,
+        ]))
+
+        XCTAssertNotEqual(bitmask1.hashValue, bitmask2.hashValue)
+    }
+
     func testCompact_past64Bits() {
-        var bitmask1 = Bitmask64(bits: [
+        var bitmask1 = Bitmask64(_storage: .multiple([
             0b10110,
             0b0,
             0b1,
-        ])
-        var bitmask2 = Bitmask64(bits: [
+        ]))
+        var bitmask2 = Bitmask64(_storage: .multiple([
             0b10110,
             0b0,
             0b0,
-        ])
+        ]))
 
         bitmask1.compact()
         bitmask2.compact()
@@ -1065,12 +1146,14 @@ class BitmaskTests: XCTestCase {
         XCTAssertEqual(result, true)
     }
 
-    func testPerformance_64BitsTo8BitsBitmask() {
-        measure {
-            let sut = Bitmask64(bits: [
-                0xDEADBEEFBADF00D0,
-            ])
+    // MARK: - Performance Tests
 
+    func testPerformance_64BitsTo8BitsBitmask() {
+        let sut = Bitmask64(bits: [
+            0xDEADBEEFBADF00D0,
+        ])
+
+        measure {
             let iterations = 10_000
 
             for _ in 0..<iterations {
@@ -1080,18 +1163,18 @@ class BitmaskTests: XCTestCase {
     }
 
     func testPerformance_8BitsTo64BitsBitmask() {
-        measure {
-            let sut = Bitmask8(bits: [
-                0xD0,
-                0x00,
-                0xDF,
-                0xBA,
-                0xEF,
-                0xBE,
-                0xAD,
-                0xDE,
-            ])
+        let sut = Bitmask8(bits: [
+            0xD0,
+            0x00,
+            0xDF,
+            0xBA,
+            0xEF,
+            0xBE,
+            0xAD,
+            0xDE,
+        ])
 
+        measure {
             let iterations = 10_000
 
             for _ in 0..<iterations {
@@ -1101,22 +1184,23 @@ class BitmaskTests: XCTestCase {
     }
 
     func testPerformance_8BitsTo64BitsBitmask_partial() {
-        measure {
-            let sut = Bitmask8(bits: [
-                0xD0,
-                0x00,
-                0xDF,
-                0xBA,
-                0xEF,
-                0xBE,
-                0xAD,
-                0xDE,
-                0xD0,
-                0x00,
-                0xDF,
-                0xBA,
-            ])
+        let sut = Bitmask8(bits: [
+            0xD0,
+            0x00,
+            0xDF,
+            0xBA,
+            0xEF,
+            0xBE,
+            0xAD,
+            0xDE,
+            // 8 bytes above
+            0xD0,
+            0x00,
+            0xDF,
+            0xBA,
+        ])
 
+        measure {
             let iterations = 10_000
 
             for _ in 0..<iterations {
@@ -1138,28 +1222,28 @@ class BitmaskTests: XCTestCase {
     }
 
     func testPerformance_xorSwap() {
-        measure {
-            let bitmask1 = Bitmask64(bits: [
-                0xDEADBEEF,
-                0xBADF00D,
-                0xF00DBAD,
-                0xABEEACEE,
-                0xBADDCAFE,
-                0xBEEFBABE,
-                0xB0BBAC0FFEE,
-                0x8BADF00D,
-            ])
-            let bitmask2 = Bitmask64(bits: [
-                0x1234567890,
-                0x9876543210,
-                0xAABBCCDDEE,
-                0xEEDDCCBBAA,
-                0x0A1B2C3D4E,
-                0x4E3D2C1B0A,
-                0x1122334455,
-                0x5544332211,
-            ])
+        let bitmask1 = Bitmask64(bits: [
+            0xDEADBEEF,
+            0xBADF00D,
+            0xF00DBAD,
+            0xABEEACEE,
+            0xBADDCAFE,
+            0xBEEFBABE,
+            0xB0BBAC0FFEE,
+            0x8BADF00D,
+        ])
+        let bitmask2 = Bitmask64(bits: [
+            0x1234567890,
+            0x9876543210,
+            0xAABBCCDDEE,
+            0xEEDDCCBBAA,
+            0x0A1B2C3D4E,
+            0x4E3D2C1B0A,
+            0x1122334455,
+            0x5544332211,
+        ])
 
+        measure {
             let iterations = 100_000
 
             for _ in 0..<iterations {
@@ -1174,21 +1258,21 @@ class BitmaskTests: XCTestCase {
     }
 
     func testPerformance_xorSwap_unequalLength_singleAndArray() {
-        measure {
-            let bitmask1 = Bitmask64(bits: [
-                0xDEADBEEF,
-                0xBADF00D,
-                0xF00DBAD,
-                0xABEEACEE,
-                0xBADDCAFE,
-                0xBEEFBABE,
-                0xB0BBAC0FFEE,
-                0x8BADF00D,
-            ])
-            let bitmask2 = Bitmask64(bits: [
-                0x1234567890,
-            ])
+        let bitmask1 = Bitmask64(bits: [
+            0xDEADBEEF,
+            0xBADF00D,
+            0xF00DBAD,
+            0xABEEACEE,
+            0xBADDCAFE,
+            0xBEEFBABE,
+            0xB0BBAC0FFEE,
+            0x8BADF00D,
+        ])
+        let bitmask2 = Bitmask64(bits: [
+            0x1234567890,
+        ])
 
+        measure {
             let iterations = 100_000
 
             for _ in 0..<iterations {
@@ -1203,22 +1287,22 @@ class BitmaskTests: XCTestCase {
     }
 
     func testPerformance_xorSwap_unequalLength_arrayAndArray() {
-        measure {
-            let bitmask1 = Bitmask64(bits: [
-                0xDEADBEEF,
-                0xBADF00D,
-                0xF00DBAD,
-                0xABEEACEE,
-                0xBADDCAFE,
-                0xBEEFBABE,
-                0xB0BBAC0FFEE,
-                0x8BADF00D,
-            ])
-            let bitmask2 = Bitmask64(bits: [
-                0x1234567890,
-                0x9876543210,
-            ])
+        let bitmask1 = Bitmask64(bits: [
+            0xDEADBEEF,
+            0xBADF00D,
+            0xF00DBAD,
+            0xABEEACEE,
+            0xBADDCAFE,
+            0xBEEFBABE,
+            0xB0BBAC0FFEE,
+            0x8BADF00D,
+        ])
+        let bitmask2 = Bitmask64(bits: [
+            0x1234567890,
+            0x9876543210,
+        ])
 
+        measure {
             let iterations = 100_000
 
             for _ in 0..<iterations {
@@ -1233,9 +1317,10 @@ class BitmaskTests: XCTestCase {
     }
 
     func testPerformance_bitwiseShiftLeftXOrOr_past64Bits() {
+        let fixedMask: Bitmask64 = 0b10101
+
         measure {
             var bitmask = Bitmask64()
-            let fixedMask: Bitmask64 = 0b10101
 
             let iterations = 10_000
 

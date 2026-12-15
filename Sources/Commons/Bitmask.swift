@@ -115,6 +115,7 @@ public struct Bitmask<Storage: FixedWidthInteger> {
         setBitRange(onBitRange, state: true)
     }
 
+    // TODO: Rename to `init(multi:)`
     /// Initializes a new bitmask with a specified list of `Storage` bits sequences.
     @inlinable
     public init(bits: [Storage]) {
@@ -243,6 +244,9 @@ public struct Bitmask<Storage: FixedWidthInteger> {
     /// The invoked closure receives a storage value, and a `start` and `count`
     /// of its own, indicating the bit range within that storage that overlaps
     /// the bit range that was originally requested.
+    ///
+    /// - note: Bit indices are passed in little-endian order: the 0th bit is the
+    /// 0th index.
     @inlinable
     func withStorageRange<E>(
         start: Int,
@@ -272,6 +276,9 @@ public struct Bitmask<Storage: FixedWidthInteger> {
     /// The invoked closure receives a storage value to mutate, and a `start`
     /// and `count` of its own, indicating the bit range within that storage that
     /// overlaps the bit range that was originally requested.
+    ///
+    /// - note: Bit indices are passed in little-endian order: the 0th bit is the
+    /// 0th index.
     @inlinable
     mutating func withMutableStorageRange<E>(
         start: Int,
@@ -308,6 +315,9 @@ public struct Bitmask<Storage: FixedWidthInteger> {
     }
 
     /// Returns whether all bits on a given range are off within this bitmask.
+    ///
+    /// - note: Bit indices are passed in little-endian order: the 0th bit is the
+    /// 0th index.
     @inlinable
     public func isBitRangeZero(offset: Int, count: Int) -> Bool {
         var result = true
@@ -356,6 +366,9 @@ public struct Bitmask<Storage: FixedWidthInteger> {
     /// offset.
     /// Extra storage is created if offset + Storage.bitWidth is beyond the end
     /// of this bitmask's range.
+    ///
+    /// - note: Bit indices are passed in little-endian order: the 0th bit is the
+    /// 0th index.
     public mutating func setBits(offset: Int, bits: Storage) {
         if offset < -Storage.bitWidth {
             return
@@ -392,6 +405,8 @@ public struct Bitmask<Storage: FixedWidthInteger> {
 
     /// Changes the state of a specific bit on this bitmask.
     ///
+    /// - note: Bit index is passed in little-endian order: the 0th bit is the
+    /// 0th index.
     /// - precondition: `index >= 0`.
     @inlinable
     public mutating func setBit(_ index: Int, state: Bool) {
@@ -404,6 +419,8 @@ public struct Bitmask<Storage: FixedWidthInteger> {
 
     /// Sets a specific bit on within this bitmask.
     ///
+    /// - note: Bit index is passed in little-endian order: the 0th bit is the
+    /// 0th index.
     /// - precondition: `index >= 0`.
     @inlinable
     public mutating func setBitOn(_ index: Int) {
@@ -418,6 +435,8 @@ public struct Bitmask<Storage: FixedWidthInteger> {
 
     /// Sets a specific bit off within this bitmask.
     ///
+    /// - note: Bit index is passed in little-endian order: the 0th bit is the
+    /// 0th index.
     /// - precondition: `index >= 0`.
     @inlinable
     public mutating func setBitOff(_ index: Int) {
@@ -431,18 +450,27 @@ public struct Bitmask<Storage: FixedWidthInteger> {
     }
 
     /// Sets a range of bits in this bitmask to a specified state.
+    ///
+    /// - note: Bit indices are passed in little-endian order: the 0th bit is the
+    /// 0th index.
     @inlinable
     public mutating func setBitRange(_ range: Range<Int>, state: Bool) {
         setBitRange(offset: range.lowerBound, count: range.count, state: state)
     }
 
     /// Sets a range of bits in this bitmask to a specified state.
+    ///
+    /// - note: Bit indices are passed in little-endian order: the 0th bit is the
+    /// 0th index.
     @inlinable
     public mutating func setBitRange(_ range: ClosedRange<Int>, state: Bool) {
         setBitRange(offset: range.lowerBound, count: range.count, state: state)
     }
 
     /// Sets a range of bits in this bitmask to a specified state.
+    ///
+    /// - note: Bit indices are passed in little-endian order: the 0th bit is the
+    /// 0th index.
     @inlinable
     public mutating func setBitRange(offset: Int, count: Int, state: Bool) {
         ensureBitCount(offset + count)
@@ -461,7 +489,7 @@ public struct Bitmask<Storage: FixedWidthInteger> {
 
     /// Sets all the bits available on this bitmask to a specified state.
     ///
-    /// The total number of bits set is always `Storage.bitWidth * self.storageLength`
+    /// The total number of bits set is always `Storage.bitWidth * self.storageLength`.
     @inlinable
     public mutating func setAllBits(state: Bool) {
         let value: Storage = state ? ~0 : 0
@@ -553,6 +581,8 @@ public struct Bitmask<Storage: FixedWidthInteger> {
     /// in sequence from the earliest bit indices to the latest, packing the
     /// boolean states into sequences of `Storage.bitWidth` bits in `Storage`
     /// values.
+    ///
+    /// - note: Bits are passed in little-endian order.
     @inlinable
     public func withStorage<E>(_ closure: (Storage) throws(E) -> Void) throws(E) {
         try _storage.withStorage(closure)
@@ -560,6 +590,8 @@ public struct Bitmask<Storage: FixedWidthInteger> {
 
     /// Invokes a given closure for every bit index in this bitmask that are `1`,
     /// from the lowest bit index to the highest.
+    ///
+    /// - note: Bits are passed in little-endian order.
     @inlinable
     public func forEachOnBitIndex<E>(_ closure: (Int) throws(E) -> Void) throws(E) {
         var totalLength: Int = 0
@@ -579,7 +611,11 @@ public struct Bitmask<Storage: FixedWidthInteger> {
     /// in an array, as necessary.
     @usableFromInline
     internal enum _Storage: Hashable, Collection {
+        /// Single storage element.
         case single(Storage)
+
+        /// Multi-storage element. Note: Storage is reversed: the first index
+        /// is the most significant bits, i.e. Little Endian.
         case multiple([Storage])
 
         @inlinable
@@ -796,6 +832,115 @@ public struct Bitmask<Storage: FixedWidthInteger> {
             }
         }
 
+        @usableFromInline
+        func hash(into hasher: inout Hasher) {
+            switch self {
+            case .single(let value):
+                hasher.combine(value)
+
+            case .multiple(let values):
+                // Empty hashes the same as if it was a single zero
+                if values.isEmpty {
+                    hasher.combine(0 as Storage)
+                    return
+                }
+
+                var trail = values.endIndex - 1
+
+                // Ignore trailing zeroes
+                while values[trail] == 0, trail > 0 {
+                    trail -= 1
+                }
+
+                // Hash the remaining values
+                while trail >= 0 {
+                    hasher.combine(values[trail])
+                    trail -= 1
+                }
+            }
+        }
+
+        @inlinable
+        static func areEqual(_ lhs: Self, _ rhs: Self) -> Bool {
+            switch (lhs, rhs) {
+            case (.single(let lhs), .single(let rhs)):
+                return lhs == rhs
+
+            case (.single(let lhs), .multiple(let rhs)):
+                switch rhs.count {
+                case 0:
+                    return lhs == 0
+
+                case 1:
+                    return rhs[0] == lhs
+
+                default:
+                    if rhs[0] != lhs {
+                        return false
+                    }
+
+                    for rhs in rhs.dropFirst() {
+                        if rhs != 0 {
+                            return false
+                        }
+                    }
+
+                    return true
+                }
+
+            case (.multiple(let lhs), .single(let rhs)):
+                switch lhs.count {
+                case 0:
+                    return rhs == 0
+
+                case 1:
+                    return lhs[0] == rhs
+
+                default:
+                    if lhs[0] != rhs {
+                        return false
+                    }
+
+                    for lhs in lhs.dropFirst() {
+                        if lhs != 0 {
+                            return false
+                        }
+                    }
+
+                    return true
+                }
+
+            case (.multiple(let lhs), .multiple(let rhs)):
+                if lhs.count == rhs.count {
+                    return lhs == rhs
+                }
+
+                let commonCount = Swift.min(lhs.count, rhs.count)
+                for i in 0..<commonCount {
+                    if lhs[i] != rhs[i] {
+                        return false
+                    }
+                }
+
+                // Trailing bits must all be zero
+                if lhs.count > commonCount {
+                    for i in commonCount..<lhs.count {
+                        if lhs[i] != 0 {
+                            return false
+                        }
+                    }
+                } else if rhs.count > commonCount {
+                    for i in commonCount..<rhs.count {
+                        if rhs[i] != 0 {
+                            return false
+                        }
+                    }
+                }
+
+                return true
+            }
+        }
+
         @inlinable
         static func _binaryOp(lhs: Self, rhs: Self, op: (Storage, Storage) -> Storage) -> Self {
             switch (lhs, rhs) {
@@ -864,21 +1009,11 @@ public struct Bitmask<Storage: FixedWidthInteger> {
 extension Bitmask: Equatable {
     @inlinable
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        let lhs = lhs.compacted()
-        let rhs = rhs.compacted()
-
-        return lhs._storage == rhs._storage
+        _Storage.areEqual(lhs._storage, rhs._storage)
     }
 }
 
-extension Bitmask: Hashable {
-    @inlinable
-    public func hash(into hasher: inout Hasher) {
-        let value = compacted()
-
-        hasher.combine(value._storage)
-    }
-}
+extension Bitmask: Hashable { }
 
 extension Bitmask: Sendable where Storage: Sendable { }
 extension Bitmask._Storage: Sendable where Storage: Sendable { }
@@ -992,7 +1127,6 @@ public extension Bitmask {
         _ rhs: Self,
         op: (Storage, Storage) -> Storage
     ) -> Self {
-
         Self(_storage: _Storage._binaryOp(lhs: lhs._storage, rhs: rhs._storage, op: op))
     }
 
@@ -1001,7 +1135,6 @@ public extension Bitmask {
         _ value: Self,
         op: (Storage) -> Storage
     ) -> Self {
-
         Self(_storage: _Storage._unaryOp(value: value._storage, op: op))
     }
 }
