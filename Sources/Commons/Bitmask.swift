@@ -129,6 +129,11 @@ public struct Bitmask<Storage: FixedWidthInteger> {
         )
     }
 
+    @inlinable
+    public init(_ bitmask: Self) {
+        self = bitmask
+    }
+
     /// Initializes this bitmask object by extracting all of the bits from a given
     /// bitmask object of arbitrary bit count.
     @inlinable
@@ -240,11 +245,11 @@ public struct Bitmask<Storage: FixedWidthInteger> {
     /// of its own, indicating the bit range within that storage that overlaps
     /// the bit range that was originally requested.
     @inlinable
-    func withStorageRange(
+    func withStorageRange<E>(
         start: Int,
         count: Int,
-        _ closure: (Storage, _ start: Int, _ count: Int) throws -> Void
-    ) rethrows {
+        _ closure: (Storage, _ start: Int, _ count: Int) throws(E) -> Void
+    ) throws(E) {
         let startStorage = storageIndex(for: start)
         let endStorage = storageIndex(for: start + count)
 
@@ -269,11 +274,11 @@ public struct Bitmask<Storage: FixedWidthInteger> {
     /// and `count` of its own, indicating the bit range within that storage that
     /// overlaps the bit range that was originally requested.
     @inlinable
-    mutating func withMutableStorageRange(
+    mutating func withMutableStorageRange<E>(
         start: Int,
         count: Int,
-        _ closure: (inout Storage, _ start: Int, _ count: Int) throws -> Void
-    ) rethrows {
+        _ closure: (inout Storage, _ start: Int, _ count: Int) throws(E) -> Void
+    ) throws(E) {
         let startStorage = storageIndex(for: start)
         let endStorage = storageIndex(for: start + count)
 
@@ -550,17 +555,17 @@ public struct Bitmask<Storage: FixedWidthInteger> {
     /// boolean states into sequences of `Storage.bitWidth` bits in `Storage`
     /// values.
     @inlinable
-    public func withStorage(_ closure: (Storage) throws -> Void) rethrows {
+    public func withStorage<E>(_ closure: (Storage) throws(E) -> Void) throws(E) {
         try _storage.withStorage(closure)
     }
 
     /// Invokes a given closure for every bit index in this bitmask that are `1`,
     /// from the lowest bit index to the highest.
     @inlinable
-    public func forEachOnBitIndex(_ closure: (Int) throws -> Void) rethrows {
+    public func forEachOnBitIndex<E>(_ closure: (Int) throws(E) -> Void) throws(E) {
         var totalLength: Int = 0
 
-        try withStorage { bits in
+        try withStorage { bits throws(E) in
             for i in 0..<bits.bitWidth {
                 if (bits >> i) & 0b1 == 0b1 {
                     try closure(totalLength + i)
@@ -725,7 +730,7 @@ public struct Bitmask<Storage: FixedWidthInteger> {
         }
 
         @inlinable
-        func withStorage(_ closure: (Storage) throws -> Void) rethrows {
+        func withStorage<E>(_ closure: (Storage) throws(E) -> Void) throws(E) {
             switch self {
             case .single(let value):
                 try closure(value)
@@ -901,6 +906,10 @@ extension Bitmask: Hashable {
         hasher.combine(value._storage)
     }
 }
+
+extension Bitmask: Sendable where Storage: Sendable { }
+extension Bitmask._Storage: Sendable where Storage: Sendable { }
+extension Bitmask._Storage._PackedStorage: Sendable where Storage: Sendable { }
 
 extension Bitmask: Decodable where Storage: Decodable {
     /// Decodes a bitmask from a given decoder.

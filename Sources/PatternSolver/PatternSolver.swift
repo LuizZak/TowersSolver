@@ -369,14 +369,14 @@ public class PatternSolver: GameSolverType {
             self.init(columnCount: grid.columns, rowCount: grid.rows)
         }
 
-        func forEachPendingColumn(_ closure: (_ column: Int) throws -> Void) rethrows {
-            try _columns.forEachOnBitIndex { column in
+        func forEachPendingColumn<E>(_ closure: (_ column: Int) throws(E) -> Void) throws(E) {
+            try _columns.forEachOnBitIndex { column throws(E) in
                 try closure(column)
             }
         }
 
-        func forEachPendingRow(_ closure: (_ row: Int) throws -> Void) rethrows {
-            try _rows.forEachOnBitIndex { row in
+        func forEachPendingRow<E>(_ closure: (_ row: Int) throws(E) -> Void) throws(E) {
+            try _rows.forEachOnBitIndex { row throws(E) in
                 try closure(row)
             }
         }

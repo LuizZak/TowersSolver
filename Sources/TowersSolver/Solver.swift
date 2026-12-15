@@ -103,7 +103,7 @@ public class Solver: GameSolverType {
 
     /// Runs a while loop that runs the given closure for as long as running it
     /// modifies the grid in any way.
-    private func runWhileChangingGrid(_ closure: () throws -> Void) rethrows {
+    private func runWhileChangingGrid<E>(_ closure: () throws(E) -> Void) throws(E) {
         var beforeGrid: [Cell]
         repeat {
             beforeGrid = grid.cells

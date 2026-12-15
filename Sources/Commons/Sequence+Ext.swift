@@ -5,10 +5,9 @@ extension Sequence {
     /// In case less than two elements fulfil the predicate, or more than two
     /// fulfil it, nil is returned, instead.
     @inlinable
-    public func onlyTwo(
-        where predicate: (Iterator.Element) throws -> Bool
-    ) rethrows -> (first: Element, second: Element)? {
-
+    public func onlyTwo<E>(
+        where predicate: (Iterator.Element) throws(E) -> Bool
+    ) throws(E) -> (first: Element, second: Element)? {
         var first: Element?
         var second: Element?
 
@@ -37,7 +36,7 @@ extension Sequence {
     /// In case no elements fulfils the predicate, or more than one element fulfils
     /// it, nil is returned, instead.
     @inlinable
-    public func only(where predicate: (Iterator.Element) throws -> Bool) rethrows -> Element? {
+    public func only<E>(where predicate: (Iterator.Element) throws(E) -> Bool) throws(E) -> Element? {
         var element: Element? = nil
 
         for item in self where try predicate(item) {
@@ -54,10 +53,10 @@ extension Sequence {
     /// Returns if the number of objects in this array that return true when
     /// passed through a given predicate matches an expected count.
     @inlinable
-    public func isCount(
+    public func isCount<E>(
         _ count: Int,
-        where predicate: (Iterator.Element) throws -> Bool
-    ) rethrows -> Bool {
+        where predicate: (Iterator.Element) throws(E) -> Bool
+    ) throws(E) -> Bool {
         var _count = 0
 
         for item in self where try predicate(item) {
