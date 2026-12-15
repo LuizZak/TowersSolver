@@ -115,8 +115,12 @@ public struct Bitmask<Storage: FixedWidthInteger> {
         setBitRange(onBitRange, state: true)
     }
 
-    // TODO: Rename to `init(multi:)`
-    /// Initializes a new bitmask with a specified list of `Storage` bits sequences.
+    // TODO: Rename to `init(bitsOf:)`
+    /// Initializes a new bitmask with the bits a specified list of `Storage`
+    /// sequences.
+    ///
+    /// - note: Values are passed in little-endian order: the 0th bit is in the
+    /// 0th index's 0th bit.
     @inlinable
     public init(bits: [Storage]) {
         self.init()
@@ -492,14 +496,11 @@ public struct Bitmask<Storage: FixedWidthInteger> {
     /// The total number of bits set is always `Storage.bitWidth * self.storageLength`.
     @inlinable
     public mutating func setAllBits(state: Bool) {
-        let value: Storage = state ? ~0 : 0
+        let newValue: Storage = state ? ~0 : 0
 
-        _storage = .init(
-            values: .init(
-                repeating: value,
-                count: self.storageLength
-            )
-        )
+        _storage.withMutableStorage { value in
+            value = newValue
+        }
     }
 
     /// Returns a copy of this bitmask object with all on bits shifted left by a
@@ -532,30 +533,6 @@ public struct Bitmask<Storage: FixedWidthInteger> {
         _shift(count: -count)
     }
 
-    @inlinable
-    mutating func _shift(count: Int) {
-        switch count.quotientAndRemainder(dividingBy: Storage.bitWidth) {
-        case (let q, 0):
-            // If shift is a multiple of Storage.bitWidth, do a full storage
-            // shift instead.
-            _storage.shift(count: q)
-
-        default:
-            var result = Bitmask()
-
-            let bitStart = count
-            let bitEnd = bitWidth + count
-
-            result.ensureBitCount(bitEnd)
-
-            for (index, bits) in _storage.enumerated() {
-                result.setBits(offset: bitStart + index * Storage.bitWidth, bits: bits)
-            }
-
-            self = result.compacted()
-        }
-    }
-
     /// Ensures that bitmask has at least `bitCount` number of bits available as
     /// a backing storage after this function returns.
     @inlinable
@@ -574,7 +551,7 @@ public struct Bitmask<Storage: FixedWidthInteger> {
     /// `Storage` bits capable of representing the `1` bits on this bitmask.
     @inlinable
     public mutating func compact() {
-        self = compacted()
+        _storage.compact()
     }
 
     /// Exposes the storage of this bitmask with a given closure, invoking it
@@ -604,6 +581,30 @@ public struct Bitmask<Storage: FixedWidthInteger> {
             }
 
             totalLength += bits.bitWidth
+        }
+    }
+
+    @inlinable
+    mutating func _shift(count: Int) {
+        switch count.quotientAndRemainder(dividingBy: Storage.bitWidth) {
+        case (let q, 0):
+            // If shift is a multiple of Storage.bitWidth, do a full storage
+            // shift instead.
+            _storage.shift(count: q)
+
+        default:
+            var result = Bitmask()
+
+            let bitStart = count
+            let bitEnd = bitWidth + count
+
+            result.ensureBitCount(bitEnd)
+
+            for (index, bits) in _storage.enumerated() {
+                result.setBits(offset: bitStart + index * Storage.bitWidth, bits: bits)
+            }
+
+            self = result.compacted()
         }
     }
 
@@ -694,7 +695,7 @@ public struct Bitmask<Storage: FixedWidthInteger> {
             get {
                 switch self {
                 case .single(let value):
-                    assert(position == 0, "position == 0")
+                    precondition(position == 0, "position == 0")
                     return value
 
                 case .multiple(let packed):
@@ -736,25 +737,26 @@ public struct Bitmask<Storage: FixedWidthInteger> {
         }
 
         @inlinable
-        func compacted() -> Self {
+        mutating func compact() {
             switch self {
             case .single:
-                return self
+                break
 
-            case .multiple(let packed):
-                if let lastNonZero = packed.lastIndex(where: { $0 != 0 }) {
-                    let newStorage = Array(packed[...lastNonZero])
-
-                    return .multiple(newStorage)
+            case .multiple(var packed):
+                if let lastNonZero = packed.lastIndex(where: { $0 != 0 }), lastNonZero < packed.endIndex {
+                    packed.removeSubrange((lastNonZero + 1)...)
+                    self = .multiple(packed)
                 } else {
-                    return .single(0b0)
+                    self = .single(0)
                 }
             }
         }
 
         @inlinable
-        mutating func compact() {
-            self = compacted()
+        func compacted() -> Self {
+            var copy = self
+            copy.compact()
+            return copy
         }
 
         /// Shifts whole storage multiples of `Storage` to the left or right,
@@ -786,6 +788,22 @@ public struct Bitmask<Storage: FixedWidthInteger> {
                 for entry in packed {
                     try closure(entry)
                 }
+            }
+        }
+
+        @inlinable
+        mutating func withMutableStorage<E>(_ closure: (inout Storage) throws(E) -> Void) throws(E) {
+            switch self {
+            case .single(var value):
+                try closure(&value)
+                self = .single(value)
+
+            case .multiple(var values):
+                for i in 0..<values.count {
+                    try closure(&values[i])
+                }
+
+                self = .multiple(values)
             }
         }
 
