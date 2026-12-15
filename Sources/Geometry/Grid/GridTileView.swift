@@ -47,6 +47,9 @@ public struct GridTileView<Grid: GridType> {
     }
 }
 
+extension GridTileView: Sendable where Grid: Sendable, Grid.CoordinateType: Sendable { }
+extension GridTileView.Source: Sendable where Grid.CoordinateType: Sendable { }
+
 extension GridTileView where Grid.CoordinateType == Coordinates {
     /// Returns the indexing coordinate for the grid cell at a given position
     /// within this `GridTileView`.
@@ -244,9 +247,6 @@ extension GridTileView: Collection {
         i + 1
     }
 }
-
-extension GridTileView: Sendable where Grid: Sendable, Grid.CoordinateType: Sendable { }
-extension GridTileView.Source: Sendable where Grid.CoordinateType: Sendable { }
 
 extension GridTileView: BidirectionalCollection {
     @inlinable

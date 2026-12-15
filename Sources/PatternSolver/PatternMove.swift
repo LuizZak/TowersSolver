@@ -22,30 +22,6 @@ public enum PatternMove: Sendable {
     /// A move where a subset of grid tiles are marked as undecided.
     case markAsUndecided(_ gridTiles: GridTileView<PatternGrid>)
 
-    /// Returns the result of applying this move to given grid.
-    public func applied(to grid: PatternGrid) -> PatternGrid {
-        var result = grid
-
-        switch self {
-        case .markAsDark(let tiles):
-            for coord in tiles.coordinates {
-                result[coord].state = .dark
-            }
-
-        case .markAsLight(let tiles):
-            for coord in tiles.coordinates {
-                result[coord].state = .light
-            }
-
-        case .markAsUndecided(let tiles):
-            for coord in tiles.coordinates {
-                result[coord].state = .undecided
-            }
-        }
-
-        return result
-    }
-
     /// Applies this move to a given grid.
     public func apply(to grid: inout PatternGrid) {
         switch self {
@@ -68,12 +44,6 @@ public enum PatternMove: Sendable {
 }
 
 extension Sequence where Element == PatternMove {
-    /// Returns the result of applying each `PatternMove` in this sequence to a
-    /// given grid.
-    public func applied(to grid: PatternGrid) -> PatternGrid {
-        self.reduce(grid, { $1.applied(to: $0) })
-    }
-
     /// Applies each `PatternMove` in this sequence to a given grid.
     public func apply(to grid: inout PatternGrid) {
         for move in self {
