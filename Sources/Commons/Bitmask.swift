@@ -631,21 +631,6 @@ public struct Bitmask<Storage: FixedWidthInteger> {
         }
 
         @inlinable
-        var leadingZeroBitCount: Int {
-            switch self {
-            case .single(let value):
-                return value.leadingZeroBitCount
-
-            case .multiple(let packed):
-                guard let last = packed.last else {
-                    return 0
-                }
-
-                return last.leadingZeroBitCount
-            }
-        }
-
-        @inlinable
         var isAllZeroes: Bool {
             switch self {
             case .single(let value):
