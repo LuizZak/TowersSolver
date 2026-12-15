@@ -1,9 +1,10 @@
-import XCTest
+import Testing
 
 @testable import NetSolver
 
-class Tile_PortTets: XCTestCase {
-    func testPorts_lineTile() {
+struct Tile_PortTets {
+    @Test
+    func ports_lineTile() {
         assertPortsForTile(
             Tile(kind: .I, orientation: .north),
             match: [.top, .bottom]
@@ -22,7 +23,8 @@ class Tile_PortTets: XCTestCase {
         )
     }
 
-    func testPorts_cornerTile() {
+    @Test
+    func ports_cornerTile() {
         assertPortsForTile(
             Tile(kind: .L, orientation: .north),
             match: [.top, .right]
@@ -41,7 +43,8 @@ class Tile_PortTets: XCTestCase {
         )
     }
 
-    func testPorts_tripleTile() {
+    @Test
+    func ports_tripleTile() {
         assertPortsForTile(
             Tile(kind: .T, orientation: .north),
             match: [.left, .top, .right]
@@ -60,7 +63,8 @@ class Tile_PortTets: XCTestCase {
         )
     }
 
-    func testPorts_endPoint() {
+    @Test
+    func ports_endPoint() {
         assertPortsForTile(
             Tile(kind: .endPoint, orientation: .north),
             match: [.top]
@@ -79,7 +83,8 @@ class Tile_PortTets: XCTestCase {
         )
     }
 
-    func testPortsForTile_lineTile() {
+    @Test
+    func portsForTile_lineTile() {
         assertPortsForTile(
             kind: .I,
             orientation: .north,
@@ -102,7 +107,8 @@ class Tile_PortTets: XCTestCase {
         )
     }
 
-    func testPortsForTile_cornerTile() {
+    @Test
+    func portsForTile_cornerTile() {
         assertPortsForTile(
             kind: .L,
             orientation: .north,
@@ -125,7 +131,8 @@ class Tile_PortTets: XCTestCase {
         )
     }
 
-    func testPortsForTile_tripleTile() {
+    @Test
+    func portsForTile_tripleTile() {
         assertPortsForTile(
             kind: .T,
             orientation: .north,
@@ -148,7 +155,8 @@ class Tile_PortTets: XCTestCase {
         )
     }
 
-    func testPortsForTile_endPoint() {
+    @Test
+    func portsForTile_endPoint() {
         assertPortsForTile(
             kind: .endPoint,
             orientation: .north,
@@ -171,83 +179,94 @@ class Tile_PortTets: XCTestCase {
         )
     }
 
-    func testFromPorts_endPoint() throws {
+    @Test
+    func fromPorts_endPoint() throws {
         try assertTileFromPorts([.top], matchesKind: .endPoint, orientation: .north)
         try assertTileFromPorts([.right], matchesKind: .endPoint, orientation: .east)
         try assertTileFromPorts([.bottom], matchesKind: .endPoint, orientation: .south)
         try assertTileFromPorts([.left], matchesKind: .endPoint, orientation: .west)
     }
 
-    func testFromPorts_lineTile() throws {
+    @Test
+    func fromPorts_lineTile() throws {
         try assertTileFromPorts([.top, .bottom], matchesKind: .I, orientation: .north)
         try assertTileFromPorts([.left, .right], matchesKind: .I, orientation: .east)
         try assertTileFromPorts([.bottom, .top], matchesKind: .I, orientation: .north)
         try assertTileFromPorts([.right, .left], matchesKind: .I, orientation: .east)
     }
 
-    func testFromPorts_cornerTile() throws {
+    @Test
+    func fromPorts_cornerTile() throws {
         try assertTileFromPorts([.top, .right], matchesKind: .L, orientation: .north)
         try assertTileFromPorts([.right, .bottom], matchesKind: .L, orientation: .east)
         try assertTileFromPorts([.bottom, .left], matchesKind: .L, orientation: .south)
         try assertTileFromPorts([.left, .top], matchesKind: .L, orientation: .west)
     }
 
-    func testFromPorts_cornerTile_inverted() throws {
+    @Test
+    func fromPorts_cornerTile_inverted() throws {
         try assertTileFromPorts([.right, .top], matchesKind: .L, orientation: .north)
         try assertTileFromPorts([.bottom, .right], matchesKind: .L, orientation: .east)
         try assertTileFromPorts([.left, .bottom], matchesKind: .L, orientation: .south)
         try assertTileFromPorts([.top, .left], matchesKind: .L, orientation: .west)
     }
 
-    func testFromPorts_tripleTile() throws {
+    @Test
+    func fromPorts_tripleTile() throws {
         try assertTileFromPorts([.left, .top, .right], matchesKind: .T, orientation: .north)
         try assertTileFromPorts([.top, .right, .bottom], matchesKind: .T, orientation: .east)
         try assertTileFromPorts([.right, .bottom, .left], matchesKind: .T, orientation: .south)
         try assertTileFromPorts([.bottom, .left, .top], matchesKind: .T, orientation: .west)
     }
 
-    func testFromPorts_tripleTile_inverted() throws {
+    @Test
+    func fromPorts_tripleTile_inverted() throws {
         try assertTileFromPorts([.right, .top, .left], matchesKind: .T, orientation: .north)
         try assertTileFromPorts([.bottom, .right, .top], matchesKind: .T, orientation: .east)
         try assertTileFromPorts([.left, .bottom, .right], matchesKind: .T, orientation: .south)
         try assertTileFromPorts([.top, .left, .bottom], matchesKind: .T, orientation: .west)
     }
 
-    func testFromPorts_failCases() {
+    @Test
+    func fromPorts_failCases() {
         assertTileFromPortsIsNil([])
         assertTileFromPortsIsNil([.top, .left, .right, .bottom])
     }
 
-    func testCommonAvailablePorts_cornerTile_northWest() {
+    @Test
+    func commonAvailablePorts_cornerTile_northWest() {
         let sut = Tile(kind: .L, orientation: .north)
 
         let common = sut.commonAvailablePorts(orientations: [.west, .north])
 
-        XCTAssertEqual(common, [.top])
+        #expect(common == [.top])
     }
 
-    func testCommonAvailablePorts_cornerTile_westEast() {
+    @Test
+    func commonAvailablePorts_cornerTile_westEast() {
         let sut = Tile(kind: .L, orientation: .north)
 
         let common = sut.commonAvailablePorts(orientations: [.west, .east])
 
-        XCTAssertEqual(common, [])
+        #expect(common == [])
     }
 
-    func testCommonUnavailablePorts_cornerTile_northWest() {
+    @Test
+    func commonUnavailablePorts_cornerTile_northWest() {
         let sut = Tile(kind: .L, orientation: .north)
 
         let common = sut.commonUnavailablePorts(orientations: [.west, .north])
 
-        XCTAssertEqual(common, [.bottom])
+        #expect(common == [.bottom])
     }
 
-    func testCommonUnavailablePorts_cornerTile_westEast() {
+    @Test
+    func commonUnavailablePorts_cornerTile_westEast() {
         let sut = Tile(kind: .L, orientation: .north)
 
         let common = sut.commonUnavailablePorts(orientations: [.west, .east])
 
-        XCTAssertEqual(common, [])
+        #expect(common == [])
     }
 }
 
@@ -256,44 +275,40 @@ extension Tile_PortTets {
     fileprivate func assertPortsForTile(
         _ tile: Tile,
         match expected: Set<EdgePort>,
-        line: UInt = #line
+        sourceLocation: SourceLocation = #_sourceLocation
     ) {
-
         let ports = tile.ports
 
-        XCTAssertEqual(Set(ports), expected, line: line)
+        #expect(Set(ports) == expected, sourceLocation: sourceLocation)
     }
 
     fileprivate func assertPortsForTile(
         kind: Tile.Kind,
         orientation: Tile.Orientation,
         match expected: Set<EdgePort>,
-        line: UInt = #line
+        sourceLocation: SourceLocation = #_sourceLocation
     ) {
-
         let ports = Tile.portsForTile(kind: kind, orientation: orientation)
 
-        XCTAssertEqual(Set(ports), expected, line: line)
+        #expect(Set(ports) == expected, sourceLocation: sourceLocation)
     }
 
     fileprivate func assertTileFromPorts(
         _ ports: Set<EdgePort>,
         matchesKind kind: Tile.Kind,
         orientation: Tile.Orientation,
-        line: UInt = #line
+        sourceLocation: SourceLocation = #_sourceLocation
     ) throws {
+        let tile = try #require(Tile.fromPorts(ports))
 
-        let tile = try XCTUnwrap(Tile.fromPorts(ports))
-
-        XCTAssertEqual(tile.kind, kind, line: line)
-        XCTAssertEqual(tile.orientation, orientation, line: line)
+        #expect(tile.kind == kind, sourceLocation: sourceLocation)
+        #expect(tile.orientation == orientation, sourceLocation: sourceLocation)
     }
 
     fileprivate func assertTileFromPortsIsNil(
         _ ports: Set<EdgePort>,
-        line: UInt = #line
+        sourceLocation: SourceLocation = #_sourceLocation
     ) {
-
-        XCTAssertNil(Tile.fromPorts(ports), line: line)
+        #expect(Tile.fromPorts(ports) == nil, sourceLocation: sourceLocation)
     }
 }

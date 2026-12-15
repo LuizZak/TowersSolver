@@ -1,9 +1,10 @@
-import XCTest
+import Testing
 
 @testable import PatternSolver
 
-class PatternTile_ExtTests: XCTestCase {
-    func testDarkTileRuns() {
+struct PatternTile_ExtTests {
+    @Test
+    func darkTileRuns() {
         // Tiles: (O = dark, ▋ = light, empty = undecided)
         // [ ][O][ ][ ][O][ ][O][O][▋][ ][O][O][ ][O]
         let sut = tiles(
@@ -23,7 +24,7 @@ class PatternTile_ExtTests: XCTestCase {
             .dark
         )
 
-        XCTAssertEqual(sut.darkTileRuns(), [
+        #expect(sut.darkTileRuns() == [
             (1..<2),
             (4..<5),
             (6..<8),
@@ -32,7 +33,8 @@ class PatternTile_ExtTests: XCTestCase {
         ])
     }
 
-    func testAvailableSpaceRuns() {
+    @Test
+    func availableSpaceRuns() {
         // Tiles: (O = dark, ▋ = light, empty = undecided)
         // [ ][O][ ][ ][O][▋][O][O][▋][ ][O][O][ ][O]
         let sut = tiles(
@@ -52,14 +54,15 @@ class PatternTile_ExtTests: XCTestCase {
             .dark
         )
 
-        XCTAssertEqual(sut.availableSpaceRuns(), [
+        #expect(sut.availableSpaceRuns() == [
             (0..<5),
             (6..<8),
             (9..<14),
         ])
     }
 
-    func testNextAvailableSpace() {
+    @Test
+    func nextAvailableSpace() {
         // Tiles: (O = dark, ▋ = light, empty = undecided)
         // [ ][O][ ][ ][O][ ][O][O][▋][ ][O][O][ ][ ]
         let sut = tiles(
@@ -79,33 +82,34 @@ class PatternTile_ExtTests: XCTestCase {
             .undecided
         )
 
-        XCTAssertEqual(
-            sut.nextAvailableSpace(fromIndex: 0),
+        #expect(
+            sut.nextAvailableSpace(fromIndex: 0) ==
             0..<8
         )
-        XCTAssertEqual(
-            sut.nextAvailableSpace(fromIndex: 1),
+        #expect(
+            sut.nextAvailableSpace(fromIndex: 1) ==
             1..<8
         )
-        XCTAssertEqual(
-            sut.nextAvailableSpace(fromIndex: 7),
+        #expect(
+            sut.nextAvailableSpace(fromIndex: 7) ==
             7..<8
         )
-        XCTAssertEqual(
-            sut.nextAvailableSpace(fromIndex: 8),
+        #expect(
+            sut.nextAvailableSpace(fromIndex: 8) ==
             9..<14
         )
-        XCTAssertEqual(
-            sut.nextAvailableSpace(fromIndex: 9),
+        #expect(
+            sut.nextAvailableSpace(fromIndex: 9) ==
             9..<14
         )
-        XCTAssertEqual(
-            sut.nextAvailableSpace(fromIndex: 10),
+        #expect(
+            sut.nextAvailableSpace(fromIndex: 10) ==
             10..<14
         )
     }
 
-    func testAvailableSpaceSurrounding() {
+    @Test
+    func availableSpaceSurrounding() {
         // Tiles: (O = dark, ▋ = light, empty = undecided)
         // [ ][O][ ][ ][O][ ][O][O][▋][ ][O][O][ ][ ]
         let sut = tiles(
@@ -125,30 +129,31 @@ class PatternTile_ExtTests: XCTestCase {
             .undecided
         )
 
-        XCTAssertEqual(
-            sut.availableSpaceSurrounding(index: 0),
+        #expect(
+            sut.availableSpaceSurrounding(index: 0) ==
             0..<8
         )
-        XCTAssertEqual(
-            sut.availableSpaceSurrounding(index: 1),
+        #expect(
+            sut.availableSpaceSurrounding(index: 1) ==
             0..<8
         )
-        XCTAssertEqual(
-            sut.availableSpaceSurrounding(index: 7),
+        #expect(
+            sut.availableSpaceSurrounding(index: 7) ==
             0..<8
         )
-        XCTAssertNil(sut.availableSpaceSurrounding(index: 8))
-        XCTAssertEqual(
-            sut.availableSpaceSurrounding(index: 9),
+        #expect(sut.availableSpaceSurrounding(index: 8) == nil)
+        #expect(
+            sut.availableSpaceSurrounding(index: 9) ==
             9..<14
         )
-        XCTAssertEqual(
-            sut.availableSpaceSurrounding(index: 10),
+        #expect(
+            sut.availableSpaceSurrounding(index: 10) ==
             9..<14
         )
     }
 
-    func testLeftmostEnclosedDarkTileRuns_emptyTileSet() {
+    @Test
+    func leftmostEnclosedDarkTileRuns_emptyTileSet() {
         // Tiles: (O = dark, ▋ = light, empty = undecided)
         // [ ][ ][ ][ ]
         let sut = tiles(
@@ -160,10 +165,11 @@ class PatternTile_ExtTests: XCTestCase {
 
         let result = sut.leftmostEnclosedDarkTileRuns()
 
-        XCTAssertEqual(result, [])
+        #expect(result == [])
     }
 
-    func testLeftmostEnclosedDarkTileRuns_stopOnUnboundedRuns() {
+    @Test
+    func leftmostEnclosedDarkTileRuns_stopOnUnboundedRuns() {
         // Tiles: (O = dark, ▋ = light, empty = undecided)
         // [O][O][▋][O][O][O][▋][O][O][ ]
         let sut = tiles(
@@ -181,13 +187,14 @@ class PatternTile_ExtTests: XCTestCase {
 
         let result = sut.leftmostEnclosedDarkTileRuns()
 
-        XCTAssertEqual(result, [
+        #expect(result == [
             (0..<2),
             (3..<6),
         ])
     }
 
-    func testLeftmostEnclosedDarkTileRuns_stopOnFirstUndecidedTile() {
+    @Test
+    func leftmostEnclosedDarkTileRuns_stopOnFirstUndecidedTile() {
         // Tiles: (O = dark, ▋ = light, empty = undecided)
         // [O][O][▋][ ][▋][O][O][O][▋][O][O][ ]
         let sut = tiles(
@@ -207,12 +214,13 @@ class PatternTile_ExtTests: XCTestCase {
 
         let result = sut.leftmostEnclosedDarkTileRuns()
 
-        XCTAssertEqual(result, [
+        #expect(result == [
             (0..<2),
         ])
     }
 
-    func testLeftmostEnclosedDarkTileRuns_stopOnFirstRunTrailingAnUndecidedTile() {
+    @Test
+    func leftmostEnclosedDarkTileRuns_stopOnFirstRunTrailingAnUndecidedTile() {
         // Tiles: (O = dark, ▋ = light, empty = undecided)
         // [ ][O][O][▋][O][O][O][▋][O][O][ ]
         let sut = tiles(
@@ -231,7 +239,7 @@ class PatternTile_ExtTests: XCTestCase {
 
         let result = sut.leftmostEnclosedDarkTileRuns()
 
-        XCTAssertEqual(result, [])
+        #expect(result == [])
     }
 
     // MARK: - Test utils

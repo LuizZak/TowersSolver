@@ -1,9 +1,10 @@
 import Commons
-import XCTest
+import Testing
 
-class KeyTests: XCTestCase {
-    func testIsEquatable() {
-        XCTAssertEqual(Key<String, Int>(1), Key<String, Int>(1))
-        XCTAssertNotEqual(Key<String, Int>(1), Key<String, Int>(2))
+struct KeyTests {
+    @Test
+    func isEquatable() {
+        #expect(Key<String, Int>(1) == Key<String, Int>(1))
+        #expect(Key<String, Int>(1) != Key<String, Int>(2))
     }
 }

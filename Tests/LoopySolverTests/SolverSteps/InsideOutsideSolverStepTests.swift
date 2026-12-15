@@ -1,23 +1,23 @@
-import XCTest
+import Testing
 
 @testable import LoopySolver
 
-class InsideOutsideSolverStepTests: XCTestCase {
-    var sut: InsideOutsideSolverStep!
-    var delegate: SolverStepDelegate!
+struct InsideOutsideSolverStepTests {
+    var sut: InsideOutsideSolverStep
+    var delegate: SolverStepDelegate
 
-    override func setUp() {
-        super.setUp()
-
+    init() {
         sut = InsideOutsideSolverStep()
         delegate = TestSolverStepDelegate()
     }
 
-    func testIsEphemeral() {
-        XCTAssertFalse(sut.isEphemeral)
+    @Test
+    func isEphemeral() {
+        #expect(!sut.isEphemeral)
     }
 
-    func testApplyToGrid_outsideToInsideEdge() {
+    @Test
+    func applyToGrid_outsideToInsideEdge() {
         // Create a 3x4 square grid with marked edges like so:
         //
         // •───•===•───•
@@ -46,13 +46,14 @@ class InsideOutsideSolverStepTests: XCTestCase {
         let edgeStatesForFace: (Int) -> [Edge.State] = {
             edgesForFace($0).map(result.edgeState(forEdge:))
         }
-        XCTAssertEqual(edgeStatesForFace(4), [.marked, .normal, .disabled, .normal])
-        XCTAssertEqual(edgeStatesForFace(7), [.disabled, .normal, .marked, .normal])
+        #expect(edgeStatesForFace(4) == [.marked, .normal, .disabled, .normal])
+        #expect(edgeStatesForFace(7) == [.disabled, .normal, .marked, .normal])
         let printer = LoopyGridPrinter(squareGridColumns: 3, rows: 4, printFaceIndices: true)
         printer.printGrid(grid: result)
     }
 
-    func testApplyToGrid_insideToInsideEdge() {
+    @Test
+    func applyToGrid_insideToInsideEdge() {
         // Create a 3x4 square grid with marked edges like so:
         //
         // •───•===•───•
@@ -83,13 +84,14 @@ class InsideOutsideSolverStepTests: XCTestCase {
         let edgeStatesForFace: (Int) -> [Edge.State] = {
             edgesForFace($0).map(result.edgeState(forEdge:))
         }
-        XCTAssertEqual(edgeStatesForFace(4), [.disabled, .normal, .disabled, .normal])
-        XCTAssertEqual(edgeStatesForFace(7), [.disabled, .normal, .disabled, .normal])
+        #expect(edgeStatesForFace(4) == [.disabled, .normal, .disabled, .normal])
+        #expect(edgeStatesForFace(7) == [.disabled, .normal, .disabled, .normal])
         let printer = LoopyGridPrinter(squareGridColumns: 3, rows: 4, printFaceIndices: true)
         printer.printGrid(grid: result)
     }
 
-    func testApplyToGrid_markOuterEdgesOfInsideArea() {
+    @Test
+    func applyToGrid_markOuterEdgesOfInsideArea() {
         // Create a 3x4 square grid with marked edges like so:
         //
         // •───•───•───•
@@ -110,12 +112,13 @@ class InsideOutsideSolverStepTests: XCTestCase {
         let edgeStatesForFace: (Int) -> [Edge.State] = {
             edgesForFace($0).map(result.edgeState(forEdge:))
         }
-        XCTAssertEqual(edgeStatesForFace(1), [.marked, .normal, .marked, .normal])
+        #expect(edgeStatesForFace(1) == [.marked, .normal, .marked, .normal])
         let printer = LoopyGridPrinter(squareGridColumns: 3, rows: 1, printFaceIndices: true)
         printer.printGrid(grid: result)
     }
 
-    func testApplyToGrid_disableOuterEdgesOfOutsideGraph() {
+    @Test
+    func applyToGrid_disableOuterEdgesOfOutsideGraph() {
         // Create a 3x4 square grid with marked edges like so:
         //
         // •───•───•───•
@@ -137,12 +140,13 @@ class InsideOutsideSolverStepTests: XCTestCase {
         let edgeStatesForFace: (Int) -> [Edge.State] = {
             edgesForFace($0).map(result.edgeState(forEdge:))
         }
-        XCTAssertEqual(edgeStatesForFace(1), [.disabled, .normal, .marked, .normal])
+        #expect(edgeStatesForFace(1) == [.disabled, .normal, .marked, .normal])
         let printer = LoopyGridPrinter(squareGridColumns: 3, rows: 2, printFaceIndices: true)
         printer.printGrid(grid: result)
     }
 
-    func testApplyToGrid_dontEnclosedSpacesForSingleInsideNetworks() {
+    @Test
+    func applyToGrid_dontEnclosedSpacesForSingleInsideNetworks() {
         // Create a 3x3 square grid with marked edges like so:
         //
         // •───•───•───•
@@ -169,12 +173,13 @@ class InsideOutsideSolverStepTests: XCTestCase {
         let edgeStatesForFace: (Int) -> [Edge.State] = {
             edgesForFace($0).map(result.edgeState(forEdge:))
         }
-        XCTAssertEqual(edgeStatesForFace(1), [.normal, .normal, .normal, .normal])
+        #expect(edgeStatesForFace(1) == [.normal, .normal, .normal, .normal])
         let printer = LoopyGridPrinter(squareGridColumns: 3, rows: 3, printFaceIndices: true)
         printer.printGrid(grid: result)
     }
 
-    func testApplyToGrid_extendEnclosedInsideSpaces() {
+    @Test
+    func applyToGrid_extendEnclosedInsideSpaces() {
         // Create a 3x3 square grid with marked edges like so:
         //
         // •───•───•───•
@@ -201,12 +206,13 @@ class InsideOutsideSolverStepTests: XCTestCase {
         let edgeStatesForFace: (Int) -> [Edge.State] = {
             edgesForFace($0).map(result.edgeState(forEdge:))
         }
-        XCTAssertEqual(edgeStatesForFace(1), [.normal, .normal, .disabled, .normal])
+        #expect(edgeStatesForFace(1) == [.normal, .normal, .disabled, .normal])
         let printer = LoopyGridPrinter(squareGridColumns: 3, rows: 3, printFaceIndices: true)
         printer.printGrid(grid: result)
     }
 
-    func testApplyToGrid_extendEnclosedOutsideSpaces() {
+    @Test
+    func applyToGrid_extendEnclosedOutsideSpaces() {
         // Create a 3x3 square grid with marked edges like so:
         //
         // •───•===•───•
@@ -231,12 +237,13 @@ class InsideOutsideSolverStepTests: XCTestCase {
         let edgeStatesForFace: (FaceReferenceConvertible) -> [Edge.State] = {
             edgesForFace($0).map(result.edgeState(forEdge:))
         }
-        XCTAssertEqual(edgeStatesForFace(gridGen.faceId(atX: 1, y: 1)), [.marked, .marked, .disabled, .marked])
+        #expect(edgeStatesForFace(gridGen.faceId(atX: 1, y: 1)) == [.marked, .marked, .disabled, .marked])
         let printer = LoopyGridPrinter(squareGridColumns: 3, rows: 3, printFaceIndices: true)
         printer.printGrid(grid: result)
     }
 
-    func testApplyToGrid_dontExtendEnclosedSpacesWithOpenEdges() {
+    @Test
+    func applyToGrid_dontExtendEnclosedSpacesWithOpenEdges() {
         // Create a 2x3 square grid with marked edges like so:
         //
         // •===•───•
@@ -263,14 +270,15 @@ class InsideOutsideSolverStepTests: XCTestCase {
         let edgeStatesForFace: (FaceReferenceConvertible) -> [Edge.State] = {
             edgesForFace($0).map(result.edgeState(forEdge:))
         }
-        XCTAssertEqual(edgeStatesForFace(gridGen.faceId(atX: 0, y: 1)), [.marked, .marked, .normal, .disabled])
+        #expect(edgeStatesForFace(gridGen.faceId(atX: 0, y: 1)) == [.marked, .marked, .normal, .disabled])
         let printer = LoopyGridPrinter(squareGridColumns: 2, rows: 3, printFaceIndices: true)
         printer.printGrid(grid: result)
     }
 
     // Following two tests from InvalidLoopClosingDetectionSolverStep
 
-    func testApplyToGrid_extendIncompleteLoop() {
+    @Test
+    func applyToGrid_extendIncompleteLoop() {
         // Test a case where closing a loop would form an invalid loop, so we
         // disable the edge that would close such loop:
         //
@@ -298,18 +306,19 @@ class InsideOutsideSolverStepTests: XCTestCase {
             edgesForFace($0).map(result.edgeState(forEdge:))
         }
         // Left `2`
-        XCTAssertEqual(edgeStatesForFace(0), [.marked, .disabled, .marked, .marked])
+        #expect(edgeStatesForFace(0) == [.marked, .disabled, .marked, .marked])
         // Center left
-        XCTAssertEqual(edgeStatesForFace(1), [.normal, .disabled, .normal, .disabled])
+        #expect(edgeStatesForFace(1) == [.normal, .disabled, .normal, .disabled])
         // Center right
-        XCTAssertEqual(edgeStatesForFace(2), [.marked, .disabled, .marked, .disabled])
+        #expect(edgeStatesForFace(2) == [.marked, .disabled, .marked, .disabled])
         // Right `3`
-        XCTAssertEqual(edgeStatesForFace(3), [.marked, .marked, .marked, .disabled])
+        #expect(edgeStatesForFace(3) == [.marked, .marked, .marked, .disabled])
         let printer = LoopyGridPrinter(squareGridColumns: 4, rows: 1, printFaceIndices: true)
         printer.printGrid(grid: result)
     }
 
-    func testApplyToGrid_dontMarkPotentialEdgeAsDisabled() {
+    @Test
+    func applyToGrid_dontMarkPotentialEdgeAsDisabled() {
         // Test a counter-case where the solver should not disable an edge since
         // closing it doesn't produce dangling line segments on the rest of the
         // solution board.
@@ -333,10 +342,10 @@ class InsideOutsideSolverStepTests: XCTestCase {
             edgesForFace($0).map(result.edgeState(forEdge:))
         }
         // Left
-        XCTAssertEqual(edgeStatesForFace(0), [.normal, .normal, .normal, .normal])
+        #expect(edgeStatesForFace(0) == [.normal, .normal, .normal, .normal])
         // Center
-        XCTAssertEqual(edgeStatesForFace(1), [.marked, .disabled, .marked, .normal])
+        #expect(edgeStatesForFace(1) == [.marked, .disabled, .marked, .normal])
         // Right `3`
-        XCTAssertEqual(edgeStatesForFace(2), [.marked, .marked, .marked, .disabled])
+        #expect(edgeStatesForFace(2) == [.marked, .marked, .marked, .disabled])
     }
 }

@@ -1,15 +1,17 @@
-import XCTest
+import Testing
 
 @testable import PatternSolver
 
-class TileFitterTests: XCTestCase {
-    func testTileListTooSmallForHints_isValid_isFalse() {
+struct TileFitterTests {
+    @Test
+    func tileListTooSmallForHints_isValid_isFalse() {
         let sut = makeSut(hint: [1, 2, 3], tiles: tiles(.undecided))
 
-        XCTAssertFalse(sut.isValid)
+        #expect(!sut.isValid)
     }
 
-    func testPotentialRunIndices() {
+    @Test
+    func potentialRunIndices() {
         // Runs:
         // [O][O]
         // [O][O][O]
@@ -31,14 +33,15 @@ class TileFitterTests: XCTestCase {
             .undecided
         ))
 
-        XCTAssertEqual(sut.potentialRunIndices(forTileAt: 0), [0])
-        XCTAssertEqual(sut.potentialRunIndices(forTileAt: 3), [0, 1])
-        XCTAssertEqual(sut.potentialRunIndices(forTileAt: 8), [1])
-        XCTAssertEqual(sut.potentialRunIndices(forTileAt: 10), [])
-        XCTAssertEqual(sut.potentialRunIndices(forTileAt: 11), [])
+        #expect(sut.potentialRunIndices(forTileAt: 0) == [0])
+        #expect(sut.potentialRunIndices(forTileAt: 3) == [0, 1])
+        #expect(sut.potentialRunIndices(forTileAt: 8) == [1])
+        #expect(sut.potentialRunIndices(forTileAt: 10) == [])
+        #expect(sut.potentialRunIndices(forTileAt: 11) == [])
     }
 
-    func testPotentialRunLengths() {
+    @Test
+    func potentialRunLengths() {
         // Runs:
         // [O][O]
         // [O][O]
@@ -65,15 +68,16 @@ class TileFitterTests: XCTestCase {
             .undecided
         ))
 
-        XCTAssertEqual(sut.potentialRunLengths(forTileAt: 0), [2])
-        XCTAssertEqual(sut.potentialRunLengths(forTileAt: 4), [2])
-        XCTAssertEqual(sut.potentialRunLengths(forTileAt: 7), [2, 3])
-        XCTAssertEqual(sut.potentialRunLengths(forTileAt: 11), [3])
-        XCTAssertEqual(sut.potentialRunLengths(forTileAt: 13), [])
-        XCTAssertEqual(sut.potentialRunLengths(forTileAt: 14), [])
+        #expect(sut.potentialRunLengths(forTileAt: 0) == [2])
+        #expect(sut.potentialRunLengths(forTileAt: 4) == [2])
+        #expect(sut.potentialRunLengths(forTileAt: 7) == [2, 3])
+        #expect(sut.potentialRunLengths(forTileAt: 11) == [3])
+        #expect(sut.potentialRunLengths(forTileAt: 13) == [])
+        #expect(sut.potentialRunLengths(forTileAt: 14) == [])
     }
 
-    func testGuaranteedDarkTilesSurrounding_runPrecedingSeparator() {
+    @Test
+    func guaranteedDarkTilesSurrounding_runPrecedingSeparator() {
         // Runs:
         // [O][O][O][O] (4)
         // [O][O] (2)
@@ -127,21 +131,22 @@ class TileFitterTests: XCTestCase {
             .undecided
         ))
 
-        XCTAssertEqual(
-            sut.guaranteedDarkTilesSurrounding(tileAtIndex: 29),
+        #expect(
+            sut.guaranteedDarkTilesSurrounding(tileAtIndex: 29) ==
             [27, 28, 29]
         )
-        XCTAssertEqual(
-            sut.guaranteedDarkTilesSurrounding(tileAtIndex: 28),
+        #expect(
+            sut.guaranteedDarkTilesSurrounding(tileAtIndex: 28) ==
             [27, 28, 29]
         )
-        XCTAssertEqual(
-            sut.guaranteedDarkTilesSurrounding(tileAtIndex: 26),
+        #expect(
+            sut.guaranteedDarkTilesSurrounding(tileAtIndex: 26) ==
             []
         )
     }
 
-    func testGuaranteedDarkTilesSurrounding_runSucceedingSeparator() {
+    @Test
+    func guaranteedDarkTilesSurrounding_runSucceedingSeparator() {
         // Runs:
         // [O][O][O] (3)
         // [O][O][O] (3)
@@ -195,23 +200,24 @@ class TileFitterTests: XCTestCase {
             .undecided
         ))
 
-        XCTAssertEqual(
-            sut.guaranteedDarkTilesSurrounding(tileAtIndex: 5),
+        #expect(
+            sut.guaranteedDarkTilesSurrounding(tileAtIndex: 5) ==
             [5, 6, 7]
         )
-        XCTAssertEqual(
-            sut.guaranteedDarkTilesSurrounding(tileAtIndex: 6),
+        #expect(
+            sut.guaranteedDarkTilesSurrounding(tileAtIndex: 6) ==
             [5, 6, 7]
         )
-        XCTAssertEqual(
-            sut.guaranteedDarkTilesSurrounding(tileAtIndex: 7),
+        #expect(
+            sut.guaranteedDarkTilesSurrounding(tileAtIndex: 7) ==
             []
         )
     }
 
     // MARK: - fitRunsEarliest
 
-    func testFitRunsEarliest_fullFill_emptyTiles_singleHint() {
+    @Test
+    func fitRunsEarliest_fullFill_emptyTiles_singleHint() {
         // Runs:
         // [O][O]
         //
@@ -227,12 +233,13 @@ class TileFitterTests: XCTestCase {
 
         let result = sut.fitRunsEarliest()
 
-        XCTAssertEqual(result, [
+        #expect(result == [
             (0..<(1 + 1)),
         ])
     }
 
-    func testFitRunsEarliest_partialFill_emptyTiles_singleHint() {
+    @Test
+    func fitRunsEarliest_partialFill_emptyTiles_singleHint() {
         // Runs:
         // [O][O]
         //
@@ -249,12 +256,13 @@ class TileFitterTests: XCTestCase {
 
         let result = sut.fitRunsEarliest()
 
-        XCTAssertEqual(result, [
+        #expect(result == [
             (0..<(1 + 1)),
         ])
     }
 
-    func testFitRunsEarliest_partialFill_existingRun() {
+    @Test
+    func fitRunsEarliest_partialFill_existingRun() {
         // Runs:
         // [O][O]
         //
@@ -271,12 +279,13 @@ class TileFitterTests: XCTestCase {
 
         let result = sut.fitRunsEarliest()
 
-        XCTAssertEqual(result, [
+        #expect(result == [
             (0..<(1 + 1)),
         ])
     }
 
-    func testFitRunsEarliest_partialFill_lastHintFilled_singleHint() {
+    @Test
+    func fitRunsEarliest_partialFill_lastHintFilled_singleHint() {
         // Runs:
         // [O][O]
         //
@@ -295,12 +304,13 @@ class TileFitterTests: XCTestCase {
 
         let result = sut.fitRunsEarliest()
 
-        XCTAssertEqual(result, [
+        #expect(result == [
             (3..<(4 + 1)),
         ])
     }
 
-    func testFitRunsEarliest_trailingRuns() {
+    @Test
+    func fitRunsEarliest_trailingRuns() {
         // Runs:
         // [O][O]
         // [O][O][O][O]
@@ -324,13 +334,14 @@ class TileFitterTests: XCTestCase {
 
         let result = sut.fitRunsEarliest()
 
-        XCTAssertEqual(result, [
+        #expect(result == [
             (0..<(1 + 1)),
             (3..<(6 + 1)),
         ])
     }
 
-    func testFitRunsEarliest_prefilledTiles() {
+    @Test
+    func fitRunsEarliest_prefilledTiles() {
         // Runs:
         // [O][O][O]
         // [O][O][O][O]
@@ -362,14 +373,15 @@ class TileFitterTests: XCTestCase {
 
         let result = sut.fitRunsEarliest()
 
-        XCTAssertEqual(result, [
+        #expect(result == [
             (0..<(2 + 1)),
             (5..<(8 + 1)),
             (11..<(12 + 1)),
         ])
     }
 
-    func testFitRunsEarliest_singleTileFits() {
+    @Test
+    func fitRunsEarliest_singleTileFits() {
         // Runs:
         // [O][O][O][O]
         // [O]
@@ -395,14 +407,15 @@ class TileFitterTests: XCTestCase {
 
         let result = sut.fitRunsEarliest()
 
-        XCTAssertEqual(result, [
+        #expect(result == [
             (0..<(3 + 1)),
             (5..<(5 + 1)),
             (7..<(7 + 1)),
         ])
     }
 
-    func testFitRunsEarliest_undecidedSpaceFit() {
+    @Test
+    func fitRunsEarliest_undecidedSpaceFit() {
         // Runs:
         // [O]
         // [O][O][O][O]
@@ -434,7 +447,7 @@ class TileFitterTests: XCTestCase {
 
         let result = sut.fitRunsEarliest()
 
-        XCTAssertEqual(result, [
+        #expect(result == [
             (0..<(0 + 1)),
             (5..<(9 + 1)),
             (11..<(11 + 1)),
@@ -442,7 +455,8 @@ class TileFitterTests: XCTestCase {
         ])
     }
 
-    func testFitRunsEarliest_rejectZeroRunHint() {
+    @Test
+    func fitRunsEarliest_rejectZeroRunHint() {
         // Runs:
         // [] (0-length)
         //
@@ -458,10 +472,11 @@ class TileFitterTests: XCTestCase {
 
         let result = sut.fitRunsEarliest()
 
-        XCTAssertNil(result)
+        #expect(result == nil)
     }
 
-    func testFitRunsEarliest_rejectRunsExceedingExistingTiles() {
+    @Test
+    func fitRunsEarliest_rejectRunsExceedingExistingTiles() {
         // Runs:
         // [O][O]
         //
@@ -480,10 +495,11 @@ class TileFitterTests: XCTestCase {
 
         let result = sut.fitRunsEarliest()
 
-        XCTAssertNil(result)
+        #expect(result == nil)
     }
 
-    func testFitRunsEarliest_rejectExcessivelyLongRun() {
+    @Test
+    func fitRunsEarliest_rejectExcessivelyLongRun() {
         // Runs:
         // [O][O][O]
         //
@@ -499,12 +515,13 @@ class TileFitterTests: XCTestCase {
 
         let result = sut.fitRunsEarliest()
 
-        XCTAssertNil(result)
+        #expect(result == nil)
     }
 
     // MARK: - fitRunsLatest
 
-    func testFitRunsLatest_fullFill_emptyTiles_singleHint() {
+    @Test
+    func fitRunsLatest_fullFill_emptyTiles_singleHint() {
         // Runs:
         // [O][O]
         //
@@ -520,12 +537,13 @@ class TileFitterTests: XCTestCase {
 
         let result = sut.fitRunsLatest()
 
-        XCTAssertEqual(result, [
+        #expect(result == [
             (0..<(1 + 1)),
         ])
     }
 
-    func testFitRunsLatest_partialFill_emptyTiles_singleHint() {
+    @Test
+    func fitRunsLatest_partialFill_emptyTiles_singleHint() {
         // Runs:
         // [O][O]
         //
@@ -542,12 +560,13 @@ class TileFitterTests: XCTestCase {
 
         let result = sut.fitRunsLatest()
 
-        XCTAssertEqual(result, [
+        #expect(result == [
             (1..<(2 + 1)),
         ])
     }
 
-    func testFitRunsLatest_partialFill_existingRun() {
+    @Test
+    func fitRunsLatest_partialFill_existingRun() {
         // Runs:
         // [O][O]
         //
@@ -564,12 +583,13 @@ class TileFitterTests: XCTestCase {
 
         let result = sut.fitRunsLatest()
 
-        XCTAssertEqual(result, [
+        #expect(result == [
             (0..<(1 + 1)),
         ])
     }
 
-    func testFitRunsLatest_prefilledTiles() {
+    @Test
+    func fitRunsLatest_prefilledTiles() {
         // Runs:
         // [O][O][O]
         // [O][O][O][O]
@@ -601,14 +621,15 @@ class TileFitterTests: XCTestCase {
 
         let result = sut.fitRunsLatest()
 
-        XCTAssertEqual(result, [
+        #expect(result == [
             (1..<(3 + 1)),
             (5..<(8 + 1)),
             (12..<(13 + 1)),
         ])
     }
 
-    func testFitRunsLatest_singleTileFits() {
+    @Test
+    func fitRunsLatest_singleTileFits() {
         // Runs:
         // [O][O][O][O]
         // [O]
@@ -634,14 +655,15 @@ class TileFitterTests: XCTestCase {
 
         let result = sut.fitRunsLatest()
 
-        XCTAssertEqual(result, [
+        #expect(result == [
             (0..<(3 + 1)),
             (5..<(5 + 1)),
             (7..<(7 + 1)),
         ])
     }
 
-    func testFitRunsLatest_undecidedSpaceFit() {
+    @Test
+    func fitRunsLatest_undecidedSpaceFit() {
         // Runs:
         // [O]
         // [O][O][O][O]
@@ -673,7 +695,7 @@ class TileFitterTests: XCTestCase {
 
         let result = sut.fitRunsLatest()
 
-        XCTAssertEqual(result, [
+        #expect(result == [
             (0..<(0 + 1)),
             (5..<(9 + 1)),
             (11..<(11 + 1)),
@@ -681,7 +703,8 @@ class TileFitterTests: XCTestCase {
         ])
     }
 
-    func testFitRunsLatest_finalizeSingleTileRuns() {
+    @Test
+    func fitRunsLatest_finalizeSingleTileRuns() {
         // Runs:
         // [O]
         // [O]
@@ -735,7 +758,7 @@ class TileFitterTests: XCTestCase {
 
         let result = sut.fitRunsLatest()
 
-        XCTAssertEqual(result, [
+        #expect(result == [
             (1..<(1 + 1)),
             (3..<(3 + 1)),
             (12..<(19 + 1)),
@@ -745,7 +768,8 @@ class TileFitterTests: XCTestCase {
         ])
     }
 
-    func testFitRunsLatest_rejectZeroRunHint() {
+    @Test
+    func fitRunsLatest_rejectZeroRunHint() {
         // Runs:
         // [] (0-length)
         //
@@ -761,10 +785,11 @@ class TileFitterTests: XCTestCase {
 
         let result = sut.fitRunsLatest()
 
-        XCTAssertNil(result)
+        #expect(result == nil)
     }
 
-    func testFitRunsLatest_rejectRunsExceedingExistingTiles() {
+    @Test
+    func fitRunsLatest_rejectRunsExceedingExistingTiles() {
         // Runs:
         // [O][O]
         //
@@ -783,10 +808,11 @@ class TileFitterTests: XCTestCase {
 
         let result = sut.fitRunsLatest()
 
-        XCTAssertNil(result)
+        #expect(result == nil)
     }
 
-    func testFitRunsLatest_rejectExcessivelyLongRun() {
+    @Test
+    func fitRunsLatest_rejectExcessivelyLongRun() {
         // Runs:
         // [O][O][O]
         //
@@ -802,10 +828,11 @@ class TileFitterTests: XCTestCase {
 
         let result = sut.fitRunsLatest()
 
-        XCTAssertNil(result)
+        #expect(result == nil)
     }
 
-    func testFitRunsLatest_rejectUnavoidableOverlappingRuns_emptyTiles() {
+    @Test
+    func fitRunsLatest_rejectUnavoidableOverlappingRuns_emptyTiles() {
         // Runs:
         // [O][O]
         // [O][O]
@@ -824,10 +851,11 @@ class TileFitterTests: XCTestCase {
 
         let result = sut.fitRunsLatest()
 
-        XCTAssertNil(result)
+        #expect(result == nil)
     }
 
-    func testFitRunsLatest_rejectUnavoidableOverlappingRuns_prefilledTiles() {
+    @Test
+    func fitRunsLatest_rejectUnavoidableOverlappingRuns_prefilledTiles() {
         // Runs:
         // [O][O]
         // [O][O]
@@ -846,12 +874,13 @@ class TileFitterTests: XCTestCase {
 
         let result = sut.fitRunsLatest()
 
-        XCTAssertNil(result)
+        #expect(result == nil)
     }
 
     // MARK: -
 
-    func testEarliestDarkTile() {
+    @Test
+    func earliestDarkTile() {
         // Runs:
         // [O][O][O]
         // [O][O][O][O]
@@ -880,10 +909,11 @@ class TileFitterTests: XCTestCase {
 
         let result = sut.earliestDarkTile()
 
-        XCTAssertEqual(result, 0)
+        #expect(result == 0)
     }
 
-    func testLatestDarkTile() {
+    @Test
+    func latestDarkTile() {
         // Runs:
         // [O][O][O]
         // [O][O][O][O]
@@ -912,10 +942,11 @@ class TileFitterTests: XCTestCase {
 
         let result = sut.latestDarkTile()
 
-        XCTAssertEqual(result, 13)
+        #expect(result == 13)
     }
 
-    func testOverlappingIntervals_singleTile() {
+    @Test
+    func overlappingIntervals_singleTile() {
         // Runs:
         // [O]
         //
@@ -928,12 +959,13 @@ class TileFitterTests: XCTestCase {
 
         let result = sut.overlappingIntervals()
 
-        XCTAssertEqual(result, [
+        #expect(result == [
             (0..<(0 + 1)),
         ])
     }
 
-    func testOverlappingIntervals_undecidedSpaceFit() {
+    @Test
+    func overlappingIntervals_undecidedSpaceFit() {
         // Runs:
         // [O]
         // [O][O][O][O]
@@ -965,7 +997,7 @@ class TileFitterTests: XCTestCase {
 
         let result = sut.overlappingIntervals()
 
-        XCTAssertEqual(result, [
+        #expect(result == [
             (0..<(0 + 1)),
             (5..<(9 + 1)),
             (11..<(11 + 1)),
@@ -973,7 +1005,8 @@ class TileFitterTests: XCTestCase {
         ])
     }
 
-    func testEarliestAlignedRuns_encompassExistingRuns() {
+    @Test
+    func earliestAlignedRuns_encompassExistingRuns() {
         // Runs:
         // [O][O][O][O][O] (5x)
         // [O][O][O][O][O][O][O][O][O][O][O] (11x)
@@ -1023,14 +1056,15 @@ class TileFitterTests: XCTestCase {
 
         let result = sut.earliestAlignedRuns()
 
-        XCTAssertEqual(result, [
+        #expect(result == [
             (0..<(4 + 1)),
             (6..<(16 + 1)),
             (25..<(29 + 1)),
         ])
     }
 
-    func testLatestAlignedRuns_encompassExistingRuns() {
+    @Test
+    func latestAlignedRuns_encompassExistingRuns() {
         // Runs:
         // [O][O][O][O][O] (5x)
         // [O][O][O][O][O][O][O][O][O][O][O] (11x)
@@ -1080,7 +1114,7 @@ class TileFitterTests: XCTestCase {
 
         let result = sut.latestAlignedRuns()
 
-        XCTAssertEqual(result, [
+        #expect(result == [
             (0..<(4 + 1)),
             (8..<(18 + 1)),
             (25..<(29 + 1)),

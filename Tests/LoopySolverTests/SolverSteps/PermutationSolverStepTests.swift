@@ -1,65 +1,69 @@
-import XCTest
+import Testing
 
 @testable import LoopySolver
 
-class PermutationSolverStepTests: XCTestCase {
-    var sut: PermutationSolverStep!
-    var delegate: SolverStepDelegate!
+struct PermutationSolverStepTests {
+    var sut: PermutationSolverStep
+    var delegate: SolverStepDelegate
 
-    override func setUp() {
-        super.setUp()
-
+    init() {
         sut = PermutationSolverStep()
         delegate = TestSolverStepDelegate()
     }
 
-    func testIsEphemeral() {
-        XCTAssertFalse(sut.isEphemeral)
+    @Test
+    func isEphemeral() {
+        #expect(!sut.isEphemeral)
     }
 
-    func testPermuteSolutionsAsEdges_normalEdges_noHint() {
+    @Test
+    func permuteSolutionsAsEdges_normalEdges_noHint() {
         let grid = LoopySquareGridGen(width: 3, height: 3).generate()
 
         let result = sut.apply(to: grid, delegate)
 
-        XCTAssertEqual(result, grid)
+        #expect(result == grid)
     }
 
-    func testPermuteSolutionsAsEdges_singleSquareGrid() {
+    @Test
+    func permuteSolutionsAsEdges_singleSquareGrid() {
         let grid = LoopySquareGridGen(width: 1, height: 1).generate()
 
         let result = sut.apply(to: grid, delegate)
 
-        XCTAssertEqual(result, grid)
+        #expect(result == grid)
     }
 
-    func testPermuteSolutionsAsEdges_markedEdges_singleSquareGrid() {
+    @Test
+    func permuteSolutionsAsEdges_markedEdges_singleSquareGrid() {
         var grid = LoopySquareGridGen(width: 1, height: 1).generate()
         grid.setEdges(state: .marked, forEdges: [0, 2])
 
         let result = sut.apply(to: grid, delegate)
 
-        XCTAssertEqual(result.edgeStatesForFace(0), [
+        #expect(result.edgeStatesForFace(0) == [
             .marked, .marked, .marked, .marked,
         ])
         let printer = LoopyGridPrinter(squareGridColumns: 1, rows: 1)
         printer.printGrid(grid: grid)
     }
 
-    func testPermuteSolutionsAsEdges_disableEdges_singleSquareGrid() {
+    @Test
+    func permuteSolutionsAsEdges_disableEdges_singleSquareGrid() {
         var grid = LoopySquareGridGen(width: 1, height: 1).generate()
         grid.setEdges(state: .disabled, forEdges: [0, 2])
 
         let result = sut.apply(to: grid, delegate)
 
-        XCTAssertEqual(result.edgeStatesForFace(0), [
+        #expect(result.edgeStatesForFace(0) == [
             .disabled, .disabled, .disabled, .disabled,
         ])
         let printer = LoopyGridPrinter(squareGridColumns: 1, rows: 1)
         printer.printGrid(grid: grid)
     }
 
-    func testPermuteSolutionsAsEdges_markedEdges_noHint() {
+    @Test
+    func permuteSolutionsAsEdges_markedEdges_noHint() {
         let gen = LoopySquareGridGen(width: 3, height: 3)
         let controller = LoopyGridController(grid: gen.generate())
         controller.setEdges(state: .marked, forFace: 4, edgeIndices: [0, 2])
@@ -67,12 +71,13 @@ class PermutationSolverStepTests: XCTestCase {
 
         let result = sut.apply(to: grid, delegate)
 
-        XCTAssertEqual(result.edgeStatesForFace(4), [
+        #expect(result.edgeStatesForFace(4) == [
             .marked, .normal, .marked, .normal,
         ])
     }
 
-    func testPermuteSolutionsAsEdges_disabledEdges_noHint() {
+    @Test
+    func permuteSolutionsAsEdges_disabledEdges_noHint() {
         let gen = LoopySquareGridGen(width: 3, height: 3)
         let controller = LoopyGridController(grid: gen.generate())
         controller.setEdges(state: .disabled, forFace: 4, edgeIndices: [0, 2])
@@ -80,24 +85,26 @@ class PermutationSolverStepTests: XCTestCase {
 
         let result = sut.apply(to: grid, delegate)
 
-        XCTAssertEqual(result.edgeStatesForFace(4), [
+        #expect(result.edgeStatesForFace(4) == [
             .disabled, .normal, .disabled, .normal,
         ])
     }
 
-    func testPermuteSolutionsAsEdges_normalEdges_hinted() {
+    @Test
+    func permuteSolutionsAsEdges_normalEdges_hinted() {
         let gen = LoopySquareGridGen(width: 3, height: 3)
         gen.setHint(x: 1, y: 1, hint: 2)
         let grid = gen.generate()
 
         let result = sut.apply(to: grid, delegate)
 
-        XCTAssertEqual(result.edgeStatesForFace(4), [
+        #expect(result.edgeStatesForFace(4) == [
             .normal, .normal, .normal, .normal,
         ])
     }
 
-    func testPermuteSolutionsAsEdges_markedEdges_hinted() {
+    @Test
+    func permuteSolutionsAsEdges_markedEdges_hinted() {
         let gen = LoopySquareGridGen(width: 3, height: 3)
         gen.setHint(x: 1, y: 1, hint: 2)
         let controller = LoopyGridController(grid: gen.generate())
@@ -106,12 +113,13 @@ class PermutationSolverStepTests: XCTestCase {
 
         let result = sut.apply(to: grid, delegate)
 
-        XCTAssertEqual(result.edgeStatesForFace(4), [
+        #expect(result.edgeStatesForFace(4) == [
             .marked, .normal, .normal, .normal,
         ])
     }
 
-    func testPermuteSolutionsAsEdges_disabledEdges_hinted() {
+    @Test
+    func permuteSolutionsAsEdges_disabledEdges_hinted() {
         let gen = LoopySquareGridGen(width: 3, height: 3)
         gen.setHint(x: 1, y: 1, hint: 2)
         let controller = LoopyGridController(grid: gen.generate())
@@ -120,26 +128,28 @@ class PermutationSolverStepTests: XCTestCase {
 
         let result = sut.apply(to: grid, delegate)
 
-        XCTAssertEqual(result.edgeStatesForFace(4), [
+        #expect(result.edgeStatesForFace(4) == [
             .disabled, .normal, .normal, .normal,
         ])
     }
 
-    func testPermuteSolutionsAsEdges_normalEdges_hinted_0() {
+    @Test
+    func permuteSolutionsAsEdges_normalEdges_hinted_0() {
         let gen = LoopySquareGridGen(width: 1, height: 1)
         gen.setHint(x: 0, y: 0, hint: 0)
         let grid = gen.generate()
 
         let result = sut.apply(to: grid, delegate)
 
-        XCTAssertEqual(result.edgeStatesForFace(0), [
+        #expect(result.edgeStatesForFace(0) == [
             .disabled, .disabled, .disabled, .disabled,
         ])
         let printer = LoopyGridPrinter(squareGridColumns: 1, rows: 1)
         printer.printGrid(grid: grid)
     }
 
-    func testPermuteSolutionsAsEdges_neighborEdgeMarked() {
+    @Test
+    func permuteSolutionsAsEdges_neighborEdgeMarked() {
         let gen = LoopySquareGridGen(width: 3, height: 3)
         let controller = LoopyGridController(grid: gen.generate())
         controller.setEdges(state: .marked, forFace: 5, edgeIndices: [2])
@@ -147,12 +157,13 @@ class PermutationSolverStepTests: XCTestCase {
 
         let result = sut.apply(to: grid, delegate)
 
-        XCTAssertEqual(result.edgeStatesForFace(4), [
+        #expect(result.edgeStatesForFace(4) == [
             .normal, .normal, .normal, .normal,
         ])
     }
 
-    func testPermuteSolutionsAsEdges_edgeFace_honeycomb_mixedStates() {
+    @Test
+    func permuteSolutionsAsEdges_edgeFace_honeycomb_mixedStates() {
         // Target honeycomb grid:
         //
         //    •───•
@@ -179,7 +190,7 @@ class PermutationSolverStepTests: XCTestCase {
 
         let result = sut.apply(to: grid, delegate)
 
-        XCTAssertEqual(result.edgeStatesForFace(2), [
+        #expect(result.edgeStatesForFace(2) == [
             .normal, .normal, .normal, .normal, .marked, .marked,
         ])
         let printer = LoopyGridPrinter(honeycombGridColumns: 2, rows: 3, columnSize: 7, rowSize: 4.5)

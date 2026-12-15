@@ -1,23 +1,23 @@
-import XCTest
+import Testing
 
 @testable import LoopySolver
 
-class ExactEdgeCountSolverStepTests: XCTestCase {
-    var sut: ExactEdgeCountSolverStep!
-    var delegate: SolverStepDelegate!
+struct ExactEdgeCountSolverStepTests {
+    var sut: ExactEdgeCountSolverStep
+    var delegate: SolverStepDelegate
 
-    override func setUp() {
-        super.setUp()
-
+    init() {
         sut = ExactEdgeCountSolverStep()
         delegate = TestSolverStepDelegate()
     }
 
-    func testIsEphemeral() {
-        XCTAssertFalse(sut.isEphemeral)
+    @Test
+    func isEphemeral() {
+        #expect(!sut.isEphemeral)
     }
 
-    func testApplyOnTrivial() {
+    @Test
+    func applyOnTrivial() {
         // Create a simple 2x2 square grid like so:
         //  .   .___.
         //  ._2_!_3_!
@@ -36,18 +36,19 @@ class ExactEdgeCountSolverStepTests: XCTestCase {
             result.edges(forFace: $0).map(result.edgeState(forEdge:))
         }
         // left square
-        XCTAssertEqual(edgeStatesForFace(0)[0], .disabled)
-        XCTAssertEqual(edgeStatesForFace(0)[1], .marked)
-        XCTAssertEqual(edgeStatesForFace(0)[2], .marked)
-        XCTAssertEqual(edgeStatesForFace(0)[3], .disabled)
+        #expect(edgeStatesForFace(0)[0] == .disabled)
+        #expect(edgeStatesForFace(0)[1] == .marked)
+        #expect(edgeStatesForFace(0)[2] == .marked)
+        #expect(edgeStatesForFace(0)[3] == .disabled)
         // right square
-        XCTAssertEqual(edgeStatesForFace(1)[0], .normal)
-        XCTAssertEqual(edgeStatesForFace(1)[1], .normal)
-        XCTAssertEqual(edgeStatesForFace(1)[2], .normal)
-        XCTAssertEqual(edgeStatesForFace(1)[3], .marked)
+        #expect(edgeStatesForFace(1)[0] == .normal)
+        #expect(edgeStatesForFace(1)[1] == .normal)
+        #expect(edgeStatesForFace(1)[2] == .normal)
+        #expect(edgeStatesForFace(1)[3] == .marked)
     }
 
-    func testApplyOnMarkedEdges() {
+    @Test
+    func applyOnMarkedEdges() {
         // Create a simple 2x2 square grid with marked edges like so:
         //  .   .___.
         //  . 2 !_3_!
@@ -67,18 +68,19 @@ class ExactEdgeCountSolverStepTests: XCTestCase {
             result.edges(forFace: $0).map(result.edgeState(forEdge:))
         }
         // left square
-        XCTAssertEqual(edgeStatesForFace(0)[0], .normal)
-        XCTAssertEqual(edgeStatesForFace(0)[1], .disabled)
-        XCTAssertEqual(edgeStatesForFace(0)[2], .normal)
-        XCTAssertEqual(edgeStatesForFace(0)[3], .normal)
+        #expect(edgeStatesForFace(0)[0] == .normal)
+        #expect(edgeStatesForFace(0)[1] == .disabled)
+        #expect(edgeStatesForFace(0)[2] == .normal)
+        #expect(edgeStatesForFace(0)[3] == .normal)
         // right square
-        XCTAssertEqual(edgeStatesForFace(1)[0], .marked)
-        XCTAssertEqual(edgeStatesForFace(1)[1], .marked)
-        XCTAssertEqual(edgeStatesForFace(1)[2], .marked)
-        XCTAssertEqual(edgeStatesForFace(1)[3], .disabled)
+        #expect(edgeStatesForFace(1)[0] == .marked)
+        #expect(edgeStatesForFace(1)[1] == .marked)
+        #expect(edgeStatesForFace(1)[2] == .marked)
+        #expect(edgeStatesForFace(1)[3] == .disabled)
     }
 
-    func testApplyOnSemiMarkedEdges() {
+    @Test
+    func applyOnSemiMarkedEdges() {
         // Create a simple 2x2 square grid with marked edges like so:
         //  .   .___.
         //  . 2 ._3_! <- this right-most edge is marked
@@ -97,14 +99,14 @@ class ExactEdgeCountSolverStepTests: XCTestCase {
             result.edges(forFace: $0).map(result.edgeState(forEdge:))
         }
         // left square
-        XCTAssertEqual(edgeStatesForFace(0)[0], .normal)
-        XCTAssertEqual(edgeStatesForFace(0)[1], .disabled)
-        XCTAssertEqual(edgeStatesForFace(0)[2], .normal)
-        XCTAssertEqual(edgeStatesForFace(0)[3], .normal)
+        #expect(edgeStatesForFace(0)[0] == .normal)
+        #expect(edgeStatesForFace(0)[1] == .disabled)
+        #expect(edgeStatesForFace(0)[2] == .normal)
+        #expect(edgeStatesForFace(0)[3] == .normal)
         // right square
-        XCTAssertEqual(edgeStatesForFace(1)[0], .marked)
-        XCTAssertEqual(edgeStatesForFace(1)[1], .marked)
-        XCTAssertEqual(edgeStatesForFace(1)[2], .marked)
-        XCTAssertEqual(edgeStatesForFace(1)[3], .disabled)
+        #expect(edgeStatesForFace(1)[0] == .marked)
+        #expect(edgeStatesForFace(1)[1] == .marked)
+        #expect(edgeStatesForFace(1)[2] == .marked)
+        #expect(edgeStatesForFace(1)[3] == .disabled)
     }
 }

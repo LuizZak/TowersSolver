@@ -1,9 +1,11 @@
-import XCTest
+import Testing
+import TestCommons
 
 @testable import NetSolver
 
-class Network_PerformanceTests: XCTestCase {
-    func testSplitNetwork_unsolvedGrid_performance() {
+struct Network_PerformanceTests {
+    @Test
+    func splitNetwork_unsolvedGrid_performance() {
         let grid = TestGridBuilder(columns: 30, rows: 30)
             .fromGameID(
                 """
@@ -27,12 +29,13 @@ class Network_PerformanceTests: XCTestCase {
             .build()
         let sut = Network.fromGrid(grid)
 
-        doMeasure {
+        measure {
             _ = sut.splitNetwork(onGrid: grid)
         }
     }
 
-    func testSplitNetwork_solvedGrid_performance() {
+    @Test
+    func splitNetwork_solvedGrid_performance() {
         let grid = TestGridBuilder(columns: 30, rows: 30)
             .fromGameID(
                 """
@@ -56,12 +59,13 @@ class Network_PerformanceTests: XCTestCase {
             .build()
         let sut = Network.fromGrid(grid)
 
-        doMeasure {
+        measure {
             _ = sut.splitNetwork(onGrid: grid)
         }
     }
 
-    func testFromLockedTiles_performance() {
+    @Test
+    func fromLockedTiles_performance() {
         let grid = TestGridBuilder(columns: 30, rows: 30)
             .fromGameID(
                 """
@@ -85,12 +89,13 @@ class Network_PerformanceTests: XCTestCase {
             .setAllTilesLocked(true)
             .build()
 
-        doMeasure {
+        measure {
             _ = Network.fromLockedTiles(onGrid: grid)
         }
     }
 
-    func testHasLoops_unsolvedGrid_performance() {
+    @Test
+    func hasLoops_unsolvedGrid_performance() {
         let grid = TestGridBuilder(columns: 30, rows: 30)
             .fromGameID(
                 """
@@ -114,12 +119,13 @@ class Network_PerformanceTests: XCTestCase {
             .build()
         let sut = Network.fromGrid(grid)
 
-        doMeasure {
+        measure {
             _ = sut.hasLoops(onGrid: grid)
         }
     }
 
-    func testHasLoops_solvedGrid_performance() {
+    @Test
+    func hasLoops_solvedGrid_performance() {
         let grid = TestGridBuilder(columns: 30, rows: 30)
             .fromGameID(
                 """
@@ -143,12 +149,13 @@ class Network_PerformanceTests: XCTestCase {
             .build()
         let sut = Network.fromGrid(grid)
 
-        doMeasure {
+        measure {
             _ = sut.hasLoops(onGrid: grid)
         }
     }
 
-    func testHasLoops_largeLoop_performance() {
+    @Test
+    func hasLoops_largeLoop_performance() {
         let grid = TestGridBuilder(columns: 30, rows: 30)
             .fromGameID(
                 """
@@ -188,7 +195,7 @@ class Network_PerformanceTests: XCTestCase {
             .build()
         let sut = Network.fromGrid(grid)
 
-        doMeasure {
+        measure {
             _ = sut.hasLoops(onGrid: grid)
         }
     }

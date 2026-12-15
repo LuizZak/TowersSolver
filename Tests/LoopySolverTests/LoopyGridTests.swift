@@ -1,88 +1,94 @@
 import Geometry
-import XCTest
+import Testing
 
 @testable import LoopySolver
 
-class LoopyGridTests: XCTestCase {
+struct LoopyGridTests {
     var grid: LoopyGrid!
     var width: Int = 5
     var height: Int = 6
 
-    override func setUp() {
-        super.setUp()
-
+    init() {
         grid = LoopyGrid()
     }
 
-    func testIsConsistent() {
+    @Test
+    mutating func isConsistent() {
         let gen = LoopySquareGridGen(width: 3, height: 3)
         gen.setHint(x: 4, y: 0, hint: 2)
         let controller = LoopyGridController(grid: gen.generate())
         controller.setEdges(state: .marked, forFace: 4, edgeIndices: [0, 2])
 
-        XCTAssertTrue(controller.grid.isConsistent)
+        #expect(controller.grid.isConsistent)
 
         controller.setEdges(state: .marked, forFace: 4, edgeIndices: [1])
 
-        XCTAssertFalse(controller.grid.isConsistent)
+        #expect(!controller.grid.isConsistent)
     }
 
-    func testIsConsistent_disabledEdgeCountOnHintedFace() {
+    @Test
+    mutating func isConsistent_disabledEdgeCountOnHintedFace() {
         let gen = LoopySquareGridGen(width: 3, height: 3)
         gen.setHint(x: 4, y: 0, hint: 2)
         let controller = LoopyGridController(grid: gen.generate())
         controller.setEdges(state: .disabled, forFace: 4, edgeIndices: [0])
 
-        XCTAssertTrue(controller.grid.isConsistent)
+        #expect(controller.grid.isConsistent)
 
         controller.setEdges(state: .disabled, forFace: 4, edgeIndices: [1])
 
-        XCTAssertTrue(controller.grid.isConsistent)
+        #expect(controller.grid.isConsistent)
 
         controller.setEdges(state: .disabled, forFace: 4, edgeIndices: [2])
 
-        XCTAssertFalse(controller.grid.isConsistent)
+        #expect(!controller.grid.isConsistent)
     }
 
-    func testAddVertex() {
+    @Test
+    mutating func addVertex() {
         grid.addVertex(Vertex(x: 0, y: 1))
 
-        XCTAssertEqual(grid.vertices.count, 1)
-        XCTAssertEqual(grid.vertices.first, Vertex(x: 0, y: 1))
+        #expect(grid.vertices.count == 1)
+        #expect(grid.vertices.first == Vertex(x: 0, y: 1))
     }
 
-    func testAddOrGetVertexAtXYFloat() {
-        XCTAssertEqual(grid.addOrGetVertex(x: 0.0, y: 0.0), 0)
-        XCTAssertEqual(grid.addOrGetVertex(x: 1.0, y: 0.0), 1)
-        XCTAssertEqual(grid.addOrGetVertex(x: 0.0, y: 0.0), 0)
+    @Test
+    mutating func addOrGetVertexAtXYFloat() {
+        #expect(grid.addOrGetVertex(x: 0.0, y: 0.0) == 0)
+        #expect(grid.addOrGetVertex(x: 1.0, y: 0.0) == 1)
+        #expect(grid.addOrGetVertex(x: 0.0, y: 0.0) == 0)
 
-        XCTAssertEqual(grid.vertices.count, 2)
+        #expect(grid.vertices.count == 2)
     }
 
-    func testAddOrGetVertexAtXYInt() {
-        XCTAssertEqual(grid.addOrGetVertex(x: 0, y: 0), 0)
-        XCTAssertEqual(grid.addOrGetVertex(x: 1, y: 0), 1)
-        XCTAssertEqual(grid.addOrGetVertex(x: 0, y: 0), 0)
+    @Test
+    mutating func addOrGetVertexAtXYInt() {
+        #expect(grid.addOrGetVertex(x: 0, y: 0) == 0)
+        #expect(grid.addOrGetVertex(x: 1, y: 0) == 1)
+        #expect(grid.addOrGetVertex(x: 0, y: 0) == 0)
 
-        XCTAssertEqual(grid.vertices.count, 2)
+        #expect(grid.vertices.count == 2)
     }
 
-    func testAddOrGetVertex() {
-        XCTAssertEqual(grid.addOrGetVertex(Vertex(x: 0, y: 0)), 0)
-        XCTAssertEqual(grid.addOrGetVertex(Vertex(x: 1, y: 0)), 1)
-        XCTAssertEqual(grid.addOrGetVertex(Vertex(x: 0, y: 0)), 0)
+    @Test
+    mutating func addOrGetVertex() {
+        #expect(grid.addOrGetVertex(Vertex(x: 0, y: 0)) == 0)
+        #expect(grid.addOrGetVertex(Vertex(x: 1, y: 0)) == 1)
+        #expect(grid.addOrGetVertex(Vertex(x: 0, y: 0)) == 0)
 
-        XCTAssertEqual(grid.vertices.count, 2)
+        #expect(grid.vertices.count == 2)
     }
 
-    func testVertexIndex() {
+    @Test
+    mutating func vertexIndex() {
         grid.addVertex(Vertex(x: 0, y: 1))
 
-        XCTAssertEqual(grid.vertexIndex(x: 0, y: 1), 0)
-        XCTAssertNil(grid.vertexIndex(x: 1, y: 1))
+        #expect(grid.vertexIndex(x: 0, y: 1) == 0)
+        #expect(grid.vertexIndex(x: 1, y: 1) == nil)
     }
 
-    func testAddFace() {
+    @Test
+    mutating func addFace() {
         grid.addVertex(Vertex(x: 0, y: 0))
         grid.addVertex(Vertex(x: 1, y: 0))
         grid.addVertex(Vertex(x: 1, y: 1))
@@ -90,13 +96,14 @@ class LoopyGridTests: XCTestCase {
 
         let faceId = grid.createFace(withVertexIndices: [0, 1, 2, 3], hint: 1)
 
-        XCTAssertEqual(faceId.value, 0)
-        XCTAssertEqual(grid.faces.count, 1)
-        XCTAssertEqual(grid.hintForFace(faceId), 1)
-        XCTAssertEqual(grid.faces[0].localToGlobalEdges.map { $0.value }, [0, 1, 2, 3])
+        #expect(faceId.value == 0)
+        #expect(grid.faces.count == 1)
+        #expect(grid.hintForFace(faceId) == 1)
+        #expect(grid.faces[0].localToGlobalEdges.map { $0.value } == [0, 1, 2, 3])
     }
 
-    func testAddFaceCorrectlySetupEdges() {
+    @Test
+    mutating func addFaceCorrectlySetupEdges() {
         grid.addVertex(Vertex(x: 0, y: 0))  // 0
         grid.addVertex(Vertex(x: 1, y: 0))  // 1
         grid.addVertex(Vertex(x: 2, y: 0))  // 2
@@ -107,17 +114,18 @@ class LoopyGridTests: XCTestCase {
         grid.createFace(withVertexIndices: [0, 1, 4, 3], hint: nil)
         grid.createFace(withVertexIndices: [1, 2, 5, 4], hint: nil)
 
-        XCTAssertEqual(grid.edges.count, 7)
-        XCTAssertEqual(grid.edges[0], Edge(start: 0, end: 1))
-        XCTAssertEqual(grid.edges[1], Edge(start: 1, end: 4))
-        XCTAssertEqual(grid.edges[2], Edge(start: 4, end: 3))
-        XCTAssertEqual(grid.edges[3], Edge(start: 3, end: 0))
-        XCTAssertEqual(grid.edges[4], Edge(start: 1, end: 2))
-        XCTAssertEqual(grid.edges[5], Edge(start: 2, end: 5))
-        XCTAssertEqual(grid.edges[6], Edge(start: 4, end: 5))
+        #expect(grid.edges.count == 7)
+        #expect(grid.edges[0] == Edge(start: 0, end: 1))
+        #expect(grid.edges[1] == Edge(start: 1, end: 4))
+        #expect(grid.edges[2] == Edge(start: 4, end: 3))
+        #expect(grid.edges[3] == Edge(start: 3, end: 0))
+        #expect(grid.edges[4] == Edge(start: 1, end: 2))
+        #expect(grid.edges[5] == Edge(start: 2, end: 5))
+        #expect(grid.edges[6] == Edge(start: 4, end: 5))
     }
 
-    func testAddFaceDoesntDuplicateEdges() {
+    @Test
+    mutating func addFaceDoesntDuplicateEdges() {
         // Create two triangle faces forming a box
         grid.addVertex(Vertex(x: 0, y: 0))
         grid.addVertex(Vertex(x: 1, y: 0))
@@ -126,15 +134,16 @@ class LoopyGridTests: XCTestCase {
         grid.createFace(withVertexIndices: [0, 1, 2], hint: nil)
         grid.createFace(withVertexIndices: [2, 3, 0], hint: nil)
 
-        XCTAssertEqual(grid.edges.count, 5)
-        XCTAssertEqual(grid.edges[0], Edge(start: 0, end: 1))
-        XCTAssertEqual(grid.edges[1], Edge(start: 1, end: 2))
-        XCTAssertEqual(grid.edges[2], Edge(start: 2, end: 0))
-        XCTAssertEqual(grid.edges[3], Edge(start: 2, end: 3))
-        XCTAssertEqual(grid.edges[4], Edge(start: 3, end: 0))
+        #expect(grid.edges.count == 5)
+        #expect(grid.edges[0] == Edge(start: 0, end: 1))
+        #expect(grid.edges[1] == Edge(start: 1, end: 2))
+        #expect(grid.edges[2] == Edge(start: 2, end: 0))
+        #expect(grid.edges[3] == Edge(start: 2, end: 3))
+        #expect(grid.edges[4] == Edge(start: 3, end: 0))
     }
 
-    func testFacesSharingVertex() {
+    @Test
+    mutating func facesSharingVertex() {
         // Create two triangle faces forming a box
         grid.addVertex(Vertex(x: 0, y: 0))
         grid.addVertex(Vertex(x: 1, y: 0))
@@ -143,40 +152,44 @@ class LoopyGridTests: XCTestCase {
         let face1 = grid.createFace(withVertexIndices: [0, 1, 2], hint: nil)
         let face2 = grid.createFace(withVertexIndices: [2, 3, 0], hint: nil)
 
-        XCTAssertEqual(grid.facesSharing(vertexIndex: 0), [face1, face2])
-        XCTAssertEqual(grid.facesSharing(vertexIndex: 1), [face1])
-        XCTAssertEqual(grid.facesSharing(vertexIndex: 3), [face2])
-        XCTAssertEqual(grid.faces[0].localToGlobalEdges.map { $0.value }, [0, 1, 2])
-        XCTAssertEqual(grid.faces[1].localToGlobalEdges.map { $0.value }, [3, 4, 2])
+        #expect(grid.facesSharing(vertexIndex: 0) == [face1, face2])
+        #expect(grid.facesSharing(vertexIndex: 1) == [face1])
+        #expect(grid.facesSharing(vertexIndex: 3) == [face2])
+        #expect(grid.faces[0].localToGlobalEdges.map { $0.value } == [0, 1, 2])
+        #expect(grid.faces[1].localToGlobalEdges.map { $0.value } == [3, 4, 2])
     }
 
-    func testIsFaceSolved() {
+    @Test
+    mutating func isFaceSolved() {
         grid = LoopySquareGridGen(width: 2, height: 2).generate()
         grid.withFace(0) { $0.hint = 2 }
         grid.withFace(1) { $0.hint = 2 }
         grid.withEdge(0) { $0.state = .marked }
         grid.withEdge(1) { $0.state = .marked }
 
-        XCTAssert(grid.isFaceSolved(0))
-        XCTAssertFalse(grid.isFaceSolved(1))
-        XCTAssert(grid.isFaceSolved(2))
-        XCTAssert(grid.isFaceSolved(3))
+        #expect(grid.isFaceSolved(0))
+        #expect(!grid.isFaceSolved(1))
+        #expect(grid.isFaceSolved(2))
+        #expect(grid.isFaceSolved(3))
     }
 
-    func testFaceIsSolvedIsTrueForNonHintedFaces() {
+    @Test
+    mutating func faceIsSolvedIsTrueForNonHintedFaces() {
         grid = LoopySquareGridGen(width: 1, height: 1).generate()
 
-        XCTAssert(grid.isFaceSolved(0))
+        #expect(grid.isFaceSolved(0))
     }
 
-    func testFaceIsSolvedIsFalseForHintedFacesThatAreEmpty() {
+    @Test
+    mutating func faceIsSolvedIsFalseForHintedFacesThatAreEmpty() {
         grid = LoopySquareGridGen(width: 1, height: 1).generate()
         grid.withFace(0) { $0.hint = 2 }
 
-        XCTAssertFalse(grid.isFaceSolved(0))
+        #expect(!grid.isFaceSolved(0))
     }
 
-    func testEdgesConnectedTo() {
+    @Test
+    mutating func edgesConnectedTo() {
         // Create two triangle faces forming a box
         grid.addVertex(Vertex(x: 0, y: 0))
         grid.addVertex(Vertex(x: 1, y: 0))
@@ -185,53 +198,58 @@ class LoopyGridTests: XCTestCase {
         grid.createFace(withVertexIndices: [0, 1, 2], hint: nil)
         grid.createFace(withVertexIndices: [2, 3, 0], hint: nil)
 
-        XCTAssertEqual(grid.edgesConnected(to: 0), [1, 2, 4])
-        XCTAssertEqual(grid.edgesConnected(to: 1), [0, 2, 3])
-        XCTAssertEqual(grid.edgesConnected(to: 2), [1, 0, 3, 4])
-        XCTAssertEqual(grid.edgesConnected(to: 3), [1, 2, 4])
-        XCTAssertEqual(grid.edgesConnected(to: 4), [3, 0, 2])
+        #expect(grid.edgesConnected(to: 0) == [1, 2, 4])
+        #expect(grid.edgesConnected(to: 1) == [0, 2, 3])
+        #expect(grid.edgesConnected(to: 2) == [1, 0, 3, 4])
+        #expect(grid.edgesConnected(to: 3) == [1, 2, 4])
+        #expect(grid.edgesConnected(to: 4) == [3, 0, 2])
     }
 
-    func testNonSharedEdges() {
+    @Test
+    mutating func nonSharedEdges() {
         grid = LoopySquareGridGen(width: 3, height: 3).generate()
 
         // Center face shares all edges with all connecting faces
-        XCTAssert(grid.nonSharedEdges(forFace: 4).isEmpty)
+        #expect(grid.nonSharedEdges(forFace: 4).isEmpty)
         // Corner faces share only two edges
-        XCTAssertEqual(grid.nonSharedEdges(forFace: 0), [0, 3])
+        #expect(grid.nonSharedEdges(forFace: 0) == [0, 3])
         // Lateral faces share three edges with neighboring faces
-        XCTAssertEqual(grid.nonSharedEdges(forFace: 1), [4])
+        #expect(grid.nonSharedEdges(forFace: 1) == [4])
     }
 
-    func testFacesConnectedTo() {
+    @Test
+    mutating func facesConnectedTo() {
         grid = LoopySquareGridGen(width: 3, height: 3).generate()
         grid.setEdges(state: .disabled, forFace: 0)
         grid.setEdges(state: .marked, forFace: 3)
 
-        XCTAssertEqual(grid.facesConnectedTo(0), [1])
+        #expect(grid.facesConnectedTo(0) == [1])
     }
 
-    func testFacesDisconnectedTo() {
+    @Test
+    mutating func facesDisconnectedTo() {
         grid = LoopySquareGridGen(width: 3, height: 3).generate()
         grid.setEdges(state: .disabled, forFace: 0)
         grid.setEdges(state: .marked, forFace: 3)
 
-        XCTAssertEqual(grid.facesDisconnectedTo(0), [3])
+        #expect(grid.facesDisconnectedTo(0) == [3])
     }
 
-    func testNetworkForFace() {
+    @Test
+    mutating func networkForFace() {
         grid = LoopySquareGridGen(width: 5, height: 2).generate()
         grid.setEdges(state: .disabled, forFace: 0)
         grid.setEdges(state: .disabled, forFace: 1)
         grid.setEdges(state: .disabled, forFace: 4)
         grid.setEdges(state: .marked, forFace: 5)
 
-        XCTAssertEqual(grid.networkForFace(0).faces.sorted(by: { $0.value < $1.value }), [
+        #expect(grid.networkForFace(0).faces.sorted(by: { $0.value < $1.value }) == [
             0, 1, 2, 6
         ])
     }
 
-    func testNeighboringNetworksOf() {
+    @Test
+    mutating func neighboringNetworksOf() {
         grid = LoopySquareGridGen(width: 5, height: 2).generate()
         grid.setEdges(state: .disabled, forFace: 0)
         grid.setEdges(state: .disabled, forFace: 1)
@@ -241,7 +259,7 @@ class LoopyGridTests: XCTestCase {
 
         let result = grid.neighboringNetworksFor([0, 1, 2, 6])
 
-        XCTAssertEqual(Set(result.map(\.faces)), [
+        #expect(Set(result.map(\.faces)) == [
             [5],
             [3, 4, 9],
         ])
@@ -249,7 +267,8 @@ class LoopyGridTests: XCTestCase {
         printer.printGrid(grid: grid)
     }
 
-    func testPermuteSolutionsAsEdges_normalEdges_noHint() {
+    @Test
+    mutating func permuteSolutionsAsEdges_normalEdges_noHint() {
         grid = LoopySquareGridGen(width: 3, height: 3).generate()
 
         let result = grid.permuteSolutionsAsEdges(forFace: 4)
@@ -274,7 +293,8 @@ class LoopyGridTests: XCTestCase {
         ])
     }
 
-    func testPermuteSolutionsAsEdges_singleSquareGrid() {
+    @Test
+    mutating func permuteSolutionsAsEdges_singleSquareGrid() {
         grid = LoopySquareGridGen(width: 1, height: 1).generate()
 
         let result = grid.permuteSolutionsAsEdges(forFace: 0)
@@ -285,7 +305,8 @@ class LoopyGridTests: XCTestCase {
         ])
     }
 
-    func testPermuteSolutionsAsEdges_markedEdges_singleSquareGrid() {
+    @Test
+    mutating func permuteSolutionsAsEdges_markedEdges_singleSquareGrid() {
         grid = LoopySquareGridGen(width: 1, height: 1).generate()
         grid.setEdges(state: .marked, forEdges: [0, 2])
 
@@ -296,7 +317,8 @@ class LoopyGridTests: XCTestCase {
         ])
     }
 
-    func testPermuteSolutionsAsEdges_disableEdges_singleSquareGrid() {
+    @Test
+    mutating func permuteSolutionsAsEdges_disableEdges_singleSquareGrid() {
         grid = LoopySquareGridGen(width: 1, height: 1).generate()
         grid.setEdges(state: .disabled, forEdges: [0, 2])
 
@@ -307,7 +329,8 @@ class LoopyGridTests: XCTestCase {
         ])
     }
 
-    func testPermuteSolutionsAsEdges_markedEdges_noHint() {
+    @Test
+    mutating func permuteSolutionsAsEdges_markedEdges_noHint() {
         let gen = LoopySquareGridGen(width: 3, height: 3)
         let controller = LoopyGridController(grid: gen.generate())
         controller.setEdges(state: .marked, forFace: 4, edgeIndices: [0, 2])
@@ -323,7 +346,8 @@ class LoopyGridTests: XCTestCase {
         ])
     }
 
-    func testPermuteSolutionsAsEdges_disabledEdges_noHint() {
+    @Test
+    mutating func permuteSolutionsAsEdges_disabledEdges_noHint() {
         let gen = LoopySquareGridGen(width: 3, height: 3)
         let controller = LoopyGridController(grid: gen.generate())
         controller.setEdges(state: .disabled, forFace: 4, edgeIndices: [0, 2])
@@ -339,7 +363,8 @@ class LoopyGridTests: XCTestCase {
         ])
     }
 
-    func testPermuteSolutionsAsEdges_normalEdges_hinted() {
+    @Test
+    mutating func permuteSolutionsAsEdges_normalEdges_hinted() {
         let gen = LoopySquareGridGen(width: 3, height: 3)
         gen.setHint(x: 1, y: 1, hint: 2)
         grid = gen.generate()
@@ -356,7 +381,8 @@ class LoopyGridTests: XCTestCase {
         ])
     }
 
-    func testPermuteSolutionsAsEdges_markedEdges_hinted() {
+    @Test
+    mutating func permuteSolutionsAsEdges_markedEdges_hinted() {
         let gen = LoopySquareGridGen(width: 3, height: 3)
         gen.setHint(x: 1, y: 1, hint: 2)
         let controller = LoopyGridController(grid: gen.generate())
@@ -372,7 +398,8 @@ class LoopyGridTests: XCTestCase {
         ])
     }
 
-    func testPermuteSolutionsAsEdges_disabledEdges_hinted() {
+    @Test
+    mutating func permuteSolutionsAsEdges_disabledEdges_hinted() {
         let gen = LoopySquareGridGen(width: 3, height: 3)
         gen.setHint(x: 1, y: 1, hint: 2)
         let controller = LoopyGridController(grid: gen.generate())
@@ -388,7 +415,8 @@ class LoopyGridTests: XCTestCase {
         ])
     }
 
-    func testPermuteSolutionsAsEdges_normalEdges_hinted_0() {
+    @Test
+    mutating func permuteSolutionsAsEdges_normalEdges_hinted_0() {
         let gen = LoopySquareGridGen(width: 1, height: 1)
         gen.setHint(x: 0, y: 0, hint: 0)
         grid = gen.generate()
@@ -400,7 +428,8 @@ class LoopyGridTests: XCTestCase {
         ])
     }
 
-    func testPermuteSolutionsAsEdges_neighborEdgeMarked() {
+    @Test
+    mutating func permuteSolutionsAsEdges_neighborEdgeMarked() {
         let gen = LoopySquareGridGen(width: 3, height: 3)
         let controller = LoopyGridController(grid: gen.generate())
         controller.setEdges(state: .marked, forFace: 5, edgeIndices: [2])
@@ -424,7 +453,8 @@ class LoopyGridTests: XCTestCase {
         ])
     }
 
-    func testPermuteSolutionsAsEdges_edgeFace_honeycomb_mixedStates() {
+    @Test
+    mutating func permuteSolutionsAsEdges_edgeFace_honeycomb_mixedStates() {
         // Target honeycomb grid:
         //
         //    •───•
@@ -465,7 +495,7 @@ class LoopyGridTests: XCTestCase {
 private func assertPermutations<E: Comparable>(
     _ input: some Sequence<Set<E>>,
     match expected: [[E]],
-    line: UInt = #line
+    sourceLocation: SourceLocation = #_sourceLocation
 ) {
     // Pre-sort objects
     let sortedInput = input
@@ -482,5 +512,5 @@ private func assertPermutations<E: Comparable>(
             $0.lexicographicallyPrecedes($1)
         })
 
-    XCTAssertEqual(sortedInput, sortedExpected, line: line)
+    #expect(sortedInput == sortedExpected, sourceLocation: sourceLocation)
 }

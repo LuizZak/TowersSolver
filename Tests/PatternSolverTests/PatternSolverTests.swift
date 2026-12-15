@@ -1,16 +1,17 @@
-import XCTest
+import Testing
 import Console
 
 @testable import PatternSolver
 
-class PatternSolverTests: XCTestCase {
-    func testSolve_5x5() throws {
+struct PatternSolverTests {
+    @Test
+    func solve_5x5() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/pattern.html#5x5:1/2/1.1/2.2/2.2/4/1.2/1/2/3
         let gen = try PatternGridGenerator(gameId: "5x5:1/2/1.1/2.2/2.2/4/1.2/1/2/3")
         let sut = PatternSolver(grid: gen.grid)
 
-        XCTAssertEqual(sut.solve(), .solved)
+        #expect(sut.solve() == .solved)
 
         assertStatesMatch(sut.grid, [
             0b01111,
@@ -23,7 +24,8 @@ class PatternSolverTests: XCTestCase {
         printGrid(sut.grid)
     }
 
-    func testSolve_10x10() throws {
+    @Test
+    func solve_10x10() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/pattern.html#10x10:5/5/4/4.5/3.3.1/1.3/2.2/6/2.1.1/2/5.4/5.4/5.1/4.1.1/2.2/6/3/3/1/2.1
         let gen = try PatternGridGenerator(gameId: """
@@ -32,7 +34,7 @@ class PatternSolverTests: XCTestCase {
             """)
         let sut = PatternSolver(grid: gen.grid)
 
-        XCTAssertEqual(sut.solve(), .solved)
+        #expect(sut.solve() == .solved)
 
         assertStatesMatch(sut.grid, [
             0b11111_01111,
@@ -51,7 +53,8 @@ class PatternSolverTests: XCTestCase {
         printGrid(sut.grid)
     }
 
-    func testSolve_15x15() throws {
+    @Test
+    func solve_15x15() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/pattern.html#15x15:3.6/6/1.1.1.3/1.5.1.2/10.3/9.3/6.3/9.2/4.1.1/3.4/1.4/1.5/1.1.1/1.2.2/3.2/1.5/1.6.3/1.6/7.1/5/6/3.1.2/4.1.2/3.1.2.1/5.3/2.3.2/2.2.7/3.3.1/8.1/4.3.1
 
@@ -62,7 +65,7 @@ class PatternSolverTests: XCTestCase {
             """)
         let sut = PatternSolver(grid: gen.grid)
 
-        XCTAssertEqual(sut.solve(), .solved)
+        #expect(sut.solve() == .solved)
 
         assertStatesMatch(sut.grid, [
             //
@@ -88,7 +91,8 @@ class PatternSolverTests: XCTestCase {
         printGrid(sut.grid)
     }
 
-    func testSolve_15x20() throws {
+    @Test
+    func solve_15x20() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/pattern.html#15x20:3.1/3.1.2/1.4.3/1.4.4/1.3.4.4/1.4.3.4/2.4.4.3/3.5.2.3/3.8.6/11.1.1/11.3/11.1/2.1.1/3.2.3/1.1.3/2.9.2/2.6.1/2.5.2/3/1.1.4/3.6/10/7/7/5.2/2.8/3.1.2/6.2/5/5/4/3.1/7.1/8.1/11
 
@@ -98,7 +102,7 @@ class PatternSolverTests: XCTestCase {
 
         let sut = PatternSolver(grid: gen.grid)
 
-        XCTAssertEqual(sut.solve(), .solved)
+        #expect(sut.solve() == .solved)
 
         assertStatesMatch(sut.grid, [
             //
@@ -130,7 +134,8 @@ class PatternSolverTests: XCTestCase {
         printGrid(sut.grid)
     }
 
-    func testSolve_25x25() throws {
+    @Test
+    func solve_25x25() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/pattern.html#25x25:1.3.1/2.2.1.1/1.3.1.1.2/2.4.4.1.3.2/2.3.2.3/2.4.6.1/6.3.2/2.6.1.1/2.1.3.5.1/1.1.8/13/3.9/15/1.7.6/1.1.4.3.1/2.4.3.1/1.3.3.2/1.3.3.2.1/1.1.7.2/1.1.12.2/1.1.11.3/6.4.3/2.1.12.5/12.5.4/12.5.4/10.3/1.6.1.1.3/1.3.1.2/2.2.2/3.1.3/4.3.1.1.2/4.3.3/3.1.4.8/4.8.4/1.2.1.6.6/1.1.1.2.1.1.3.6/3.6.2.6/5.3.4/3.3.4.3.3/3.4.7.3/1.1.12.3/17/1.6.7/1.2.6.5/4.8.6/3.2.1.1.1/4/5/2.1.7/2.2.7.2
 
@@ -145,7 +150,7 @@ class PatternSolverTests: XCTestCase {
 
         let sut = PatternSolver(grid: gen.grid)
 
-        XCTAssertEqual(sut.solve(), .solved)
+        #expect(sut.solve() == .solved)
 
         assertStatesMatch(sut.grid, [
             //
@@ -183,7 +188,8 @@ class PatternSolverTests: XCTestCase {
         printGrid(sut.grid)
     }
 
-    func testSolve_35x35() throws {
+    @Test
+    func solve_35x35() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/pattern.html#35x35:7.3.3.7/9.8.8.3/11.2.13.1/3.3.2.5.5.4/1.2.6.3.2.5/2.4.3.2.3/5.3.2.4.4/1.3.2.2/1.5.8.3/3.1.7.2/1.1.8.4/2.3.4/2.4.3.4/1.1.6/2.2.1.3.2.4/4.2.7.3.3/4.3.10.5.1/3.3.1.1.6.4/4.5.1.6.4.1/3.3.1.2/2.5.4/4.3.4/3.1.3.5.5.1/1.1.3.1.1.2.6.1/4.1.3.3/6.3.8.3/1.1.11.1.14/6.8.16/6.6.13.1/4.2.3.1.1.1.11/3.3.5.1/5.3.3.1.3/9.3.5.2/6.4.1.5.2/6.4.3.5.1.1/5.2.3.3/2.3.6.1.3.3/5.6.1.3.3/4.2.1.2.3.4.3/3.1.2.4/3.1.4.5/5.2.4.4/5.3.3.1.3.4/4.4.8.2/3.1.1.13.1.2/4.1.6.5.1.2/6.1.2.4.4.1.2/2.1.3.3.4/2.2.1.3.3.3.1/3.2.1.2.2.3.1/4.2.4.3.4.1/1.1.2.1.1.3.1.2.1/1.1.8.4.5.2/14.3.1.2.1/6.4.4.2.4/3.1.3.4.7/1.3.6.3.4/3.4.6.1.4.3/4.4.1.7.2/4.1.1.11.1/7.1.3.11.1/7.1.3.4.8/3.1.1.1.1.4.6.1.1/3.1.1.9.6/5.11.5/5.7.3.5/6.3.1.3.4.1/1.5.1.8/1.1.4.1.1.1/2.1.1.8.2
 
@@ -204,7 +210,7 @@ class PatternSolverTests: XCTestCase {
 
         let sut = PatternSolver(grid: gen.grid)
 
-        XCTAssertEqual(sut.solve(), .solved)
+        #expect(sut.solve() == .solved)
 
         assertStatesMatch(sut.grid, [
             //
@@ -254,7 +260,8 @@ class PatternSolverTests: XCTestCase {
         printGrid(sut.grid)
     }
 
-    func testSolve_40x40() throws {
+    @Test
+    func solve_40x40() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/pattern.html#40x40:3.9.2.1.3.1/1.7.8.3.1/5.4.6.2/1.6.4.3.2/2.3.1.4.1.10/7.5.1.1.3.2/7.6.7.1.2/9.2.9.6.1.2/7.11.6.10/2.11.3.10/1.1.4.1.3.1.1.1.7/3.3.4.1.3.2/2.1.3.1.4.1.5.3.2/2.2.20.2.3/9.6.1.6/4.5.1.3.1.2/7.3.2.2/2.6.1.1.1.3/4.3.3.1.1.3.2.4/1.1.3.2.1.1.3.2.3/7.3.1.3.2.3.2/2.3.6.3.3.1.2/1.3.3.3.3.2/1.1.1.3.2.2.1.1/1.1.1.1.1.4.1.4.1/5.1.3.6.3.2/4.1.2.5.3.1/4.4.4.3.2/2.5.2.3.1/4.3.1.2.9/1.2.2.2.3.9/3.3.1.6.2.4.4/7.3.7.2.3.3/5.11.10.2/6.2.17.4/2.2.1.3.6.4.3/1.4.1.1.4.3/2.3.3.4.6.1/3.4.4.6.2/3.5.4.8/7.2.2.1.5/6.2.4.4.1.3/4.1.1.1.3.1.2/4.7.6.2.1/5.2.2.5.6/9.3.5.1.6/1.1.5.1.1.6.3.1.4.4/4.1.1.6.5.4/3.1.3.4.2/3.1.2.1.2/1.1.5.4.1.1.1/1.1.6.2.5.2.1/2.1.10.8.4.3/2.4.6.5.3/1.1.2.3.6.3.3/1.3.3.2.1.3.2.3/2.2.3.2.1.1.7/2.1.3.2.1.1.6.3/15.8.5/16.8.4/8.6.19/8.3.12.1/2.3.1.1.7.1/2.4.2.1.6.1/3.1.1.6/8.2.6/1.4.5.2.3/1.4.5.1.3.3/3.4.4.6.2/2.3.2.6/1.7.2.3.1.4/1.1.1.4.8.6.4/1.1.4.1.1.17.1/1.1.7.2.10.1/15.1.5/6.7.4.1/2.8.1.3.2.1.3.1/1.3.7.2.4.2/14.5.1.7/15.4.4.7
 
@@ -278,7 +285,7 @@ class PatternSolverTests: XCTestCase {
 
         let sut = PatternSolver(grid: gen.grid)
 
-        XCTAssertEqual(sut.solve(), .solved)
+        #expect(sut.solve() == .solved)
 
         assertStatesMatch(sut.grid, [
             //
@@ -334,7 +341,8 @@ class PatternSolverTests: XCTestCase {
         printGrid(sut.grid)
     }
 
-    func test_45x75LightBulb() throws {
+    @Test
+    func _45x75LightBulb() throws {
         // This pattern was acquired from a Nanogram website, contributed by a
         // community member, but I've since lost the original source link. Any
         // hints as to the original author for proper credit are appreciated.
@@ -372,8 +380,8 @@ class PatternSolverTests: XCTestCase {
 
         let sut = PatternSolver(grid: gen.grid)
 
-        XCTAssertEqual(sut.solve(), .solved)
-        XCTAssertTrue(sut.state == .solved)
+        #expect(sut.solve() == .solved)
+        #expect(sut.state == .solved)
 
         printGrid(sut.grid)
     }
@@ -392,16 +400,15 @@ extension PatternSolverTests {
     fileprivate func assertStatesMatch(
         _ grid: PatternGrid,
         _ numbers: [UInt64],
-        line: UInt = #line
+        sourceLocation: SourceLocation = #_sourceLocation
     ) {
 
         let binaryRows = extractBinaryRows(grid)
 
-        XCTAssertEqual(
-            binaryRows,
-            numbers,
+        #expect(
+            binaryRows == numbers,
             "Solution grid doesn't match expected value",
-            line: line
+            sourceLocation: sourceLocation
         )
     }
 

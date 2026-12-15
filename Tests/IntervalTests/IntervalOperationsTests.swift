@@ -1,22 +1,22 @@
 import Interval
-import XCTest
+import Testing
 
-class IntervalOperationsTests: XCTestCase {
+struct IntervalOperationsTests {
     // MARK: - Range extensions
 
-    func testUnion_range() {
-        XCTAssertEqual(
-            (-1..<(0 + 1)).union((0..<(1 + 1))),
-            (-1..<(1 + 1))
+    @Test
+    func union_range() {
+        #expect(
+            (-1..<(0 + 1)).union((0..<(1 + 1))) == (-1..<(1 + 1))
         )
 
-        XCTAssertEqual(
-            (-2..<(-1 + 1)).union((1..<(2 + 1))),
-            (-2..<(2 + 1))
+        #expect(
+            (-2..<(-1 + 1)).union((1..<(2 + 1))) == (-2..<(2 + 1))
         )
     }
 
-    func testCompactIntervals_range() {
+    @Test
+    func compactIntervals_range() {
         let intervals: [Range<Int>] = [
             (-7..<(-2 + 1)),
             (-5..<(-1 + 1)),
@@ -28,8 +28,8 @@ class IntervalOperationsTests: XCTestCase {
             (13..<(14 + 1)),
         ]
 
-        XCTAssertEqual(
-            intervals.compactIntervals(),
+        #expect(
+            intervals.compactIntervals() ==
             [
                 (-7..<(-1 + 1)),
                 (1..<(9 + 1)),
@@ -38,35 +38,36 @@ class IntervalOperationsTests: XCTestCase {
         )
     }
 
-    func testCompactIntervalsSingleInterval_range() {
-        XCTAssertEqual(
-            [(1..<(2 + 1))].compactIntervals(),
-            [(1..<(2 + 1))]
+    @Test
+    func compactIntervalsSingleInterval_range() {
+        #expect(
+            [(1..<(2 + 1))].compactIntervals() ==  [(1..<(2 + 1))]
         )
     }
 
-    func testCompactIntervalsTwoNonOverlappingIntervals_range() {
-        XCTAssertEqual(
-            [(4..<(5 + 1)), (1..<(2 + 1))].compactIntervals(),
+    @Test
+    func compactIntervalsTwoNonOverlappingIntervals_range() {
+        #expect(
+            [(4..<(5 + 1)), (1..<(2 + 1))].compactIntervals() ==
             [(1..<(2 + 1)), (4..<(5 + 1))]
         )
     }
 
     // MARK: - ClosedRange extensions
 
-    func testUnion_closedRange() {
-        XCTAssertEqual(
-            (-1...0).union((0...1)),
-            (-1...1)
+    @Test
+    func union_closedRange() {
+        #expect(
+            (-1...0).union((0...1)) == (-1...1)
         )
 
-        XCTAssertEqual(
-            (-2...(-1)).union((1...2)),
-            (-2...2)
+        #expect(
+            (-2...(-1)).union((1...2)) == (-2...2)
         )
     }
 
-    func testCompactIntervals_closedRange() {
+    @Test
+    func compactIntervals_closedRange() {
         let intervals: [ClosedRange<Int>] = [
             (-7...(-1)),
             (-5...(-1)),
@@ -78,8 +79,8 @@ class IntervalOperationsTests: XCTestCase {
             (13...15),
         ]
 
-        XCTAssertEqual(
-            intervals.compactIntervals(),
+        #expect(
+            intervals.compactIntervals() ==
             [
                 (-7...(-1)),
                 (1...9),
@@ -88,17 +89,17 @@ class IntervalOperationsTests: XCTestCase {
         )
     }
 
-    func testCompactIntervalsSingleInterval_closedRange() {
-        XCTAssertEqual(
-            [(1...2)].compactIntervals(),
-            [(1...2)]
+    @Test
+    func compactIntervalsSingleInterval_closedRange() {
+        #expect(
+            [(1...2)].compactIntervals() == [(1...2)]
         )
     }
 
-    func testCompactIntervalsTwoNonOverlappingIntervals_closedRange() {
-        XCTAssertEqual(
-            [(4...5), (1...2)].compactIntervals(),
-            [(1...2), (4...5)]
+    @Test
+    func compactIntervalsTwoNonOverlappingIntervals_closedRange() {
+        #expect(
+            [(4...5), (1...2)].compactIntervals() == [(1...2), (4...5)]
         )
     }
 }

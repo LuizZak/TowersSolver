@@ -1,9 +1,10 @@
-import XCTest
+import Testing
 
 @testable import NetSolver
 
 class EndPointNeighborsSolverStepTests: BaseSolverStepTestClass {
-    func testApply_nonWrapping_onEdge_surroundedByEndPoints() {
+    @Test
+    func apply_nonWrapping_onEdge_surroundedByEndPoints() {
         let grid = TestGridBuilder(columns: 6, rows: 3)
             .setTile(1, 0, kind: .endPoint, orientation: .north)
             .setTile(2, 0, kind: .endPoint, orientation: .north)
@@ -18,15 +19,16 @@ class EndPointNeighborsSolverStepTests: BaseSolverStepTestClass {
 
         let result = sut.apply(on: grid, delegate: mockDelegate)
 
-        XCTAssertEqual(
-            result,
+        #expect(
+            result ==
             [
                 .markImpossibleOrientations(column: 2, row: 0, [.east, .west])
             ]
         )
     }
 
-    func testApply_wrapping_onEdge_surroundedByEndPoints() {
+    @Test
+    func apply_wrapping_onEdge_surroundedByEndPoints() {
         let grid = TestGridBuilder(columns: 6, rows: 3)
             .setTile(1, 0, kind: .endPoint, orientation: .north)
             .setTile(2, 0, kind: .endPoint, orientation: .north)
@@ -39,8 +41,8 @@ class EndPointNeighborsSolverStepTests: BaseSolverStepTestClass {
 
         let result = sut.apply(on: grid, delegate: mockDelegate)
 
-        XCTAssertEqual(
-            result,
+        #expect(
+            result ==
             [
                 .markImpossibleOrientations(column: 2, row: 0, [.east, .north, .west])
             ]

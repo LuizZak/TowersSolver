@@ -1,11 +1,12 @@
 import LoopySolver
-import XCTest
+import Testing
 
 // TODO: Work on reducing the number of guesses required to solve some of these
 // puzzles
 
-class SolverTests: XCTestCase {
-    func testIsSolved() {
+struct SolverTests {
+    @Test
+    func isSolved() {
         // Grid looks like this:
         //
         // .___.___.___.
@@ -33,10 +34,11 @@ class SolverTests: XCTestCase {
         controller.setEdge(state: .marked, forFace: 8, edgeIndex: 2)
         let sut = Solver(grid: controller.grid)
 
-        XCTAssert(sut.isSolved)
+        #expect(sut.isSolved)
     }
 
-    func testIsSolvedFalseWhenLoopyLineIsNotComplete() {
+    @Test
+    func isSolvedFalseWhenLoopyLineIsNotComplete() {
         // Grid looks like this:
         //
         // .___.___.___.
@@ -63,10 +65,11 @@ class SolverTests: XCTestCase {
         controller.setEdge(state: .marked, forFace: 8, edgeIndex: 2)
         let sut = Solver(grid: controller.grid)
 
-        XCTAssertFalse(sut.isSolved)
+        #expect(!sut.isSolved)
     }
 
-    func testIsSolvedFalseWhenHintsAreNotSatisfied() {
+    @Test
+    func isSolvedFalseWhenHintsAreNotSatisfied() {
         // Grid looks like this:
         //
         //      This hint ends up being violated and two edges are marked!
@@ -96,10 +99,11 @@ class SolverTests: XCTestCase {
         controller.setEdge(state: .marked, forFace: 8, edgeIndex: 2)
         let sut = Solver(grid: controller.grid)
 
-        XCTAssertFalse(sut.isSolved)
+        #expect(!sut.isSolved)
     }
 
-    func testIsSolvedFalseWhenLineLoopIsSelfIntersecting() {
+    @Test
+    func isSolvedFalseWhenLineLoopIsSelfIntersecting() {
         // Grid looks like this:
         //
         // .___.___.
@@ -118,10 +122,11 @@ class SolverTests: XCTestCase {
         controller.setEdges(state: .marked, forFace: 2)
         let sut = Solver(grid: controller.grid)
 
-        XCTAssertFalse(sut.isSolved)
+        #expect(!sut.isSolved)
     }
 
-    func testIsConsistent() {
+    @Test
+    func isConsistent() {
         let gridGen = LoopySquareGridGen(width: 3, height: 3)
         gridGen.setHint(x: 0, y: 0, hint: 0)
         gridGen.setHint(x: 2, y: 0, hint: 3)
@@ -130,49 +135,54 @@ class SolverTests: XCTestCase {
         controller.setEdges(state: .marked, forFace: 2, edgeIndices: [0, 1, 2])
         let sut = Solver(grid: controller.grid)
 
-        XCTAssert(sut.isConsistent)
+        #expect(sut.isConsistent)
     }
 
-    func testIsConsistentIsTrueWhenLoopyLineIsClosedWithAllMarkedEdgesPartOfTheLoop() {
+    @Test
+    func isConsistentIsTrueWhenLoopyLineIsClosedWithAllMarkedEdgesPartOfTheLoop() {
         let gridGen = LoopySquareGridGen(width: 3, height: 3)
         let controller = LoopyGridController(grid: gridGen.generate())
         controller.setEdges(state: .marked, forFace: 4, edgeIndices: [0, 1, 2, 3])
         let sut = Solver(grid: controller.grid)
 
-        XCTAssert(sut.isConsistent)
+        #expect(sut.isConsistent)
     }
 
-    func testIsConsistentIsFalseWhenLoopyLineIsClosedWhileMarkedEdgesAreNotPartOfTheLoop() {
+    @Test
+    func isConsistentIsFalseWhenLoopyLineIsClosedWhileMarkedEdgesAreNotPartOfTheLoop() {
         let gridGen = LoopySquareGridGen(width: 3, height: 3)
         let controller = LoopyGridController(grid: gridGen.generate())
         controller.setEdges(state: .marked, forFace: 4, edgeIndices: [0, 1, 2, 3])
         controller.setEdge(state: .marked, forEdge: 0)
         let sut = Solver(grid: controller.grid)
 
-        XCTAssertFalse(sut.isConsistent)
+        #expect(!sut.isConsistent)
     }
 
-    func testIsConsistentIsFalseWhenFaceHasLessEnabledEdgesThanItsHintCount() {
+    @Test
+    func isConsistentIsFalseWhenFaceHasLessEnabledEdgesThanItsHintCount() {
         let gridGen = LoopySquareGridGen(width: 3, height: 3)
         gridGen.setHint(x: 1, y: 1, hint: 3)
         let controller = LoopyGridController(grid: gridGen.generate())
         controller.setEdges(state: .disabled, forFace: 4, edgeIndices: [0, 1])
         let sut = Solver(grid: controller.grid)
 
-        XCTAssertFalse(sut.isConsistent)
+        #expect(!sut.isConsistent)
     }
 
-    func testIsConsistentIsFalseWhenFaceHasMoreMarkedEdgesThanItsHintCount() {
+    @Test
+    func isConsistentIsFalseWhenFaceHasMoreMarkedEdgesThanItsHintCount() {
         let gridGen = LoopySquareGridGen(width: 3, height: 3)
         gridGen.setHint(x: 1, y: 1, hint: 1)
         let controller = LoopyGridController(grid: gridGen.generate())
         controller.setEdges(state: .marked, forFace: 4, edgeIndices: [0, 1])
         let sut = Solver(grid: controller.grid)
 
-        XCTAssertFalse(sut.isConsistent)
+        #expect(!sut.isConsistent)
     }
 
-    func testSolveSimple() {
+    @Test
+    func solveSimple() {
         // .___.___.___.
         // !___!_2_!_0_!
         // !___!___!___!
@@ -187,12 +197,13 @@ class SolverTests: XCTestCase {
 
         let result = solver.solve()
 
-        XCTAssertEqual(result, .solved)
+        #expect(result == .solved)
         let printer = LoopyGridPrinter(squareGridColumns: 3, rows: 3)
         printer.printGrid(grid: solver.grid)
     }
 
-    func testSolveTricky() {
+    @Test
+    func solveTricky() {
         // .___.___.___.
         // !___!___!_3_!
         // !_1_!___!_1_!
@@ -207,12 +218,13 @@ class SolverTests: XCTestCase {
 
         let result = solver.solve()
 
-        XCTAssertEqual(result, .solved)
+        #expect(result == .solved)
         let printer = LoopyGridPrinter(squareGridColumns: 3, rows: 3)
         printer.printGrid(grid: solver.grid)
     }
 
-    func testSolveTricky7x7() {
+    @Test
+    func solveTricky7x7() {
         // .___.___.___.___.___.___.___.
         // !_3_!___!_3_!_3_!_2_!_2_!___!
         // !___!___!_1_!___!_2_!_2_!___!
@@ -236,12 +248,13 @@ class SolverTests: XCTestCase {
 
         let result = solver.solve()
 
-        XCTAssertEqual(result, .solved)
+        #expect(result == .solved)
         let printer = LoopyGridPrinter(squareGridColumns: 7, rows: 7, columnSize: 8, rowSize: 4)
         printer.printGrid(grid: solver.grid)
     }
 
-    func testSolveHard3x3() {
+    @Test
+    func solveHard3x3() {
         // .___.___.___.
         // !___!_2_!___!
         // !___!_3_!___!
@@ -256,12 +269,13 @@ class SolverTests: XCTestCase {
 
         let result = solver.solve()
 
-        XCTAssertEqual(result, .solved)
+        #expect(result == .solved)
         let printer = LoopyGridPrinter(squareGridColumns: 3, rows: 3)
         printer.printGrid(grid: solver.grid)
     }
 
-    func testSolveHard10x10() {
+    @Test
+    func solveHard10x10() {
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/loopy.html#10x10t0:322233a12a2e0b23e213d23b1b1311b23a2b2e12a32a102b3d1g322210a23d233b
         // .___.___.___.___.___.___.___.___.___.___.
         // !_3_!_2_!_2_!_2_!_3_!_3_!___!_1_!_2_!___!
@@ -293,12 +307,13 @@ class SolverTests: XCTestCase {
 
         let result = solver.solve()
 
-        XCTAssertEqual(result, .solved)
+        #expect(result == .solved)
         let printer = LoopyGridPrinter(squareGridColumns: 10, rows: 10, columnSize: 6, rowSize: 4)
         printer.printGrid(grid: solver.grid)
     }
 
-    func testSolveHardGreatHexagon3x3() throws {
+    @Test
+    func solveHardGreatHexagon3x3() throws {
         // Attempt solving a Great Hexagon 3x3 game.
         // Game is this one:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/loopy.html#3x3t5:51b2a21b5b2a1a13c2b2a2133a3
@@ -310,12 +325,13 @@ class SolverTests: XCTestCase {
 
         let result = solver.solve()
 
-        XCTAssertEqual(result, .solved)
+        #expect(result == .solved)
         let printer = LoopyGridPrinter(bufferWidth: 50, bufferHeight: 33)
         printer.printGrid(grid: solver.grid)
     }
 
-    func testSolveHardGreatHexagon5x4() throws {
+    @Test
+    func solveHardGreatHexagon5x4() throws {
         // Attempt solving a rather tricky Great Hexagon 5x4 game.
         // Game is this one:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/loopy.html#5x4t5:53b2b2b522d222b5e2b22a1a22a2a1e25b141e22d3b31a2a01c5a4a2d
@@ -327,13 +343,14 @@ class SolverTests: XCTestCase {
 
         let result = solver.solve()
 
-        XCTAssertEqual(result, .solved)
+        #expect(result == .solved)
         let printer = LoopyGridPrinter(bufferWidth: 73, bufferHeight: 53)
         //printer.printFaceIndices = true
         printer.printGrid(grid: solver.grid)
     }
 
-    func testSolveHardGreatHexagon5x4_2() throws {
+    @Test
+    func solveHardGreatHexagon5x4_2() throws {
         // Attempt solving a rather tricky Great Hexagon 5x4 game.
         // Game is this one:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/loopy.html#5x4t5:5c5a2b1b22a0e243b43b13c132b12e1212152f12c1114c2a1121b5b214a
@@ -345,13 +362,14 @@ class SolverTests: XCTestCase {
 
         let result = solver.solve()
 
-        XCTAssertEqual(result, .solved)
+        #expect(result == .solved)
         let printer = LoopyGridPrinter(bufferWidth: 73, bufferHeight: 53)
         //printer.printFaceIndices = true
         printer.printGrid(grid: solver.grid)
     }
 
-    func testSolverHardHoneycomb10x10() throws {
+    @Test
+    func solverHardHoneycomb10x10() throws {
         // Attempt solving a honeycomb game grid.
         // Game is this one:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/loopy.html#10x10t2:2b35c5f442a4a5443c2b34444223d4a4244a433e3045a4435b2d4a3a4b3a4b4d4454b44a
@@ -365,12 +383,13 @@ class SolverTests: XCTestCase {
 
         let result = solver.solve()
 
-        XCTAssertEqual(result, .solved)
+        #expect(result == .solved)
         let printer = LoopyGridPrinter(honeycombGridColumns: 10, rows: 10)
         printer.printGrid(grid: solver.grid)
     }
 
-    func testSolveHardHoneycomb11x11() throws {
+    @Test
+    func solveHardHoneycomb11x11() throws {
         // Attempt solving a honeycomb game grid.
         // Game is this one:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/loopy.html#11x11t2:5d4a3a2a4a4c5g34d204a45314d433a2a543a2b5344c4545b5b4a3a4c4b44c34a4a53b3a334a4a3a23a5a5b45543
@@ -385,7 +404,7 @@ class SolverTests: XCTestCase {
 
         let result = solver.solve()
 
-        XCTAssertEqual(result, .solved)
+        #expect(result == .solved)
         let printer = LoopyGridPrinter(honeycombGridColumns: 11, rows: 11)
         printer.printGrid(grid: solver.grid)
     }

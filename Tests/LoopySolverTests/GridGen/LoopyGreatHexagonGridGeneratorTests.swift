@@ -1,9 +1,10 @@
-import XCTest
+import Testing
 
 @testable import LoopySolver
 
-class LoopyGreatHexagonGridGeneratorTests: XCTestCase {
-    func testGenerate() {
+struct LoopyGreatHexagonGridGeneratorTests {
+    @Test
+    func generate() {
         let sut = LoopyGreatHexagonGridGenerator(width: 4, height: 4)
         sut.setHint(faceIndex: 0, hint: 2)
         sut.setHint(faceIndex: 7, hint: 3)
@@ -14,7 +15,8 @@ class LoopyGreatHexagonGridGeneratorTests: XCTestCase {
         LoopyGridPrinter(bufferWidth: 90, bufferHeight: 60).printGrid(grid: grid)
     }
 
-    func testFaceCount() {
+    @Test
+    func faceCount() {
         let expectedCountIterations = [
             67, 87, 107, 127, 147, 167, 87, 113, 139, 165, 191, 217, 107, 139,
             171, 203, 235, 267, 127, 165, 203, 241, 279, 317, 147, 191, 235, 279,
@@ -23,29 +25,29 @@ class LoopyGreatHexagonGridGeneratorTests: XCTestCase {
         let makeCount = LoopyGreatHexagonGridGenerator.faceCountForGrid
 
         // Basic tests
-        XCTAssertEqual(makeCount(0, 0), 0)
-        XCTAssertEqual(makeCount(1, 0), 0)
-        XCTAssertEqual(makeCount(1, 1), 1)
-        XCTAssertEqual(makeCount(2, 1), 3)
-        XCTAssertEqual(makeCount(2, 2), 11)
-        XCTAssertEqual(makeCount(3, 2), 19)
-        XCTAssertEqual(makeCount(3, 3), 33)
-        XCTAssertEqual(makeCount(2, 3), 19)
-        XCTAssertEqual(makeCount(4, 3), 47)
-        XCTAssertEqual(makeCount(4, 5), 87)
+        #expect(makeCount(0, 0) == 0)
+        #expect(makeCount(1, 0) == 0)
+        #expect(makeCount(1, 1) == 1)
+        #expect(makeCount(2, 1) == 3)
+        #expect(makeCount(2, 2) == 11)
+        #expect(makeCount(3, 2) == 19)
+        #expect(makeCount(3, 3) == 33)
+        #expect(makeCount(2, 3) == 19)
+        #expect(makeCount(4, 3) == 47)
+        #expect(makeCount(4, 5) == 87)
 
         // Wide-range tests
         var sizeIterator = expectedCountIterations.makeIterator()
         outerLoop: for h in 4..<10 {
             for w in 4..<10 {
                 guard let expected = sizeIterator.next() else {
-                    XCTFail("Ran out of sizes to compare before end of iterations")
+                    Issue.record("Ran out of sizes to compare before end of iterations")
                     break outerLoop
                 }
                 let size = makeCount(w, h)
 
                 if size != expected {
-                    XCTFail(
+                    Issue.record(
                         "Expected \(w)x\(h) to be \(expected), but found \(size): \(size - expected) difference"
                     )
                 }
@@ -53,11 +55,12 @@ class LoopyGreatHexagonGridGeneratorTests: XCTestCase {
         }
     }
 
-    func testLoadHints3x3() throws {
+    @Test
+    func loadHints3x3() throws {
         let gen = LoopyGreatHexagonGridGenerator(width: 3, height: 3)
         try gen.loadHints(from: "51b2a21b5b2a1a13c2b2a2133a3")
 
-        XCTAssertEqual(gen.hints, [
+        #expect(gen.hints == [
             0: 5,
             1: 1,
             4: 2,
@@ -78,7 +81,8 @@ class LoopyGreatHexagonGridGeneratorTests: XCTestCase {
         ])
     }
 
-    func testGenerateGameId3x3() {
+    @Test
+    func generateGameId3x3() {
         let gen = LoopyGreatHexagonGridGenerator(width: 3, height: 3)
         gen.hints = [
             0: 5,
@@ -101,6 +105,6 @@ class LoopyGreatHexagonGridGeneratorTests: XCTestCase {
         ]
         let result = gen.generateGameId()
 
-        XCTAssertEqual(result, "3x3t5:51b2a21b5b2a1a13c2b2a2133a3")
+        #expect(result == "3x3t5:51b2a21b5b2a1a13c2b2a2133a3")
     }
 }

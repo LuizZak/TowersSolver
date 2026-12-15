@@ -1,9 +1,11 @@
-import XCTest
+import Testing
+import TestCommons
 
 @testable import NetSolver
 
-class NetGridController_PerformanceTests: XCTestCase {
-    func testIsInvalid_unsolvedGrid_performance() {
+struct NetGridController_PerformanceTests {
+    @Test
+    func isInvalid_unsolvedGrid_performance() {
         let grid = TestGridBuilder(columns: 30, rows: 30)
             .fromGameID(
                 """
@@ -28,12 +30,13 @@ class NetGridController_PerformanceTests: XCTestCase {
             .build()
         let sut = NetGridController(grid: grid)
 
-        doMeasure {
+        measure {
             _ = sut.isInvalid
         }
     }
 
-    func testIsInvalid_unsolvedGrid_freeOfClosedNetworks_facingBarriers_performance() {
+    @Test
+    func isInvalid_unsolvedGrid_freeOfClosedNetworks_facingBarriers_performance() {
         let grid = TestGridBuilder(columns: 30, rows: 30)
             .fromGameID(
                 """
@@ -73,12 +76,13 @@ class NetGridController_PerformanceTests: XCTestCase {
             .build()
         let sut = NetGridController(grid: grid)
 
-        doMeasure {
+        measure {
             _ = sut.isInvalid
         }
     }
 
-    func testIsInvalid_solvedGrid_largeLoop_performance() {
+    @Test
+    func isInvalid_solvedGrid_largeLoop_performance() {
         let grid = TestGridBuilder(columns: 30, rows: 30)
             .fromGameID(
                 """
@@ -119,12 +123,13 @@ class NetGridController_PerformanceTests: XCTestCase {
             .build()
         let sut = NetGridController(grid: grid)
 
-        doMeasure {
+        measure {
             _ = sut.isInvalid
         }
     }
 
-    func testIsInvalid_solvedGrid_performance() {
+    @Test
+    func isInvalid_solvedGrid_performance() {
         let grid = TestGridBuilder(columns: 30, rows: 30)
             .fromGameID(
                 """
@@ -149,12 +154,13 @@ class NetGridController_PerformanceTests: XCTestCase {
             .build()
         let sut = NetGridController(grid: grid)
 
-        doMeasure {
+        measure {
             _ = sut.isInvalid
         }
     }
 
-    func testIsSolved_unsolvedGrid_performance() {
+    @Test
+    func isSolved_unsolvedGrid_performance() {
         let grid = TestGridBuilder(columns: 30, rows: 30)
             .fromGameID(
                 """
@@ -178,12 +184,13 @@ class NetGridController_PerformanceTests: XCTestCase {
             .build()
         let sut = NetGridController(grid: grid)
 
-        doMeasure {
+        measure {
             _ = sut.isSolved
         }
     }
 
-    func testIsSolved_solvedGrid_performance() {
+    @Test
+    func isSolved_solvedGrid_performance() {
         let grid = TestGridBuilder(columns: 30, rows: 30)
             .fromGameID(
                 """
@@ -207,7 +214,7 @@ class NetGridController_PerformanceTests: XCTestCase {
             .build()
         let sut = NetGridController(grid: grid)
 
-        doMeasure {
+        measure {
             _ = sut.isSolved
         }
     }

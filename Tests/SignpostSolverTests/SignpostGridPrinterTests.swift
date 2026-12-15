@@ -1,18 +1,17 @@
-import XCTest
+import Testing
 import Console
 
 @testable import SignpostSolver
 
-class SignpostGridPrinterTests: XCTestCase {
-    private var target: StringBufferConsolePrintTarget!
+struct SignpostGridPrinterTests {
+    private var target: StringBufferConsolePrintTarget
 
-    override func setUp() {
-        super.setUp()
-
+    init() {
         target = StringBufferConsolePrintTarget()
     }
 
-    func testPrintGrid_3x3_unsolved() {
+    @Test
+    func printGrid_3x3_unsolved() {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/signpost.html#3x3:1deecaaag9a
         let gen = SignpostGridGenerator(rows: 3, columns: 3)
@@ -21,8 +20,8 @@ class SignpostGridPrinterTests: XCTestCase {
         sut.target = target
         sut.printGrid(grid: gen.grid)
 
-        XCTAssertEqual(
-            target.buffer,
+        #expect(
+            target.buffer ==
             """
             ╭─────┬─────┬─────╮
             │ 1   │     │     │
@@ -40,7 +39,8 @@ class SignpostGridPrinterTests: XCTestCase {
         )
     }
 
-    func testPrintGrid_3x3_unsolved_connections() {
+    @Test
+    func printGrid_3x3_unsolved_connections() {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/signpost.html#3x3:1deecaaag9a
         let gen = SignpostGridGenerator(rows: 3, columns: 3)
@@ -51,8 +51,8 @@ class SignpostGridPrinterTests: XCTestCase {
         sut.target = target
         sut.printGrid(grid: gen.grid)
 
-        XCTAssertEqual(
-            target.buffer,
+        #expect(
+            target.buffer ==
             """
             ╭─────┬─────┬─────╮
             │ 1   │ a   │     │
@@ -70,7 +70,8 @@ class SignpostGridPrinterTests: XCTestCase {
         )
     }
 
-    func testPrintGrid_3x3_unsolved_connections_skipsNumberedSequences() {
+    @Test
+    func printGrid_3x3_unsolved_connections_skipsNumberedSequences() {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/signpost.html#3x3:1deecaaag9a
         let gen = SignpostGridGenerator(rows: 3, columns: 3)
@@ -81,8 +82,8 @@ class SignpostGridPrinterTests: XCTestCase {
         sut.target = target
         sut.printGrid(grid: gen.grid)
 
-        XCTAssertEqual(
-            target.buffer,
+        #expect(
+            target.buffer ==
             """
             ╭─────┬─────┬─────╮
             │ 1   │     │     │
@@ -100,7 +101,8 @@ class SignpostGridPrinterTests: XCTestCase {
         )
     }
 
-    func testPrintGrid_3x3_unsolved_connectionsWithNumbers_forwards() {
+    @Test
+    func printGrid_3x3_unsolved_connectionsWithNumbers_forwards() {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/signpost.html#3x3:1deecaaag9a
         let gen = SignpostGridGenerator(rows: 3, columns: 3)
@@ -111,8 +113,8 @@ class SignpostGridPrinterTests: XCTestCase {
         sut.target = target
         sut.printGrid(grid: gen.grid)
 
-        XCTAssertEqual(
-            target.buffer,
+        #expect(
+            target.buffer ==
             """
             ╭─────┬─────┬─────╮
             │ 1   │ 3   │     │
@@ -130,7 +132,8 @@ class SignpostGridPrinterTests: XCTestCase {
         )
     }
 
-    func testPrintGrid_3x3_unsolved_connectionsWithNumbers_backwards() {
+    @Test
+    func printGrid_3x3_unsolved_connectionsWithNumbers_backwards() {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/signpost.html#3x3:1deecaaag9a
         let gen = SignpostGridGenerator(rows: 3, columns: 3)
@@ -141,8 +144,8 @@ class SignpostGridPrinterTests: XCTestCase {
         sut.target = target
         sut.printGrid(grid: gen.grid)
 
-        XCTAssertEqual(
-            target.buffer,
+        #expect(
+            target.buffer ==
             """
             ╭─────┬─────┬─────╮
             │ 1   │     │ 8   │
@@ -160,7 +163,8 @@ class SignpostGridPrinterTests: XCTestCase {
         )
     }
 
-    func testPrintGrid_3x3_solved() {
+    @Test
+    func printGrid_3x3_solved() {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/signpost.html#3x3:1d3e8e6c2a7a5a4g9a
         let gen = SignpostGridGenerator(rows: 3, columns: 3)
@@ -169,8 +173,8 @@ class SignpostGridPrinterTests: XCTestCase {
         sut.target = target
         sut.printGrid(grid: gen.grid)
 
-        XCTAssertEqual(
-            target.buffer,
+        #expect(
+            target.buffer ==
             """
             ╭─────┬─────┬─────╮
             │ 1   │ 3   │ 8   │

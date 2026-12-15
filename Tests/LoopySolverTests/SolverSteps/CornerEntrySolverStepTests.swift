@@ -1,23 +1,23 @@
-import XCTest
+import Testing
 
 @testable import LoopySolver
 
-class CornerEntrySolverStepTests: XCTestCase {
-    var sut: CornerEntrySolverStep!
-    var delegate: SolverStepDelegate!
+struct CornerEntrySolverStepTests {
+    var sut: CornerEntrySolverStep
+    var delegate: SolverStepDelegate
 
-    override func setUp() {
-        super.setUp()
-
+    init() {
         sut = CornerEntrySolverStep()
         delegate = TestSolverStepDelegate()
     }
 
-    func testIsEphemeral() {
-        XCTAssertFalse(sut.isEphemeral)
+    @Test
+    func isEphemeral() {
+        #expect(!sut.isEphemeral)
     }
 
-    func testApplyOnTrivial() {
+    @Test
+    func applyOnTrivial() {
         // Create a simple 2x2 square grid like so:
         // . _ . _ .
         // ! _ ! _ ║
@@ -36,13 +36,14 @@ class CornerEntrySolverStepTests: XCTestCase {
             result.edges(forFace: $0).map(result.edgeState(forEdge:))
         }
         // `1` face
-        XCTAssertEqual(edgeStatesForFace(3)[0], .normal)
-        XCTAssertEqual(edgeStatesForFace(3)[1], .disabled)
-        XCTAssertEqual(edgeStatesForFace(3)[2], .disabled)
-        XCTAssertEqual(edgeStatesForFace(3)[3], .disabled)
+        #expect(edgeStatesForFace(3)[0] == .normal)
+        #expect(edgeStatesForFace(3)[1] == .disabled)
+        #expect(edgeStatesForFace(3)[2] == .disabled)
+        #expect(edgeStatesForFace(3)[3] == .disabled)
     }
 
-    func testApplyOnFaceWithDisabledEdge() {
+    @Test
+    func applyOnFaceWithDisabledEdge() {
         // Create a simple 2x3 square grid like so:
         // . _ . _ .
         // ! _ !   ║
@@ -63,13 +64,14 @@ class CornerEntrySolverStepTests: XCTestCase {
             result.edges(forFace: $0).map(result.edgeState(forEdge:))
         }
         // `1` face
-        XCTAssertEqual(edgeStatesForFace(3)[0], .disabled)
-        XCTAssertEqual(edgeStatesForFace(3)[1], .normal)
-        XCTAssertEqual(edgeStatesForFace(3)[2], .disabled)
-        XCTAssertEqual(edgeStatesForFace(3)[3], .disabled)
+        #expect(edgeStatesForFace(3)[0] == .disabled)
+        #expect(edgeStatesForFace(3)[1] == .normal)
+        #expect(edgeStatesForFace(3)[2] == .disabled)
+        #expect(edgeStatesForFace(3)[3] == .disabled)
     }
 
-    func testApplyOnFaceWithLoopback() {
+    @Test
+    func applyOnFaceWithLoopback() {
         // Create a simple 2x3 square grid like so:
         // . _ . _ .
         // ! _ ! _ ║
@@ -92,13 +94,14 @@ class CornerEntrySolverStepTests: XCTestCase {
             result.edges(forFace: $0).map(result.edgeState(forEdge:))
         }
         // `1` face
-        XCTAssertEqual(edgeStatesForFace(3)[0], .normal)
-        XCTAssertEqual(edgeStatesForFace(3)[1], .disabled)
-        XCTAssertEqual(edgeStatesForFace(3)[2], .disabled)
-        XCTAssertEqual(edgeStatesForFace(3)[3], .disabled)
+        #expect(edgeStatesForFace(3)[0] == .normal)
+        #expect(edgeStatesForFace(3)[1] == .disabled)
+        #expect(edgeStatesForFace(3)[2] == .disabled)
+        #expect(edgeStatesForFace(3)[3] == .disabled)
     }
 
-    func testApplyOnSemiCompleteFace() {
+    @Test
+    func applyOnSemiCompleteFace() {
         // Create a simple 3x2 square grid like so:
         // . _ . _ . _ .
         // ! _ ! _ ║ _ !
@@ -120,25 +123,26 @@ class CornerEntrySolverStepTests: XCTestCase {
         }
 
         // Top-center face
-        XCTAssertEqual(edgeStatesForFace(1)[0], .normal)
-        XCTAssertEqual(edgeStatesForFace(1)[1], .marked)
-        XCTAssertEqual(edgeStatesForFace(1)[2], .normal)
-        XCTAssertEqual(edgeStatesForFace(1)[3], .normal)
+        #expect(edgeStatesForFace(1)[0] == .normal)
+        #expect(edgeStatesForFace(1)[1] == .marked)
+        #expect(edgeStatesForFace(1)[2] == .normal)
+        #expect(edgeStatesForFace(1)[3] == .normal)
         // `3` face
-        XCTAssertEqual(edgeStatesForFace(4)[0], .normal)
-        XCTAssertEqual(edgeStatesForFace(4)[1], .normal)
-        XCTAssertEqual(edgeStatesForFace(4)[2], .marked)
-        XCTAssertEqual(edgeStatesForFace(4)[3], .marked)
+        #expect(edgeStatesForFace(4)[0] == .normal)
+        #expect(edgeStatesForFace(4)[1] == .normal)
+        #expect(edgeStatesForFace(4)[2] == .marked)
+        #expect(edgeStatesForFace(4)[3] == .marked)
         // Bottom-right face
-        XCTAssertEqual(edgeStatesForFace(5)[0], .disabled)
-        XCTAssertEqual(edgeStatesForFace(5)[1], .normal)
-        XCTAssertEqual(edgeStatesForFace(5)[2], .normal)
-        XCTAssertEqual(edgeStatesForFace(5)[3], .normal)
+        #expect(edgeStatesForFace(5)[0] == .disabled)
+        #expect(edgeStatesForFace(5)[1] == .normal)
+        #expect(edgeStatesForFace(5)[2] == .normal)
+        #expect(edgeStatesForFace(5)[3] == .normal)
 
         LoopyGridPrinter(bufferWidth: 14, bufferHeight: 5).printGrid(grid: result)
     }
 
-    func testApplyCornerEntryForkingPath() {
+    @Test
+    func applyCornerEntryForkingPath() {
         // Test a honeycomb grid of the following configuration:
         //
         //   •───•       •───•
@@ -175,14 +179,15 @@ class CornerEntrySolverStepTests: XCTestCase {
 
         let result = sut.apply(to: input, delegate)
 
-        XCTAssertEqual(result, expected)
+        #expect(result == expected)
 
         let printer = LoopyGridPrinter(bufferWidth: 22, bufferHeight: 15)
         printer.printGrid(grid: result)
     }
 
-    func testSingleVertexExitCornerEntry_semiCompleteFace() {
-        // Given a grid configured as such: 
+    @Test
+    func singleVertexExitCornerEntry_semiCompleteFace() {
+        // Given a grid configured as such:
         //
         // •───•───•───•───•
         // |   |   |   |   |
@@ -220,21 +225,22 @@ class CornerEntrySolverStepTests: XCTestCase {
             result.edges(forFace: $0).map(result.edgeState(forEdge:))
         }
         // `1` face
-        XCTAssertEqual(edgeStatesForFace(5)[0], .disabled)
-        XCTAssertEqual(edgeStatesForFace(5)[1], .normal)
-        XCTAssertEqual(edgeStatesForFace(5)[2], .normal)
-        XCTAssertEqual(edgeStatesForFace(5)[3], .disabled)
+        #expect(edgeStatesForFace(5)[0] == .disabled)
+        #expect(edgeStatesForFace(5)[1] == .normal)
+        #expect(edgeStatesForFace(5)[2] == .normal)
+        #expect(edgeStatesForFace(5)[3] == .disabled)
         // `3` face
-        XCTAssertEqual(edgeStatesForFace(10)[0], .normal)
-        XCTAssertEqual(edgeStatesForFace(10)[1], .marked)
-        XCTAssertEqual(edgeStatesForFace(10)[2], .marked)
-        XCTAssertEqual(edgeStatesForFace(10)[3], .normal)
+        #expect(edgeStatesForFace(10)[0] == .normal)
+        #expect(edgeStatesForFace(10)[1] == .marked)
+        #expect(edgeStatesForFace(10)[2] == .marked)
+        #expect(edgeStatesForFace(10)[3] == .normal)
         let printer = LoopyGridPrinter(squareGridColumns: 4, rows: 4)
         printer.printGrid(grid: result)
     }
 
-    func testSingleVertexExitCornerEntry_oneHintedCell() {
-        // Given a grid configured as such: 
+    @Test
+    func singleVertexExitCornerEntry_oneHintedCell() {
+        // Given a grid configured as such:
         //
         // •───•───•───•───•
         // |   |   |   |   |
@@ -272,15 +278,15 @@ class CornerEntrySolverStepTests: XCTestCase {
             result.edges(forFace: $0).map(result.edgeState(forEdge:))
         }
         // Top `1` face
-        XCTAssertEqual(edgeStatesForFace(5)[0], .disabled)
-        XCTAssertEqual(edgeStatesForFace(5)[1], .normal)
-        XCTAssertEqual(edgeStatesForFace(5)[2], .normal)
-        XCTAssertEqual(edgeStatesForFace(5)[3], .disabled)
+        #expect(edgeStatesForFace(5)[0] == .disabled)
+        #expect(edgeStatesForFace(5)[1] == .normal)
+        #expect(edgeStatesForFace(5)[2] == .normal)
+        #expect(edgeStatesForFace(5)[3] == .disabled)
         // Bottom `1` face
-        XCTAssertEqual(edgeStatesForFace(10)[0], .normal)
-        XCTAssertEqual(edgeStatesForFace(10)[1], .disabled)
-        XCTAssertEqual(edgeStatesForFace(10)[2], .disabled)
-        XCTAssertEqual(edgeStatesForFace(10)[3], .normal)
+        #expect(edgeStatesForFace(10)[0] == .normal)
+        #expect(edgeStatesForFace(10)[1] == .disabled)
+        #expect(edgeStatesForFace(10)[2] == .disabled)
+        #expect(edgeStatesForFace(10)[3] == .normal)
         let printer = LoopyGridPrinter(squareGridColumns: 4, rows: 4)
         printer.printGrid(grid: result)
     }

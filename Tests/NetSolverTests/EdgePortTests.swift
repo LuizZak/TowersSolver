@@ -1,39 +1,44 @@
 import NetSolver
-import XCTest
+import Testing
 
-class EdgePortTests: XCTestCase {
-    func testOpposite() {
-        XCTAssertEqual(EdgePort.top.opposite, .bottom)
-        XCTAssertEqual(EdgePort.left.opposite, .right)
-        XCTAssertEqual(EdgePort.bottom.opposite, .top)
-        XCTAssertEqual(EdgePort.right.opposite, .left)
+struct EdgePortTests {
+    @Test
+    func opposite() {
+        #expect(EdgePort.top.opposite == .bottom)
+        #expect(EdgePort.left.opposite == .right)
+        #expect(EdgePort.bottom.opposite == .top)
+        #expect(EdgePort.right.opposite == .left)
     }
 
-    func testLeftRotated() {
-        XCTAssertEqual(EdgePort.top.leftRotated, .left)
-        XCTAssertEqual(EdgePort.right.leftRotated, .top)
-        XCTAssertEqual(EdgePort.bottom.leftRotated, .right)
-        XCTAssertEqual(EdgePort.left.leftRotated, .bottom)
+    @Test
+    func leftRotated() {
+        #expect(EdgePort.top.leftRotated == .left)
+        #expect(EdgePort.right.leftRotated == .top)
+        #expect(EdgePort.bottom.leftRotated == .right)
+        #expect(EdgePort.left.leftRotated == .bottom)
     }
 
-    func testRightRotated() {
-        XCTAssertEqual(EdgePort.top.rightRotated, .right)
-        XCTAssertEqual(EdgePort.right.rightRotated, .bottom)
-        XCTAssertEqual(EdgePort.bottom.rightRotated, .left)
-        XCTAssertEqual(EdgePort.left.rightRotated, .top)
+    @Test
+    func rightRotated() {
+        #expect(EdgePort.top.rightRotated == .right)
+        #expect(EdgePort.right.rightRotated == .bottom)
+        #expect(EdgePort.bottom.rightRotated == .left)
+        #expect(EdgePort.left.rightRotated == .top)
     }
 
-    func testAsEdgePort() {
-        XCTAssertEqual(Tile.Orientation.north.asEdgePort, .top)
-        XCTAssertEqual(Tile.Orientation.east.asEdgePort, .right)
-        XCTAssertEqual(Tile.Orientation.south.asEdgePort, .bottom)
-        XCTAssertEqual(Tile.Orientation.west.asEdgePort, .left)
+    @Test
+    func asEdgePort() {
+        #expect(Tile.Orientation.north.asEdgePort == .top)
+        #expect(Tile.Orientation.east.asEdgePort == .right)
+        #expect(Tile.Orientation.south.asEdgePort == .bottom)
+        #expect(Tile.Orientation.west.asEdgePort == .left)
     }
 
-    func testAsOrientation() {
-        XCTAssertEqual(EdgePort.top.asOrientation, .north)
-        XCTAssertEqual(EdgePort.right.asOrientation, .east)
-        XCTAssertEqual(EdgePort.bottom.asOrientation, .south)
-        XCTAssertEqual(EdgePort.left.asOrientation, .west)
+    @Test
+    func asOrientation() {
+        #expect(EdgePort.top.asOrientation == .north)
+        #expect(EdgePort.right.asOrientation == .east)
+        #expect(EdgePort.bottom.asOrientation == .south)
+        #expect(EdgePort.left.asOrientation == .west)
     }
 }

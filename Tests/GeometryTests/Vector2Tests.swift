@@ -1,12 +1,13 @@
-import XCTest
+import Testing
 
 @testable import Geometry
 
-class Vector2Tests: XCTestCase {
-    func testLessThan() {
+struct Vector2Tests {
+    @Test
+    func lessThan() {
         let vec1 = Vector2<Int>(x: 0, y: 0)
         let vec2 = Vector2<Int>(x: 1, y: 1)
 
-        XCTAssertTrue(vec1 < vec2)
+        #expect(vec1 < vec2)
     }
 }

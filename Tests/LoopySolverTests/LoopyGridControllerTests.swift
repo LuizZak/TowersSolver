@@ -1,8 +1,9 @@
 import LoopySolver
-import XCTest
+import Testing
 
-class LoopyGridControllerTests: XCTestCase {
-    func testSetEdgeStateForFaceEdgeIndex() {
+struct LoopyGridControllerTests {
+    @Test
+    func setEdgeStateForFaceEdgeIndex() {
         // Produce a 2x2 grid that has the all top horizontal edges of the faces
         // disabled
         //
@@ -19,8 +20,8 @@ class LoopyGridControllerTests: XCTestCase {
         sut.setEdge(state: .disabled, forFace: 3, edgeIndex: 0)
 
         let edgeStates = sut.grid.edgeIds.map(sut.grid.edgeState(forEdge:))
-        XCTAssertEqual(
-            edgeStates,
+        #expect(
+            edgeStates ==
             [
                 // Top-left edges
                 .disabled,
@@ -42,7 +43,8 @@ class LoopyGridControllerTests: XCTestCase {
         )
     }
 
-    func testSemiCompleteFaces() {
+    @Test
+    func semiCompleteFaces() {
         // Create a grid with a given configuration:
         // ._________. _________.
         // |         | \   1   /
@@ -65,8 +67,8 @@ class LoopyGridControllerTests: XCTestCase {
 
         let faces = sut.semiCompleteFaces()
 
-        XCTAssertEqual(faces.count, 2)
-        XCTAssert(faces.contains(f1))
-        XCTAssert(faces.contains(f2))
+        #expect(faces.count == 2)
+        #expect(faces.contains(f1))
+        #expect(faces.contains(f2))
     }
 }

@@ -1,23 +1,23 @@
-import XCTest
+import Testing
 
 @testable import LoopySolver
 
-class TwoEdgesPerVertexSolverStepTests: XCTestCase {
-    var sut: TwoEdgesPerVertexSolverStep!
-    var delegate: SolverStepDelegate!
+struct TwoEdgesPerVertexSolverStepTests {
+    var sut: TwoEdgesPerVertexSolverStep
+    var delegate: SolverStepDelegate
 
-    override func setUp() {
-        super.setUp()
-
+    init() {
         sut = TwoEdgesPerVertexSolverStep()
         delegate = TestSolverStepDelegate()
     }
 
-    func testIsEphemeral() {
-        XCTAssertFalse(sut.isEphemeral)
+    @Test
+    func isEphemeral() {
+        #expect(!sut.isEphemeral)
     }
 
-    func testApplyOnTrivial() {
+    @Test
+    func applyOnTrivial() {
         // On a 2x2 square grid, mark the two center vertical edges as part of
         // the solution.
         // The remaining edges connected to that center vertex should both be
@@ -33,24 +33,24 @@ class TwoEdgesPerVertexSolverStepTests: XCTestCase {
             result.edges(forFace: $0).map(result.edgeState(forEdge:))
         }
         // Top-left
-        XCTAssertEqual(edgeStatesForFace(0)[0], .normal)
-        XCTAssertEqual(edgeStatesForFace(0)[1], .marked)
-        XCTAssertEqual(edgeStatesForFace(0)[2], .disabled)
-        XCTAssertEqual(edgeStatesForFace(0)[3], .normal)
+        #expect(edgeStatesForFace(0)[0] == .normal)
+        #expect(edgeStatesForFace(0)[1] == .marked)
+        #expect(edgeStatesForFace(0)[2] == .disabled)
+        #expect(edgeStatesForFace(0)[3] == .normal)
         // Top-right
-        XCTAssertEqual(edgeStatesForFace(1)[0], .normal)
-        XCTAssertEqual(edgeStatesForFace(1)[1], .normal)
-        XCTAssertEqual(edgeStatesForFace(1)[2], .disabled)
-        XCTAssertEqual(edgeStatesForFace(1)[3], .marked)
+        #expect(edgeStatesForFace(1)[0] == .normal)
+        #expect(edgeStatesForFace(1)[1] == .normal)
+        #expect(edgeStatesForFace(1)[2] == .disabled)
+        #expect(edgeStatesForFace(1)[3] == .marked)
         // Bottom-left
-        XCTAssertEqual(edgeStatesForFace(2)[0], .disabled)
-        XCTAssertEqual(edgeStatesForFace(2)[1], .marked)
-        XCTAssertEqual(edgeStatesForFace(2)[2], .normal)
-        XCTAssertEqual(edgeStatesForFace(2)[3], .normal)
+        #expect(edgeStatesForFace(2)[0] == .disabled)
+        #expect(edgeStatesForFace(2)[1] == .marked)
+        #expect(edgeStatesForFace(2)[2] == .normal)
+        #expect(edgeStatesForFace(2)[3] == .normal)
         // Bottom-right
-        XCTAssertEqual(edgeStatesForFace(3)[0], .disabled)
-        XCTAssertEqual(edgeStatesForFace(3)[1], .normal)
-        XCTAssertEqual(edgeStatesForFace(3)[2], .normal)
-        XCTAssertEqual(edgeStatesForFace(3)[3], .marked)
+        #expect(edgeStatesForFace(3)[0] == .disabled)
+        #expect(edgeStatesForFace(3)[1] == .normal)
+        #expect(edgeStatesForFace(3)[2] == .normal)
+        #expect(edgeStatesForFace(3)[3] == .marked)
     }
 }

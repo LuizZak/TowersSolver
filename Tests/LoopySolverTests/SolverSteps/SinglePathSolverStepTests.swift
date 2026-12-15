@@ -1,23 +1,23 @@
-import XCTest
+import Testing
 
 @testable import LoopySolver
 
-class SinglePathSolverStepTests: XCTestCase {
-    var sut: SinglePathSolverStep!
-    var delegate: SolverStepDelegate!
+struct SinglePathSolverStepTests {
+    var sut: SinglePathSolverStep
+    var delegate: SolverStepDelegate
 
-    override func setUp() {
-        super.setUp()
-
+    init() {
         sut = SinglePathSolverStep()
         delegate = TestSolverStepDelegate()
     }
 
-    func testIsEphemeral() {
-        XCTAssertFalse(sut.isEphemeral)
+    @Test
+    func isEphemeral() {
+        #expect(!sut.isEphemeral)
     }
 
-    func testApplyOnTrivial() {
+    @Test
+    func applyOnTrivial() {
         // Test a trivial case where a face with the exact required number of edges
         // hanging as a unique path around the cell:
         //
@@ -41,9 +41,9 @@ class SinglePathSolverStepTests: XCTestCase {
         let edgeStatesForFace: (Int) -> [Edge.State] = {
             result.edges(forFace: $0).map(result.edgeState(forEdge:))
         }
-        XCTAssertEqual(edgeStatesForFace(4)[0], .normal)
-        XCTAssertEqual(edgeStatesForFace(4)[1], .marked)
-        XCTAssertEqual(edgeStatesForFace(4)[2], .marked)
-        XCTAssertEqual(edgeStatesForFace(4)[3], .marked)
+        #expect(edgeStatesForFace(4)[0] == .normal)
+        #expect(edgeStatesForFace(4)[1] == .marked)
+        #expect(edgeStatesForFace(4)[2] == .marked)
+        #expect(edgeStatesForFace(4)[3] == .marked)
     }
 }

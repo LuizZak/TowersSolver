@@ -36,55 +36,56 @@ let package = Package(
         .target(name: "SignpostSolver", dependencies: ["Console", "Geometry", "Interval", "Commons"]),
         .target(name: "PatternSolver", dependencies: ["Console", "Geometry", "Interval", "Commons"]),
         .target(name: "LightUpSolver", dependencies: ["Console", "Geometry", "Interval", "Commons"]),
+        .target(name: "TestCommons"),
         // Tests
         .testTarget(
             name: "GeometryTests",
-            dependencies: ["Geometry"],
+            dependencies: ["Geometry", "TestCommons"],
             path: "Tests/GeometryTests"
         ),
         .testTarget(
             name: "IntervalTests",
-            dependencies: ["Interval"],
+            dependencies: ["Interval", "TestCommons"],
             path: "Tests/IntervalTests"
         ),
         .testTarget(
             name: "CommonsTests",
-            dependencies: ["Commons"],
+            dependencies: ["Commons", "TestCommons"],
             path: "Tests/CommonsTests"
         ),
         .testTarget(
             name: "TowersSolverTests",
-            dependencies: ["TowersSolver"],
+            dependencies: ["TowersSolver", "TestCommons"],
             path: "Tests/TowersSolverTests"
         ),
         .testTarget(
             name: "LoopySolverTests",
-            dependencies: ["LoopySolver"],
+            dependencies: ["LoopySolver", "TestCommons"],
             path: "Tests/LoopySolverTests"
         ),
         .testTarget(
             name: "NetSolverTests",
-            dependencies: ["NetSolver"],
+            dependencies: ["NetSolver", "TestCommons"],
             path: "Tests/NetSolverTests"
         ),
         .testTarget(
             name: "SignpostSolverTests",
-            dependencies: ["SignpostSolver"],
+            dependencies: ["SignpostSolver", "TestCommons"],
             path: "Tests/SignpostSolverTests"
         ),
         .testTarget(
             name: "PatternSolverTests",
-            dependencies: ["PatternSolver"],
+            dependencies: ["PatternSolver", "TestCommons"],
             path: "Tests/PatternSolverTests"
         ),
         .testTarget(
             name: "LightUpSolverTests",
-            dependencies: ["LightUpSolver"],
+            dependencies: ["LightUpSolver", "TestCommons"],
             path: "Tests/LightUpSolverTests"
         ),
         .testTarget(
             name: "AppTests",
-            dependencies: ["App", "MiniLexer"]
+            dependencies: ["App", "MiniLexer", "TestCommons"]
         ),
     ],
     swiftLanguageModes: [.v6]

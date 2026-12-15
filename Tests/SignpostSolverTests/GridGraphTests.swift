@@ -1,12 +1,13 @@
-import XCTest
+import Testing
 
 @testable import SignpostSolver
 
-class GridGraphTests: XCTestCase {
+struct GridGraphTests {
     typealias Node = GridGraph.Node
     typealias Edge = GridGraph.Edge
 
-    func testFromGrid_connectionMode_tilesInPathOfArrow() {
+    @Test
+    func fromGrid_connectionMode_tilesInPathOfArrow() {
         // Game available at: https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/signpost.html#3x3:1deecaaag9a
         let gen = SignpostGridGenerator(rows: 3, columns: 3)
         gen.loadFromGameID("1deecaaag9a")
@@ -14,12 +15,12 @@ class GridGraphTests: XCTestCase {
 
         let graph = GridGraph.fromGrid(grid, connectionMode: .tilesInPathOfArrow)
 
-        XCTAssertEqual(graph.nodes.sorted(), [
+        #expect(graph.nodes.sorted() == [
             _node(0, 0), _node(1, 0), _node(2, 0),
             _node(0, 1), _node(1, 1), _node(2, 1),
             _node(0, 2), _node(1, 2), _node(2, 2),
         ])
-        XCTAssertEqual(graph.edges.sorted(), [
+        #expect(graph.edges.sorted() == [
             // Row 0
             _edge(0, 0, 1, 1),                      // 1st cell
             _edge(1, 0, 1, 1), _edge(1, 0, 1, 2),   // 2nd cell
@@ -36,7 +37,8 @@ class GridGraphTests: XCTestCase {
         ])
     }
 
-    func testFromGrid_connectionMode_noConnections() {
+    @Test
+    func fromGrid_connectionMode_noConnections() {
         // Game available at: https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/signpost.html#3x3:1deecaaag9a
         let gen = SignpostGridGenerator(rows: 3, columns: 3)
         gen.loadFromGameID("1deecaaag9a")
@@ -44,15 +46,16 @@ class GridGraphTests: XCTestCase {
 
         let graph = GridGraph.fromGrid(grid, connectionMode: .noConnections)
 
-        XCTAssertEqual(graph.nodes.sorted(), [
+        #expect(graph.nodes.sorted() == [
             _node(0, 0), _node(1, 0), _node(2, 0),
             _node(0, 1), _node(1, 1), _node(2, 1),
             _node(0, 2), _node(1, 2), _node(2, 2),
         ])
-        XCTAssertEqual(graph.edges, [])
+        #expect(graph.edges == [])
     }
 
-    func testFromGrid_connectionMode_connectedToProperty() {
+    @Test
+    func fromGrid_connectionMode_connectedToProperty() {
         // Game available at: https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/signpost.html#3x3:1deecaaag9a
         let gen = SignpostGridGenerator(rows: 3, columns: 3)
         gen.loadFromGameID("1deecaaag9a")
@@ -62,12 +65,12 @@ class GridGraphTests: XCTestCase {
 
         let graph = GridGraph.fromGrid(grid, connectionMode: .connectedToProperty)
 
-        XCTAssertEqual(graph.nodes.sorted(), [
+        #expect(graph.nodes.sorted() == [
             _node(0, 0), _node(1, 0), _node(2, 0),
             _node(0, 1), _node(1, 1), _node(2, 1),
             _node(0, 2), _node(1, 2), _node(2, 2),
         ])
-        XCTAssertEqual(graph.edges.sorted(), [
+        #expect(graph.edges.sorted() == [
             _edge(1, 0, 1, 1), // 2nd cell
             _edge(0, 2, 0, 1), // 7th cell
         ])

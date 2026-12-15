@@ -1,23 +1,23 @@
-import XCTest
+import Testing
 
 @testable import LoopySolver
 
-class SolePathEdgeExtenderSolverStepTests: XCTestCase {
-    var sut: SolePathEdgeExtenderSolverStep!
-    var delegate: SolverStepDelegate!
+struct SolePathEdgeExtenderSolverStepTests {
+    var sut: SolePathEdgeExtenderSolverStep
+    var delegate: SolverStepDelegate
 
-    override func setUp() {
-        super.setUp()
-
+    init() {
         sut = SolePathEdgeExtenderSolverStep()
         delegate = TestSolverStepDelegate()
     }
 
-    func testIsEphemeral() {
-        XCTAssertFalse(sut.isEphemeral)
+    @Test
+    func isEphemeral() {
+        #expect(!sut.isEphemeral)
     }
 
-    func testApplyOnTrivial() {
+    @Test
+    func applyOnTrivial() {
         // Create a grid with a loopy line that ends in a corner:
         //
         // .  .  .
@@ -42,28 +42,29 @@ class SolePathEdgeExtenderSolverStepTests: XCTestCase {
             result.edges(forFace: $0).map(result.edgeState(forEdge:))
         }
         // Top-left
-        XCTAssertEqual(edgeStatesForFace(0)[0], .marked)
-        XCTAssertEqual(edgeStatesForFace(0)[1], .disabled)
-        XCTAssertEqual(edgeStatesForFace(0)[2], .normal)
-        XCTAssertEqual(edgeStatesForFace(0)[3], .marked)
+        #expect(edgeStatesForFace(0)[0] == .marked)
+        #expect(edgeStatesForFace(0)[1] == .disabled)
+        #expect(edgeStatesForFace(0)[2] == .normal)
+        #expect(edgeStatesForFace(0)[3] == .marked)
         // Top-right
-        XCTAssertEqual(edgeStatesForFace(1)[0], .marked)
-        XCTAssertEqual(edgeStatesForFace(1)[1], .marked)
-        XCTAssertEqual(edgeStatesForFace(1)[2], .normal)
-        XCTAssertEqual(edgeStatesForFace(1)[3], .disabled)
+        #expect(edgeStatesForFace(1)[0] == .marked)
+        #expect(edgeStatesForFace(1)[1] == .marked)
+        #expect(edgeStatesForFace(1)[2] == .normal)
+        #expect(edgeStatesForFace(1)[3] == .disabled)
         // Bottom-left
-        XCTAssertEqual(edgeStatesForFace(2)[0], .normal)
-        XCTAssertEqual(edgeStatesForFace(2)[1], .normal)
-        XCTAssertEqual(edgeStatesForFace(2)[2], .normal)
-        XCTAssertEqual(edgeStatesForFace(2)[3], .normal)
+        #expect(edgeStatesForFace(2)[0] == .normal)
+        #expect(edgeStatesForFace(2)[1] == .normal)
+        #expect(edgeStatesForFace(2)[2] == .normal)
+        #expect(edgeStatesForFace(2)[3] == .normal)
         // Bottom-right
-        XCTAssertEqual(edgeStatesForFace(3)[0], .normal)
-        XCTAssertEqual(edgeStatesForFace(3)[1], .normal)
-        XCTAssertEqual(edgeStatesForFace(3)[2], .normal)
-        XCTAssertEqual(edgeStatesForFace(3)[3], .normal)
+        #expect(edgeStatesForFace(3)[0] == .normal)
+        #expect(edgeStatesForFace(3)[1] == .normal)
+        #expect(edgeStatesForFace(3)[2] == .normal)
+        #expect(edgeStatesForFace(3)[3] == .normal)
     }
 
-    func testApplyEdgeCase() {
+    @Test
+    func applyEdgeCase() {
         // Create a grid with a loopy line that ends in a corner:
         //
         // •═══•   •   •
@@ -111,26 +112,27 @@ class SolePathEdgeExtenderSolverStepTests: XCTestCase {
             result.edges(forFace: $0).map(result.edgeState(forEdge:))
         }
         // 1, 1
-        XCTAssertEqual(edgeStatesForFace(0), [.marked, .marked, .disabled, .marked])
+        #expect(edgeStatesForFace(0) == [.marked, .marked, .disabled, .marked])
         // 2, 1
-        XCTAssertEqual(edgeStatesForFace(1), [.disabled, .disabled, .marked, .marked])
+        #expect(edgeStatesForFace(1) == [.disabled, .disabled, .marked, .marked])
         // 3, 1
-        XCTAssertEqual(edgeStatesForFace(2), [.disabled, .disabled, .disabled, .disabled])
+        #expect(edgeStatesForFace(2) == [.disabled, .disabled, .disabled, .disabled])
         // 1, 2
-        XCTAssertEqual(edgeStatesForFace(3), [.disabled, .disabled, .marked, .marked])
+        #expect(edgeStatesForFace(3) == [.disabled, .disabled, .marked, .marked])
         // 2, 2
-        XCTAssertEqual(edgeStatesForFace(4), [.marked, .marked, .disabled, .disabled])
+        #expect(edgeStatesForFace(4) == [.marked, .marked, .disabled, .disabled])
         // 3, 2
-        XCTAssertEqual(edgeStatesForFace(5), [.disabled, .disabled, .marked, .marked])
+        #expect(edgeStatesForFace(5) == [.disabled, .disabled, .marked, .marked])
         // 1, 3
-        XCTAssertEqual(edgeStatesForFace(6), [.marked, .marked, .disabled, .normal])
+        #expect(edgeStatesForFace(6) == [.marked, .marked, .disabled, .normal])
         // 2, 3
-        XCTAssertEqual(edgeStatesForFace(7), [.disabled, .disabled, .marked, .marked])
+        #expect(edgeStatesForFace(7) == [.disabled, .disabled, .marked, .marked])
         // 3, 3
-        XCTAssertEqual(edgeStatesForFace(8), [.marked, .marked, .marked, .disabled])
+        #expect(edgeStatesForFace(8) == [.marked, .marked, .marked, .disabled])
     }
 
-    func testApplyEdgeCase2() {
+    @Test
+    func applyEdgeCase2() {
         // Create a grid with a loopy line that ends in a corner:
         //
         // •───•───•───•
@@ -174,22 +176,22 @@ class SolePathEdgeExtenderSolverStepTests: XCTestCase {
             result.edges(forFace: $0).map(result.edgeState(forEdge:))
         }
         // 1, 1
-        XCTAssertEqual(edgeStatesForFace(0), [.marked, .marked, .disabled, .marked])
+        #expect(edgeStatesForFace(0) == [.marked, .marked, .disabled, .marked])
         // 2, 1
-        XCTAssertEqual(edgeStatesForFace(1), [.normal, .normal, .disabled, .marked])
+        #expect(edgeStatesForFace(1) == [.normal, .normal, .disabled, .marked])
         // 3, 1
-        XCTAssertEqual(edgeStatesForFace(2), [.normal, .normal, .normal, .normal])
+        #expect(edgeStatesForFace(2) == [.normal, .normal, .normal, .normal])
         // 1, 2
-        XCTAssertEqual(edgeStatesForFace(3), [.disabled, .marked, .disabled, .marked])
+        #expect(edgeStatesForFace(3) == [.disabled, .marked, .disabled, .marked])
         // 2, 2
-        XCTAssertEqual(edgeStatesForFace(4), [.disabled, .marked, .marked, .marked])
+        #expect(edgeStatesForFace(4) == [.disabled, .marked, .marked, .marked])
         // 3, 2
-        XCTAssertEqual(edgeStatesForFace(5), [.normal, .marked, .disabled, .marked])
+        #expect(edgeStatesForFace(5) == [.normal, .marked, .disabled, .marked])
         // 1, 3
-        XCTAssertEqual(edgeStatesForFace(6), [.disabled, .disabled, .marked, .marked])
+        #expect(edgeStatesForFace(6) == [.disabled, .disabled, .marked, .marked])
         // 2, 3
-        XCTAssertEqual(edgeStatesForFace(7), [.marked, .disabled, .marked, .disabled])
+        #expect(edgeStatesForFace(7) == [.marked, .disabled, .marked, .disabled])
         // 3, 3
-        XCTAssertEqual(edgeStatesForFace(8), [.disabled, .marked, .marked, .disabled])
+        #expect(edgeStatesForFace(8) == [.disabled, .marked, .marked, .disabled])
     }
 }

@@ -1,8 +1,11 @@
-import XCTest
+import Testing
+import Foundation
+
 import class Foundation.Bundle
 
-class mainTests: XCTestCase {
-    func testTowersSolver() throws {
+struct mainTests {
+    @Test
+    func towersSolver() throws {
         guard #available(macOS 10.13, *) else {
             return
         }
@@ -56,11 +59,12 @@ class mainTests: XCTestCase {
                  3                 2           2     4                 
             """)
 
-        XCTAssertEqual(result.standardError, "")
-        XCTAssertEqual(result.terminationStatus, 0)
+        #expect(result.standardError == "")
+        #expect(result.terminationStatus == 0)
     }
 
-    func testNetSolver() throws {
+    @Test
+    func netSolver() throws {
         guard #available(macOS 10.13, *) else {
             return
         }
@@ -126,11 +130,12 @@ class mainTests: XCTestCase {
             ╰───────┴───┴───┴───┴───┴───────┴───┴───┴───┴───┴───┴───┴───────┴───┴───┴───┴───┴───┴───┴───┴───┴───────╯
             """)
 
-        XCTAssertEqual(result.standardError, "")
-        XCTAssertEqual(result.terminationStatus, 0)
+        #expect(result.standardError == "")
+        #expect(result.terminationStatus == 0)
     }
 
-    func testLoopySolver() throws {
+    @Test
+    func loopySolver() throws {
         guard #available(macOS 10.13, *) else {
             return
         }
@@ -160,11 +165,12 @@ class mainTests: XCTestCase {
             •═══•═══•═══•═══•═══•   •   •
             """)
 
-        XCTAssertEqual(result.standardError, "")
-        XCTAssertEqual(result.terminationStatus, 0)
+        #expect(result.standardError == "")
+        #expect(result.terminationStatus == 0)
     }
 
-    func testSignpostSolver() throws {
+    @Test
+    func signpostSolver() throws {
         guard #available(macOS 10.13, *) else {
             return
         }
@@ -195,11 +201,12 @@ class mainTests: XCTestCase {
             ╰─────┴─────┴─────┴─────┴─────╯
             """)
 
-        XCTAssertEqual(result.standardError, "")
-        XCTAssertEqual(result.terminationStatus, 0)
+        #expect(result.standardError == "")
+        #expect(result.terminationStatus == 0)
     }
 
-    func testPatternSolver() throws {
+    @Test
+    func patternSolver() throws {
         guard #available(macOS 10.13, *) else {
             return
         }
@@ -227,11 +234,11 @@ class mainTests: XCTestCase {
                 ╰───┴───▝▀▀▀▀▀▀▀▀▀▀▀▘
             """)
 
-        XCTAssertEqual(result.standardError, "")
-        XCTAssertEqual(result.terminationStatus, 0)
+        #expect(result.standardError == "")
+        #expect(result.terminationStatus == 0)
     }
 
-    func testLightUpSolver() throws {
+    func lightUpSolver() throws {
         guard #available(macOS 10.13, *) else {
             return
         }
@@ -271,8 +278,8 @@ class mainTests: XCTestCase {
             ╰───┴───┴───┴───┴───┴───┴───┴───┴───┴───┴───┴───╯
             """)
 
-        XCTAssertEqual(result.standardError, "")
-        XCTAssertEqual(result.terminationStatus, 0)
+        #expect(result.standardError == "")
+        #expect(result.terminationStatus == 0)
     }
 }
 

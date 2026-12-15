@@ -1,23 +1,23 @@
-import XCTest
+import Testing
 
 @testable import LoopySolver
 
-class NeighboringShortFacesSolverStepTests: XCTestCase {
+struct NeighboringShortFacesSolverStepTests {
     var sut: NeighboringShortFacesSolverStep!
     var delegate: SolverStepDelegate!
 
-    override func setUp() {
-        super.setUp()
-
+    init() {
         sut = NeighboringShortFacesSolverStep()
         delegate = TestSolverStepDelegate()
     }
 
-    func testIsEphemeral() {
-        XCTAssertFalse(sut.isEphemeral)
+    @Test
+    func isEphemeral() {
+        #expect(!sut.isEphemeral)
     }
 
-    func testOneFacesOnEdges() {
+    @Test
+    func oneFacesOnEdges() {
         // Test a scenario like the follow:
         // •───•───•───•───•
         // │   │ 1 │ 1 │   │
@@ -43,24 +43,25 @@ class NeighboringShortFacesSolverStepTests: XCTestCase {
             edgesForFace($0).map(result.edgeState(forEdge:))
         }
         // Top-left
-        XCTAssertEqual(edgeStatesForFace(0), [.normal, .normal, .normal, .normal])
+        #expect(edgeStatesForFace(0) == [.normal, .normal, .normal, .normal])
         // `1` top-center-left
-        XCTAssertEqual(edgeStatesForFace(1), [.normal, .disabled, .normal, .normal])
+        #expect(edgeStatesForFace(1) == [.normal, .disabled, .normal, .normal])
         // `1` top-center-right
-        XCTAssertEqual(edgeStatesForFace(2), [.normal, .normal, .normal, .disabled])
+        #expect(edgeStatesForFace(2) == [.normal, .normal, .normal, .disabled])
         // Top-right
-        XCTAssertEqual(edgeStatesForFace(3), [.normal, .normal, .normal, .normal])
+        #expect(edgeStatesForFace(3) == [.normal, .normal, .normal, .normal])
         // Bottom-left
-        XCTAssertEqual(edgeStatesForFace(4), [.normal, .normal, .normal, .normal])
+        #expect(edgeStatesForFace(4) == [.normal, .normal, .normal, .normal])
         // Bottom-center-left
-        XCTAssertEqual(edgeStatesForFace(5), [.normal, .normal, .normal, .normal])
+        #expect(edgeStatesForFace(5) == [.normal, .normal, .normal, .normal])
         // Bottom-center-right
-        XCTAssertEqual(edgeStatesForFace(6), [.normal, .normal, .normal, .normal])
+        #expect(edgeStatesForFace(6) == [.normal, .normal, .normal, .normal])
         // Bottom-right
-        XCTAssertEqual(edgeStatesForFace(7), [.normal, .normal, .normal, .normal])
+        #expect(edgeStatesForFace(7) == [.normal, .normal, .normal, .normal])
     }
 
-    func testDisabledEdgesCountingTowardsRequirement() {
+    @Test
+    func disabledEdgesCountingTowardsRequirement() {
         // Test a scenario like the follow:
         // •───•───•───•   •
         // │   │ 1 │ 2 │
@@ -89,24 +90,25 @@ class NeighboringShortFacesSolverStepTests: XCTestCase {
             edgesForFace($0).map(result.edgeState(forEdge:))
         }
         // Top-left
-        XCTAssertEqual(edgeStatesForFace(0), [.normal, .normal, .normal, .normal])
+        #expect(edgeStatesForFace(0) == [.normal, .normal, .normal, .normal])
         // `1` top-center-left
-        XCTAssertEqual(edgeStatesForFace(1), [.normal, .disabled, .normal, .normal])
+        #expect(edgeStatesForFace(1) == [.normal, .disabled, .normal, .normal])
         // `2` top-center-right
-        XCTAssertEqual(edgeStatesForFace(2), [.normal, .normal, .normal, .disabled])
+        #expect(edgeStatesForFace(2) == [.normal, .normal, .normal, .disabled])
         // Top-right
-        XCTAssertEqual(edgeStatesForFace(3), [.disabled, .disabled, .normal, .normal])
+        #expect(edgeStatesForFace(3) == [.disabled, .disabled, .normal, .normal])
         // Bottom-left
-        XCTAssertEqual(edgeStatesForFace(4), [.normal, .normal, .normal, .normal])
+        #expect(edgeStatesForFace(4) == [.normal, .normal, .normal, .normal])
         // Bottom-center-left
-        XCTAssertEqual(edgeStatesForFace(5), [.normal, .normal, .normal, .normal])
+        #expect(edgeStatesForFace(5) == [.normal, .normal, .normal, .normal])
         // Bottom-center-right
-        XCTAssertEqual(edgeStatesForFace(6), [.normal, .normal, .normal, .normal])
+        #expect(edgeStatesForFace(6) == [.normal, .normal, .normal, .normal])
         // Bottom-right
-        XCTAssertEqual(edgeStatesForFace(7), [.normal, .normal, .normal, .normal])
+        #expect(edgeStatesForFace(7) == [.normal, .normal, .normal, .normal])
     }
 
-    func testNegativeCase() {
+    @Test
+    func negativeCase() {
         // Test a scenario like the follow:
         // •───•───•───•───•
         // │   │ 2 │ 2 │   │
@@ -121,10 +123,11 @@ class NeighboringShortFacesSolverStepTests: XCTestCase {
 
         let result = sut.apply(to: before, delegate)
 
-        XCTAssertEqual(before, result)
+        #expect(before == result)
     }
 
-    func testNegativeCase2() {
+    @Test
+    func negativeCase2() {
         // Test a scenario like the follow:
         // •───•───•───•───•
         // ║   │           │
@@ -146,6 +149,6 @@ class NeighboringShortFacesSolverStepTests: XCTestCase {
 
         let result = sut.apply(to: before, delegate)
 
-        XCTAssertEqual(before, result)
+        #expect(before == result)
     }
 }

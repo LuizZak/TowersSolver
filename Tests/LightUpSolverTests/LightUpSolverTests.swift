@@ -1,13 +1,14 @@
-import XCTest
+import Testing
 
 @testable import LightUpSolver
 
-class LightUpSolverTests: XCTestCase {
+struct LightUpSolverTests {
     let s = LightUpTile(state: .space(.empty))
     let l = LightUpTile(state: .space(.light))
     let b = LightUpTile(state: .wall())
 
-    func testSolve_12x12_easy() throws {
+    @Test
+    func solve_12x12_easy() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/lightup.html#12x12:cBa1fBb2aBcBd2d3f1cBf0BaBbBaBhBaBBB2c2Ba2b0c1cBBfBBBaBa0o2aBBb0r
         let gameID = "12x12:cBa1fBb2aBcBd2d3f1cBf0BaBbBaBhBaBBB2c2Ba2b0c1cBBfBBBaBa0o2aBBb0r"
@@ -17,9 +18,9 @@ class LightUpSolverTests: XCTestCase {
 
         let result = sut.solve()
 
-        XCTAssertEqual(result, .solved)
-        XCTAssertEqual(sut.state, .solved)
-        XCTAssertEqual(sut.internalState.guessesTaken, 0)
+        #expect(result == .solved)
+        #expect(sut.state == .solved)
+        #expect(sut.internalState.guessesTaken == 0)
         assertGridEquals(sut.grid, [
             [l, b, s, s, s, s, s, l, s, s, s, s],
             [s, s, l, s, 0, s, s, 1, b, s, b, s],
@@ -36,7 +37,8 @@ class LightUpSolverTests: XCTestCase {
         ])
     }
 
-    func testSolve_12x12_tricky() throws {
+    @Test
+    func solve_12x12_tricky() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/lightup.html#12x12:bBbBf0f1l1b2Bb1dBk1eB1b2aBi2Bd1cBb1bBfBeBa10b0BBkBaB3bBBcBaBBaB
         let gameID = "12x12:bBbBf0f1l1b2Bb1dBk1eB1b2aBi2Bd1cBb1bBfBeBa10b0BBkBaB3bBBcBaBBaB"
@@ -46,9 +48,9 @@ class LightUpSolverTests: XCTestCase {
 
         let result = sut.solve()
 
-        XCTAssertEqual(result, .solved)
-        XCTAssertEqual(sut.state, .solved)
-        XCTAssertEqual(sut.internalState.guessesTaken, 0)
+        #expect(result == .solved)
+        #expect(sut.state == .solved)
+        #expect(sut.internalState.guessesTaken == 0)
         assertGridEquals(sut.grid, [
             [s, 0, s, b, s, l, s, 1, l, s, s, s],
             [l, s, s, s, s, s, s, s, s, 1, l, b],
@@ -65,7 +67,8 @@ class LightUpSolverTests: XCTestCase {
         ])
     }
 
-    func testSolve_12x12_hard() throws {
+    @Test
+    func solve_12x12_hard() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/lightup.html#12x12:fBd12dB1d0BBbBaBg2dBdBd2fBd0Bc0Bg2bBgBB1aBd0a1b00c21m2aBa1a2h1d
         let gameID = "12x12:fBd12dB1d0BBbBaBg2dBdBd2fBd0Bc0Bg2bBgBB1aBd0a1b00c21m2aBa1a2h1d"
@@ -75,9 +78,9 @@ class LightUpSolverTests: XCTestCase {
 
         let result = sut.solve()
 
-        XCTAssertEqual(result, .solved)
-        XCTAssertEqual(sut.state, .solved)
-        XCTAssertEqual(sut.internalState.guessesTaken, 9)
+        #expect(result == .solved)
+        #expect(sut.state == .solved)
+        #expect(sut.internalState.guessesTaken == 9)
         assertGridEquals(sut.grid, [
             [l, 2, b, l, b, b, s, s, s, l, s, s],
             [s, l, b, s, s, s, s, s, l, 2, s, s],
@@ -94,7 +97,8 @@ class LightUpSolverTests: XCTestCase {
         ])
     }
 
-    func testSolve_20x20_hard_1() throws {
+    @Test
+    func solve_20x20_hard_1() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/lightup.html#20x20:Ba0cBBBb1cBBa1aBdBaBaBb1c1cBd1cBbBg2e0c0d1eBBBbBBBBc1Bd0BBb2aBaBc1BbBcBBBBl1b2b1aBc1b1b1iBc1BBcBc0bBeBbBB2g1B2aBaBdBb11bBaBaBaBaBdBcBBbBaBBaBaB1eBd3aBgBjBa2a0iBeB1h3bBB0c1BbBbBdBBjBdBeBe1b3b2a2bBc3i0cBc1Ba2cB
         let gameID = "20x20:Ba0cBBBb1cBBa1aBdBaBaBb1c1cBd1cBbBg2e0c0d1eBBBbBBBBc1Bd0BBb2aBaBc1BbBcBBBBl1b2b1aBc1b1b1iBc1BBcBc0bBeBbBB2g1B2aBaBdBb11bBaBaBaBaBdBcBBbBaBBaBaB1eBd3aBgBjBa2a0iBeB1h3bBB0c1BbBbBdBBjBdBeBe1b3b2a2bBc3i0cBc1Ba2cB"
@@ -104,9 +108,9 @@ class LightUpSolverTests: XCTestCase {
 
         let result = sut.solve()
 
-        XCTAssertEqual(result, .solved)
-        XCTAssertEqual(sut.state, .solved)
-        XCTAssertEqual(sut.internalState.guessesTaken, 6)
+        #expect(result == .solved)
+        #expect(sut.state == .solved)
+        #expect(sut.internalState.guessesTaken == 6)
         assertGridEquals(sut.grid, [
             [b, b, b, 2, l, b, b, s, s, l, 1, b, l, b, l, 1, s, l, s, s],
             [s, s, s, l, b, b, b, l, s, b, b, l, b, l, 2, s, s, s, l, s],
@@ -131,7 +135,8 @@ class LightUpSolverTests: XCTestCase {
         ])
     }
 
-    func testSolve_20x20_hard_2() throws {
+    @Test
+    func solve_20x20_hard_2() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/lightup.html#20x20:0Ba0cBBBcBbB0f1d1bBhBb1d1g0bBa3bBBbBc01BhBb11cB0c0B1d2gBfBnBeB0f1aBf2lBb0dB2bBa1a1a2BaBd1BcBaBbBb1a0b0gBaBBbBb1g0dBb11Be1a0c2BBbBe2eBdB1bBb0BcBc3cBdBaBbBa0h0aBbB1b0dBBbBB0dBBBaBdBB2BaB0b1iBBBaBg2aBa0a1b1B
         let gameID = "20x20:0Ba0cBBBcBbB0f1d1bBhBb1d1g0bBa3bBBbBc01BhBb11cB0c0B1d2gBfBnBeB0f1aBf2lBb0dB2bBa1a1a2BaBd1BcBaBbBb1a0b0gBaBBbBb1g0dBb11Be1a0c2BBbBe2eBdB1bBb0BcBc3cBdBaBbBa0h0aBbB1b0dBBbBB0dBBBaBdBB2BaB0b1iBBBaBg2aBa0a1b1B"
@@ -141,9 +146,9 @@ class LightUpSolverTests: XCTestCase {
 
         let result = sut.solve()
 
-        XCTAssertEqual(result, .solved)
-        XCTAssertEqual(sut.state, .solved)
-        XCTAssertEqual(sut.internalState.guessesTaken, 19)
+        #expect(result == .solved)
+        #expect(sut.state == .solved)
+        #expect(sut.internalState.guessesTaken == 19)
         assertGridEquals(sut.grid, [
             [0, s, l, b, s, s, s, b, s, s, s, s, s, s, s, s, s, l, 2, l],
             [b, l, b, l, s, s, s, 0, s, l, b, s, l, 2, l, s, s, s, b, b],
@@ -174,7 +179,7 @@ class LightUpSolverTests: XCTestCase {
         _ grid: LightUpGrid,
         _ expectedTiles: [[LightUpTile]],
         ignoreMarks: Bool = true,
-        line: UInt = #line
+        sourceLocation: SourceLocation = #_sourceLocation
     ) {
 
         var areEqual: Bool = grid.columns == expectedTiles.count && grid.rows == expectedTiles[0].count
@@ -200,7 +205,7 @@ class LightUpSolverTests: XCTestCase {
             print(grid.asString(terminalColorized: true))
         }
 
-        XCTAssert(areEqual, """
+        #expect(areEqual, """
         Grids are not equal.
         Actual:
 
@@ -208,7 +213,7 @@ class LightUpSolverTests: XCTestCase {
 
         Expected:
         \(LightUpGrid(tiles: expectedTiles).asString(terminalColorized: true))
-        """, line: line)
+        """, sourceLocation: sourceLocation)
     }
 
     private func printAsColumnArray(_ grid: LightUpGrid) {

@@ -1,27 +1,33 @@
-import XCTest
+import Foundation
+import TestCommons
+import Testing
 
 @testable import Commons
 
-class BitmaskTests: XCTestCase {
-    func testEphemeral() {
+struct BitmaskTests {
+    @Test
+    func ephemeral() {
         let sut = Bitmask64()
 
         assertEqual(sut, value: 0b0)
     }
 
-    func testInitOnBitRange_range() {
+    @Test
+    func initOnBitRange_range() {
         let sut: Bitmask64 = Bitmask64(onBitRange: 2..<7)
 
         assertEqual(sut, value: 0b00011_11100)
     }
 
-    func testInitOnBitRange_closedRange() {
+    @Test
+    func initOnBitRange_closedRange() {
         let sut: Bitmask64 = Bitmask64(onBitRange: 2...7)
 
         assertEqual(sut, value: 0b00111_11100)
     }
 
-    func testInitWithIntegerLiteral_8BitWithUInt64Bits() {
+    @Test
+    func initWithIntegerLiteral_8BitWithUInt64Bits() {
         let sut: Bitmask8 = 0b01010_00110_10101_11000_00100_11000_00001
 
         assertEqual(
@@ -36,7 +42,8 @@ class BitmaskTests: XCTestCase {
         )
     }
 
-    func testInitWithIntegerLiteral_64BitWith64Bits() {
+    @Test
+    func initWithIntegerLiteral_64BitWith64Bits() {
         let sut: Bitmask64 = 0b01010_00110_10101_11000_00100_11000_00001
 
         assertEqual(
@@ -47,7 +54,8 @@ class BitmaskTests: XCTestCase {
         )
     }
 
-    func testInitWithIntegerLiteral_64BitWith8Bits() {
+    @Test
+    func initWithIntegerLiteral_64BitWith8Bits() {
         let bits: Bitmask8 = Bitmask8(bits: [
             0b00000001,
             0b00010011,
@@ -65,59 +73,67 @@ class BitmaskTests: XCTestCase {
         )
     }
 
-    func testStorageLength_emptyBitmask() {
+    @Test
+    func storageLength_emptyBitmask() {
         let sut = Bitmask64()
 
-        XCTAssertEqual(sut.storageLength, 1)
+        #expect(sut.storageLength == 1)
     }
 
-    func testBitWidth_emptyBitmask() {
+    @Test
+    func bitWidth_emptyBitmask() {
         let sut = Bitmask64()
 
-        XCTAssertEqual(sut.bitWidth, 64)
+        #expect(sut.bitWidth == 64)
     }
 
-    func testIsAllZeroes() {
-        XCTAssertTrue((0b0 as Bitmask64).isAllZeroes)
-        XCTAssertTrue(Bitmask64(bits: [0, 0]).isAllZeroes)
-        XCTAssertFalse((0b1 as Bitmask64).isAllZeroes)
-        XCTAssertFalse((0b1010 as Bitmask64).isAllZeroes)
-        XCTAssertFalse(Bitmask64(bits: [0, 1, 0]).isAllZeroes)
+    @Test
+    func isAllZeroes() {
+        #expect((0b0 as Bitmask64).isAllZeroes)
+        #expect(Bitmask64(bits: [0, 0]).isAllZeroes)
+        #expect(!(0b1 as Bitmask64).isAllZeroes)
+        #expect(!(0b1010 as Bitmask64).isAllZeroes)
+        #expect(!Bitmask64(bits: [0, 1, 0]).isAllZeroes)
     }
 
-    func testIsNonZero() {
-        XCTAssertFalse((0b0 as Bitmask64).isNonZero)
-        XCTAssertFalse(Bitmask64(bits: [0, 0]).isNonZero)
-        XCTAssertTrue((0b1 as Bitmask64).isNonZero)
-        XCTAssertTrue((0b1010 as Bitmask64).isNonZero)
-        XCTAssertTrue(Bitmask64(bits: [0, 1, 0]).isNonZero)
+    @Test
+    func isNonZero() {
+        #expect(!(0b0 as Bitmask64).isNonZero)
+        #expect(!Bitmask64(bits: [0, 0]).isNonZero)
+        #expect((0b1 as Bitmask64).isNonZero)
+        #expect((0b1010 as Bitmask64).isNonZero)
+        #expect(Bitmask64(bits: [0, 1, 0]).isNonZero)
     }
 
-    func testNonzeroBitCount() {
+    @Test
+    func nonzeroBitCount() {
         let sut: Bitmask64 = 0b01010_00110_10101_11000_00100_11000_00001
 
-        XCTAssertEqual(sut.nonzeroBitCount, 13)
+        #expect(sut.nonzeroBitCount == 13)
     }
 
-    func testIsBitSet() {
+    @Test
+    func isBitSet() {
         let sut: Bitmask64 = 0b1001
 
-        XCTAssertTrue(sut.isBitSet(0))
-        XCTAssertFalse(sut.isBitSet(1))
-        XCTAssertFalse(sut.isBitSet(2))
-        XCTAssertTrue(sut.isBitSet(3))
+        #expect(sut.isBitSet(0))
+        #expect(!sut.isBitSet(1))
+        #expect(!sut.isBitSet(2))
+        #expect(sut.isBitSet(3))
     }
 
-    func testIsBitRangeZero() {
+    @Test
+    func isBitRangeZero() {
         let sut: Bitmask64 = 0b1111_11000
 
-        XCTAssertTrue(sut.isBitRangeZero(offset: 0, count: 3))
-        XCTAssertFalse(sut.isBitRangeZero(offset: 0, count: 4))
-        XCTAssertFalse(sut.isBitRangeZero(offset: 3, count: 6))
-        XCTAssertTrue(sut.isBitRangeZero(offset: 9, count: 20))
+        #expect(sut.isBitRangeZero(offset: 0, count: 3))
+        #expect(!sut.isBitRangeZero(offset: 0, count: 4))
+        #expect(!sut.isBitRangeZero(offset: 3, count: 6))
+        #expect(sut.isBitRangeZero(offset: 9, count: 20))
     }
 
-    func testSetBit() {
+    @Test
+    func setBit() {
         var sut: Bitmask64 = 0b010
 
         sut.setBit(2, state: true)
@@ -126,7 +142,8 @@ class BitmaskTests: XCTestCase {
         assertEqual(sut, value: 0b100)
     }
 
-    func testSetBitOn() {
+    @Test
+    func setBitOn() {
         var sut: Bitmask64 = 0b010
 
         sut.setBitOn(1)
@@ -135,7 +152,8 @@ class BitmaskTests: XCTestCase {
         assertEqual(sut, value: 0b110)
     }
 
-    func testSetBitOff() {
+    @Test
+    func setBitOff() {
         var sut: Bitmask64 = 0b101
 
         sut.setBitOff(1)
@@ -144,7 +162,8 @@ class BitmaskTests: XCTestCase {
         assertEqual(sut, value: 0b001)
     }
 
-    func testSetBitRangeOffsetCount_true() {
+    @Test
+    func setBitRangeOffsetCount_true() {
         var sut: Bitmask64 = 0b10010_00101
 
         sut.setBitRange(offset: 2, count: 6, state: true)
@@ -152,7 +171,8 @@ class BitmaskTests: XCTestCase {
         assertEqual(sut, value: 0b10111_11101)
     }
 
-    func testSetBitRangeOffsetCount_false() {
+    @Test
+    func setBitRangeOffsetCount_false() {
         var sut: Bitmask64 = 0b10010_00101
 
         sut.setBitRange(offset: 2, count: 6, state: false)
@@ -160,7 +180,8 @@ class BitmaskTests: XCTestCase {
         assertEqual(sut, value: 0b10000_00001)
     }
 
-    func testSetBitRange_range_true() {
+    @Test
+    func setBitRange_range_true() {
         var sut: Bitmask64 = 0b10010_00101
 
         sut.setBitRange(2..<7, state: true)
@@ -168,7 +189,8 @@ class BitmaskTests: XCTestCase {
         assertEqual(sut, value: 0b10011_11101)
     }
 
-    func testSetBitRange_range_false() {
+    @Test
+    func setBitRange_range_false() {
         var sut: Bitmask64 = 0b10010_00101
 
         sut.setBitRange(2..<7, state: false)
@@ -176,7 +198,8 @@ class BitmaskTests: XCTestCase {
         assertEqual(sut, value: 0b10000_00001)
     }
 
-    func testSetBitRange_closedRange_true() {
+    @Test
+    func setBitRange_closedRange_true() {
         var sut: Bitmask64 = 0b10010_00101
 
         sut.setBitRange(2...7, state: true)
@@ -184,7 +207,8 @@ class BitmaskTests: XCTestCase {
         assertEqual(sut, value: 0b10111_11101)
     }
 
-    func testSetBitRange_closedRange_false() {
+    @Test
+    func setBitRange_closedRange_false() {
         var sut: Bitmask64 = 0b10010_00101
 
         sut.setBitRange(2...7, state: false)
@@ -192,7 +216,8 @@ class BitmaskTests: XCTestCase {
         assertEqual(sut, value: 0b10000_00001)
     }
 
-    func testSetBitRange_largeRange() {
+    @Test
+    func setBitRange_largeRange() {
         var sut: Bitmask64 = 0b10010_00101
 
         sut.setBitRange(0...1024, state: true)
@@ -218,7 +243,8 @@ class BitmaskTests: XCTestCase {
         ])
     }
 
-    func testSetAllBits_true() {
+    @Test
+    func setAllBits_true() {
         var sut: Bitmask64 = 0b10010_00101
 
         sut.setAllBits(state: true)
@@ -226,7 +252,8 @@ class BitmaskTests: XCTestCase {
         assertEqual(sut, value: UInt64.max)
     }
 
-    func testSetAllBits_false() {
+    @Test
+    func setAllBits_false() {
         var sut: Bitmask64 = 0b10010_00101
 
         sut.setAllBits(state: false)
@@ -234,15 +261,17 @@ class BitmaskTests: XCTestCase {
         assertEqual(sut, value: 0b0)
     }
 
-    func testWithStorage() {
+    @Test
+    func withStorage() {
         let sut: Bitmask64 = 0b10010_00101
 
         let result = extractStorage(sut)
 
-        XCTAssertEqual(result, [0b10010_00101])
+        #expect(result == [0b10010_00101])
     }
 
-    func testForEachOnBitIndex() {
+    @Test
+    func forEachOnBitIndex() {
         let sut: Bitmask64 = 0b11101_00011_10000_11110_00000_00111_11110
         var indices: [Int] = []
 
@@ -250,12 +279,13 @@ class BitmaskTests: XCTestCase {
             indices.append(index)
         }
 
-        XCTAssertEqual(indices, [
+        #expect(indices == [
             1, 2, 3, 4, 5, 6, 7, 16, 17, 18, 19, 24, 25, 26, 30, 32, 33, 34
         ])
     }
 
-    func testForEachOnBitIndex_copyBitmasks() {
+    @Test
+    func forEachOnBitIndex_copyBitmasks() {
         let sut: Bitmask64 = 0b11101_00011_10000_11110_00000_00111_11110
         var copy = Bitmask64()
 
@@ -263,10 +293,11 @@ class BitmaskTests: XCTestCase {
             copy.setBitOn(index)
         }
 
-        XCTAssertEqual(sut, copy)
+        #expect(sut == copy)
     }
 
-    func testAndOperator() {
+    @Test
+    func andOperator() {
         let bitmask1: Bitmask64 = 0b10010_00101
         let bitmask2: Bitmask64 = 0b01010_11001
 
@@ -275,7 +306,8 @@ class BitmaskTests: XCTestCase {
         assertEqual(result, value: 0b00010_00001)
     }
 
-    func testOrOperator() {
+    @Test
+    func orOperator() {
         let bitmask1: Bitmask64 = 0b10010_00101
         let bitmask2: Bitmask64 = 0b01010_11001
 
@@ -284,7 +316,8 @@ class BitmaskTests: XCTestCase {
         assertEqual(result, value: 0b11010_11101)
     }
 
-    func testXOrOperator() {
+    @Test
+    func xOrOperator() {
         let bitmask1: Bitmask64 = 0b10010_00101
         let bitmask2: Bitmask64 = 0b01010_11001
 
@@ -293,7 +326,8 @@ class BitmaskTests: XCTestCase {
         assertEqual(result, value: 0b11000_11100)
     }
 
-    func testNegateOperator() {
+    @Test
+    func negateOperator() {
         let bitmask: Bitmask64 = 0b10010_00101
 
         let result = ~bitmask
@@ -306,7 +340,8 @@ class BitmaskTests: XCTestCase {
 
     // MARK: Past 64 bits
 
-    func testInitOnBitRange_range_past64Bits() {
+    @Test
+    func initOnBitRange_range_past64Bits() {
         let sut = Bitmask64(onBitRange: 32..<80)
 
         assertEqual(
@@ -315,7 +350,8 @@ class BitmaskTests: XCTestCase {
         )
     }
 
-    func testInitOnBitRange_closedRange_past64Bits() {
+    @Test
+    func initOnBitRange_closedRange_past64Bits() {
         let sut = Bitmask64(onBitRange: 32...80)
 
         assertEqual(
@@ -324,7 +360,8 @@ class BitmaskTests: XCTestCase {
         )
     }
 
-    func testInitWithBits_past64Bits() {
+    @Test
+    func initWithBits_past64Bits() {
         let sut = Bitmask64(bits: [0b01011, 0b11001_0000])
 
         assertEqual(
@@ -333,7 +370,8 @@ class BitmaskTests: XCTestCase {
         )
     }
 
-    func testInitWithBitmask_64BitsInto8Bits() throws {
+    @Test
+    func initWithBitmask_64BitsInto8Bits() throws {
         let sut = Bitmask64(bits: [
             0xDEADBEEFBADF00D0,
         ])
@@ -355,7 +393,8 @@ class BitmaskTests: XCTestCase {
         )
     }
 
-    func testInitWithBitmask_8BitsInto64Bits() throws {
+    @Test
+    func initWithBitmask_8BitsInto64Bits() throws {
         let sut = Bitmask8(bits: [
             0xD0,
             0x00,
@@ -377,7 +416,8 @@ class BitmaskTests: XCTestCase {
         )
     }
 
-    func testInitWithBitmask_8BitsInto64Bits_partial() throws {
+    @Test
+    func initWithBitmask_8BitsInto64Bits_partial() throws {
         let sut = Bitmask8(bits: [
             0xD0,
             0x00,
@@ -404,7 +444,8 @@ class BitmaskTests: XCTestCase {
         )
     }
 
-    func testInitWithBitmask_8BitsInto64Bits_partial_small() throws {
+    @Test
+    func initWithBitmask_8BitsInto64Bits_partial_small() throws {
         let sut = Bitmask8(bits: [
             0xD0,
             0x00,
@@ -422,7 +463,8 @@ class BitmaskTests: XCTestCase {
         )
     }
 
-    func testInitWithBitmask_8BitsInto64Bits_empty() throws {
+    @Test
+    func initWithBitmask_8BitsInto64Bits_empty() throws {
         let sut = Bitmask8()
 
         let result = Bitmask64(sut)
@@ -435,7 +477,8 @@ class BitmaskTests: XCTestCase {
         )
     }
 
-    func testCodable() throws {
+    @Test
+    func codable() throws {
         let sut = Bitmask64(bits: [
             0xDEADBEEF,
             0xBADF00D,
@@ -452,68 +495,77 @@ class BitmaskTests: XCTestCase {
         let data = try encoder.encode(sut)
         let result = try decoder.decode(Bitmask64.self, from: data)
 
-        XCTAssertEqual(result, sut)
+        #expect(result == sut)
     }
 
-    func testStorageLength_past64Bits() {
+    @Test
+    func storageLength_past64Bits() {
         var sut = Bitmask64()
         sut.setBit(180, state: true)
 
-        XCTAssertEqual(sut.storageLength, 3)
+        #expect(sut.storageLength == 3)
     }
 
-    func testBitWidth_past64Bits() {
+    @Test
+    func bitWidth_past64Bits() {
         var sut = Bitmask64()
         sut.setBit(180, state: true)
 
-        XCTAssertEqual(sut.bitWidth, 192)
+        #expect(sut.bitWidth == 192)
     }
 
-    func testIsAllZeroes_past64Bits() {
-        XCTAssertTrue(Bitmask64(bits: [0b0, 0b0]).isAllZeroes)
-        XCTAssertFalse(Bitmask64(bits: [0b1011, 0b0]).isAllZeroes)
-        XCTAssertFalse(Bitmask64(bits: [0b0, 0b1011]).isAllZeroes)
+    @Test
+    func isAllZeroes_past64Bits() {
+        #expect(Bitmask64(bits: [0b0, 0b0]).isAllZeroes)
+        #expect(!Bitmask64(bits: [0b1011, 0b0]).isAllZeroes)
+        #expect(!Bitmask64(bits: [0b0, 0b1011]).isAllZeroes)
     }
 
-    func testIsNonZero_past64Bits() {
-        XCTAssertFalse(Bitmask64(bits: [0b0, 0b0]).isNonZero)
-        XCTAssertTrue(Bitmask64(bits: [0b1011, 0b0]).isNonZero)
-        XCTAssertTrue(Bitmask64(bits: [0b0, 0b1011]).isNonZero)
+    @Test
+    func isNonZero_past64Bits() {
+        #expect(!Bitmask64(bits: [0b0, 0b0]).isNonZero)
+        #expect(Bitmask64(bits: [0b1011, 0b0]).isNonZero)
+        #expect(Bitmask64(bits: [0b0, 0b1011]).isNonZero)
     }
 
-    func testNonzeroBitCount_past64Bits() {
-        XCTAssertEqual(Bitmask64(onBitRange: 32..<80).nonzeroBitCount, 48)
+    @Test
+    func nonzeroBitCount_past64Bits() {
+        #expect(Bitmask64(onBitRange: 32..<80).nonzeroBitCount == 48)
     }
 
-    func testEquatable_scalars() {
+    @Test
+    func equatable_scalars() {
         let bitmask1 = Bitmask64(0)
         let bitmask2 = Bitmask64(1)
 
-        XCTAssertEqual(bitmask1, bitmask1)
-        XCTAssertEqual(bitmask2, bitmask2)
-        XCTAssertNotEqual(bitmask1, bitmask2)
-        XCTAssertNotEqual(bitmask2, bitmask1)
+        #expect(bitmask1 == bitmask1)
+        #expect(bitmask2 == bitmask2)
+        #expect(bitmask1 != bitmask2)
+        #expect(bitmask2 != bitmask1)
     }
 
-    func testEquatable_storageArray() {
+    @Test
+    func equatable_storageArray() {
         let bitmask1 = Bitmask64(bits: [1, 0])
         let bitmask2 = Bitmask64(bits: [0, 1])
 
-        XCTAssertEqual(bitmask1, bitmask1)
-        XCTAssertEqual(bitmask2, bitmask2)
-        XCTAssertNotEqual(bitmask1, bitmask2)
-        XCTAssertNotEqual(bitmask2, bitmask1)
+        #expect(bitmask1 == bitmask1)
+        #expect(bitmask2 == bitmask2)
+        #expect(bitmask1 != bitmask2)
+        #expect(bitmask2 != bitmask1)
     }
 
-    func testEquatable_scalars_storageArray() {
+    @Test
+    func equatable_scalars_storageArray() {
         let bitmask1 = Bitmask64(1)
         let bitmask2 = Bitmask64(bits: [1, 0])
 
-        XCTAssertEqual(bitmask1, bitmask2)
-        XCTAssertEqual(bitmask2, bitmask1)
+        #expect(bitmask1 == bitmask2)
+        #expect(bitmask2 == bitmask1)
     }
 
-    func testEquatable_past64Bits_unequalLengthStorage() {
+    @Test
+    func equatable_past64Bits_unequalLengthStorage() {
         let bitmask1 = Bitmask64(bits: [
             0b10110,
             0b0,
@@ -523,32 +575,36 @@ class BitmaskTests: XCTestCase {
             0b10110,
         ])
 
-        XCTAssertEqual(bitmask1, bitmask2)
-        XCTAssertEqual(bitmask2, bitmask1)
+        #expect(bitmask1 == bitmask2)
+        #expect(bitmask2 == bitmask1)
     }
 
-    func testHashable_emptyArrayStorage_equalsZeroBitmask() {
+    @Test
+    func hashable_emptyArrayStorage_equalsZeroBitmask() {
         let bitmask1 = Bitmask64(_storage: .multiple([]))
         let bitmask2 = Bitmask64(_storage: .single(0))
 
-        XCTAssertEqual(bitmask1.hashValue, bitmask2.hashValue)
+        #expect(bitmask1.hashValue == bitmask2.hashValue)
     }
 
-    func testHashable_zeroArrayStorage_equalsZeroBitmask() {
+    @Test
+    func hashable_zeroArrayStorage_equalsZeroBitmask() {
         let bitmask1 = Bitmask64(_storage: .multiple([0, 0]))
         let bitmask2 = Bitmask64(_storage: .single(0))
 
-        XCTAssertEqual(bitmask1.hashValue, bitmask2.hashValue)
+        #expect(bitmask1.hashValue == bitmask2.hashValue)
     }
 
-    func testHashable_arrayStorage_firstIsNonZero() {
+    @Test
+    func hashable_arrayStorage_firstIsNonZero() {
         let bitmask1 = Bitmask64(_storage: .multiple([1, 0]))
         let bitmask2 = Bitmask64(_storage: .single(1))
 
-        XCTAssertEqual(bitmask1.hashValue, bitmask2.hashValue)
+        #expect(bitmask1.hashValue == bitmask2.hashValue)
     }
 
-    func testHashable_past64Bits_unequalLengthStorage() {
+    @Test
+    func hashable_past64Bits_unequalLengthStorage() {
         let bitmask1 = Bitmask64(_storage: .multiple([
             0b10110,
             0b0,
@@ -558,10 +614,11 @@ class BitmaskTests: XCTestCase {
             0b10110,
         ]))
 
-        XCTAssertEqual(bitmask1.hashValue, bitmask2.hashValue)
+        #expect(bitmask1.hashValue == bitmask2.hashValue)
     }
 
-    func testHashable_past64Bits_unequalLengthStorage_leadingZeroes() {
+    @Test
+    func hashable_past64Bits_unequalLengthStorage_leadingZeroes() {
         let bitmask1 = Bitmask64(_storage: .multiple([
             0b0,
             0b0,
@@ -571,10 +628,11 @@ class BitmaskTests: XCTestCase {
             0b10110,
         ]))
 
-        XCTAssertNotEqual(bitmask1.hashValue, bitmask2.hashValue)
+        #expect(bitmask1.hashValue != bitmask2.hashValue)
     }
 
-    func testCompact_past64Bits() {
+    @Test
+    func compact_past64Bits() {
         var bitmask1 = Bitmask64(_storage: .multiple([
             0b10110,
             0b0,
@@ -599,7 +657,8 @@ class BitmaskTests: XCTestCase {
         ])
     }
 
-    func testCompacted_past64Bits() {
+    @Test
+    func compacted_past64Bits() {
         let bitmask1 = Bitmask64(bits: [
             0b10110,
             0b0,
@@ -621,30 +680,33 @@ class BitmaskTests: XCTestCase {
         ])
     }
 
-    func testIsBitSet_past64Bits() {
+    @Test
+    func isBitSet_past64Bits() {
         var sut: Bitmask64 = 0b1001
         sut.setBit(128, state: true)
 
-        XCTAssertTrue(sut.isBitSet(0))
-        XCTAssertFalse(sut.isBitSet(1))
-        XCTAssertFalse(sut.isBitSet(2))
-        XCTAssertTrue(sut.isBitSet(3))
-        XCTAssertFalse(sut.isBitSet(127))
-        XCTAssertTrue(sut.isBitSet(128))
-        XCTAssertFalse(sut.isBitSet(129))
+        #expect(sut.isBitSet(0))
+        #expect(!sut.isBitSet(1))
+        #expect(!sut.isBitSet(2))
+        #expect(sut.isBitSet(3))
+        #expect(!sut.isBitSet(127))
+        #expect(sut.isBitSet(128))
+        #expect(!sut.isBitSet(129))
     }
 
-    func testIsBitRangeZero_past64Bits() {
+    @Test
+    func isBitRangeZero_past64Bits() {
         var sut: Bitmask64 = 0b01010_11001
         sut.setBit(190, state: true)
 
-        XCTAssertFalse(sut.isBitRangeZero(offset: 0, count: 1))
-        XCTAssertTrue(sut.isBitRangeZero(offset: 1, count: 2))
-        XCTAssertTrue(sut.isBitRangeZero(offset: 10, count: 120))
-        XCTAssertFalse(sut.isBitRangeZero(offset: 63, count: 128))
+        #expect(!sut.isBitRangeZero(offset: 0, count: 1))
+        #expect(sut.isBitRangeZero(offset: 1, count: 2))
+        #expect(sut.isBitRangeZero(offset: 10, count: 120))
+        #expect(!sut.isBitRangeZero(offset: 63, count: 128))
     }
 
-    func testExtractBits_singleStorageCell() {
+    @Test
+    func extractBits_singleStorageCell() {
         let sut: Bitmask64 = 0b01010_11001
 
         assertEqual(
@@ -653,7 +715,8 @@ class BitmaskTests: XCTestCase {
         )
     }
 
-    func testExtractBits_singleStorageCell_offset() {
+    @Test
+    func extractBits_singleStorageCell_offset() {
         let sut: Bitmask64 = 0b01010_11001
 
         assertEqual(
@@ -662,7 +725,8 @@ class BitmaskTests: XCTestCase {
         )
     }
 
-    func testExtractBits_past64Bits_aligned() {
+    @Test
+    func extractBits_past64Bits_aligned() {
         let sut: Bitmask64 = Bitmask64(bits: [
             0b01010_11001,
             ~UInt64() ^ 0b11011_00000_11101,
@@ -678,7 +742,8 @@ class BitmaskTests: XCTestCase {
         )
     }
 
-    func testExtractBits_past64Bits_unaligned_by_1bit() {
+    @Test
+    func extractBits_past64Bits_unaligned_by_1bit() {
         let bits0: UInt64 = 0b01010_11001 | (0b10101_010101 << 32)
         let bits1: UInt64 = UInt64.max
         let sut: Bitmask64 = Bitmask64(bits: [
@@ -692,7 +757,8 @@ class BitmaskTests: XCTestCase {
         )
     }
 
-    func testExtractBits_past64Bits_unaligned_by_4bits() {
+    @Test
+    func extractBits_past64Bits_unaligned_by_4bits() {
         let bits0: UInt64 = 0b01010_11001 | (0b10101_010101 << 32)
         let bits1: UInt64 = UInt64.max
         let sut: Bitmask64 = Bitmask64(bits: [
@@ -706,7 +772,8 @@ class BitmaskTests: XCTestCase {
         )
     }
 
-    func testExtractBits_past64Bits_unaligned() {
+    @Test
+    func extractBits_past64Bits_unaligned() {
         let bits0: UInt64 = 0b01010_11001 | (0b10101_010101 << 32)
         let bits1: UInt64 = ~UInt64() ^ 0b11011_00000_11101
         let sut: Bitmask64 = Bitmask64(bits: [
@@ -720,7 +787,8 @@ class BitmaskTests: XCTestCase {
         )
     }
 
-    func testExtractBits_past64Bits_pastEnd() {
+    @Test
+    func extractBits_past64Bits_pastEnd() {
         let sut: Bitmask64 = 0b01010_11001
 
         assertEqual(
@@ -729,7 +797,8 @@ class BitmaskTests: XCTestCase {
         )
     }
 
-    func testSetBits_past64Bits_aligned() {
+    @Test
+    func setBits_past64Bits_aligned() {
         let bits: UInt64 = 0b01010_11001 | (0b10101_010101 << 32)
         var sut: Bitmask64 = Bitmask64()
 
@@ -745,7 +814,8 @@ class BitmaskTests: XCTestCase {
         )
     }
 
-    func testSetBits_past64Bits_unaligned() {
+    @Test
+    func setBits_past64Bits_unaligned() {
         let bits0: UInt64 = 0b01010_11001 | (0b10101_010101 << 32)
         let bits1: UInt64 = ~UInt64() ^ 0b11011_00000_11101
         let bits = (bits0 >> 32) | (bits1 << 32)
@@ -753,7 +823,7 @@ class BitmaskTests: XCTestCase {
 
         sut.setBits(offset: 24, bits: bits)
 
-        XCTAssertEqual(sut.nonzeroBitCount, bits.nonzeroBitCount)
+        #expect(sut.nonzeroBitCount == bits.nonzeroBitCount)
         assertEqual(
             sut,
             value: [
@@ -763,7 +833,8 @@ class BitmaskTests: XCTestCase {
         )
     }
 
-    func testSetBits_past64Bits_negativeOffset() {
+    @Test
+    func setBits_past64Bits_negativeOffset() {
         let bits0: UInt64 = 0b01010_11001 | (0b10101_010101 << 32)
         let bits1: UInt64 = ~UInt64() ^ 0b11011_00000_11101
         let bits = (bits0 >> 32) | (bits1 << 32)
@@ -779,7 +850,8 @@ class BitmaskTests: XCTestCase {
         )
     }
 
-    func testSetBits_past64Bits_negativeOffset_overwriting() {
+    @Test
+    func setBits_past64Bits_negativeOffset_overwriting() {
         let bits0: UInt64 = 0b01010_11001 | (0b10101_010101 << 32)
         let bits1: UInt64 = ~UInt64() ^ 0b11011_00000_11101
         let bits = (bits0 >> 32) | (bits1 << 32)
@@ -797,7 +869,8 @@ class BitmaskTests: XCTestCase {
         )
     }
 
-    func testSetBit_past64Bits() {
+    @Test
+    func setBit_past64Bits() {
         var sut: Bitmask64 = 0b110
 
         sut.setBit(64, state: true)
@@ -806,7 +879,8 @@ class BitmaskTests: XCTestCase {
         assertEqual(sut, value: [0b100, 0b1])
     }
 
-    func testSetBitOn_past64Bits() {
+    @Test
+    func setBitOn_past64Bits() {
         var sut: Bitmask64 = 0b100
 
         sut.setBitOn(64)
@@ -815,7 +889,8 @@ class BitmaskTests: XCTestCase {
         assertEqual(sut, value: [0b110, 0b1])
     }
 
-    func testSetBitOff_past64Bits_past64Bits() {
+    @Test
+    func setBitOff_past64Bits_past64Bits() {
         var sut: Bitmask64 = 0b101
 
         sut.setBitOff(64)
@@ -824,7 +899,8 @@ class BitmaskTests: XCTestCase {
         assertEqual(sut, value: [0b001, 0b0])
     }
 
-    func testSetBitRangeOffsetCount_true_past64Bits() {
+    @Test
+    func setBitRangeOffsetCount_true_past64Bits() {
         var sut: Bitmask64 = 0b10010_00101
 
         sut.setBitRange(offset: 8, count: 64, state: true)
@@ -838,7 +914,8 @@ class BitmaskTests: XCTestCase {
         )
     }
 
-    func testSetBitRangeOffsetCount_false_past64Bits() {
+    @Test
+    func setBitRangeOffsetCount_false_past64Bits() {
         var sut: Bitmask64 = 0b10010_00101
 
         sut.setBitRange(offset: 8, count: 64, state: false)
@@ -846,7 +923,8 @@ class BitmaskTests: XCTestCase {
         assertEqual(sut, value: [0b00010_00101, 0b0])
     }
 
-    func testSetBitRange_range_true_past64Bits() {
+    @Test
+    func setBitRange_range_true_past64Bits() {
         var sut: Bitmask64 = 0b10010_00101
 
         sut.setBitRange(8..<72, state: true)
@@ -860,7 +938,8 @@ class BitmaskTests: XCTestCase {
         )
     }
 
-    func testSetBitRange_range_false_past64Bits() {
+    @Test
+    func setBitRange_range_false_past64Bits() {
         var sut: Bitmask64 = 0b10010_00101
 
         sut.setBitRange(8..<72, state: false)
@@ -868,7 +947,8 @@ class BitmaskTests: XCTestCase {
         assertEqual(sut, value: [0b00010_00101, 0b0])
     }
 
-    func testSetBitRange_closedRange_true_past64Bits() {
+    @Test
+    func setBitRange_closedRange_true_past64Bits() {
         var sut: Bitmask64 = 0b10010_00101
 
         sut.setBitRange(8...72, state: true)
@@ -882,7 +962,8 @@ class BitmaskTests: XCTestCase {
         )
     }
 
-    func testSetBitRange_closedRange_false_past64Bits() {
+    @Test
+    func setBitRange_closedRange_false_past64Bits() {
         var sut: Bitmask64 = 0b10010_00101
 
         sut.setBitRange(8...72, state: false)
@@ -890,7 +971,8 @@ class BitmaskTests: XCTestCase {
         assertEqual(sut, value: [0b00010_00101, 0b0])
     }
 
-    func testSetAllBits_true_past64Bits() {
+    @Test
+    func setAllBits_true_past64Bits() {
         var sut: Bitmask64 = Bitmask64(onBitRange: 32...80)
 
         sut.setAllBits(state: true)
@@ -898,7 +980,8 @@ class BitmaskTests: XCTestCase {
         assertEqual(sut, value: [UInt64.max, UInt64.max])
     }
 
-    func testSetAllBits_false_past64Bits() {
+    @Test
+    func setAllBits_false_past64Bits() {
         var sut: Bitmask64 = Bitmask64(onBitRange: 32...80)
 
         sut.setAllBits(state: false)
@@ -906,7 +989,8 @@ class BitmaskTests: XCTestCase {
         assertEqual(sut, value: [0b0, 0b0])
     }
 
-    func testShiftingBitsLeft_past64Bits() {
+    @Test
+    func shiftingBitsLeft_past64Bits() {
         let sut: Bitmask64 = 0b10000_10001
 
         let result = sut.shiftingBitsLeft(count: 59)
@@ -920,7 +1004,8 @@ class BitmaskTests: XCTestCase {
         )
     }
 
-    func testShiftBitsLeft_past64Bits() {
+    @Test
+    func shiftBitsLeft_past64Bits() {
         var sut: Bitmask64 = 0b10000_10001
 
         sut.shiftBitsLeft(count: 59)
@@ -934,7 +1019,8 @@ class BitmaskTests: XCTestCase {
         )
     }
 
-    func testShiftBitsLeft_past64Bits_64BitMultiple() {
+    @Test
+    func shiftBitsLeft_past64Bits_64BitMultiple() {
         var sut: Bitmask64 = 0b10000_10001
 
         sut.shiftBitsLeft(count: 192)
@@ -950,7 +1036,8 @@ class BitmaskTests: XCTestCase {
         )
     }
 
-    func testShiftingBitsRight_past64Bits() {
+    @Test
+    func shiftingBitsRight_past64Bits() {
         let sut: Bitmask64 = Bitmask64(bits: [
             0b1000_10000_00000_00000_00000_00000_00000_01110_00000_00000_01100_10000_00001,
             0b10000,
@@ -966,7 +1053,8 @@ class BitmaskTests: XCTestCase {
         )
     }
 
-    func testShiftBitsRight_past64Bits() {
+    @Test
+    func shiftBitsRight_past64Bits() {
         var sut: Bitmask64 = Bitmask64(bits: [
             0b1000_10000_00000_00000_00000_00000_00000_01110_00000_00000_01100_10000_00001,
             0b10000,
@@ -982,7 +1070,8 @@ class BitmaskTests: XCTestCase {
         )
     }
 
-    func testShiftBitsRight_past64Bits_64BitMultiple() {
+    @Test
+    func shiftBitsRight_past64Bits_64BitMultiple() {
         var sut: Bitmask64 = Bitmask64(bits: [
             0b0,
             0b0,
@@ -1000,21 +1089,23 @@ class BitmaskTests: XCTestCase {
         )
     }
 
-    func testWithStorage_past64Bits() {
+    @Test
+    func withStorage_past64Bits() {
         var sut: Bitmask64 = 0b10010_00101
         sut.setBitRange(offset: 8, count: 64, state: true)
 
         let result = extractStorage(sut)
 
-        XCTAssertEqual(
-            result, [
+        #expect(
+            result == [
                 0b1111_11111_11111_11111_11111_11111_11111_11111_11111_11111_11111_11010_00101,
                 0b111_11111,
             ]
         )
     }
 
-    func testForEachOnBitIndex_past64Bits() {
+    @Test
+    func forEachOnBitIndex_past64Bits() {
         let sut = Bitmask64(bits: [
             0b11101_00011_10000_11110_00000_00111_11110,
             0b11110_01001_00101_00100_11101_11110_00111,
@@ -1025,14 +1116,15 @@ class BitmaskTests: XCTestCase {
             indices.append(index)
         }
 
-        XCTAssertEqual(indices, [
+        #expect(indices == [
             1, 2, 3, 4, 5, 6, 7, 16, 17, 18, 19, 24, 25, 26, 30, 32, 33, 34, 64,
             65, 66, 70, 71, 72, 73, 74, 76, 77, 78, 81, 84, 86, 89, 92, 95, 96,
             97, 98,
         ])
     }
 
-    func testForEachOnBitIndex_copyBitmasks_past64Bits() {
+    @Test
+    func forEachOnBitIndex_copyBitmasks_past64Bits() {
         let sut = Bitmask64(bits: [
             0b11101_00011_10000_11110_00000_00111_11110,
             0b11110_01001_00101_00100_11101_11110_00111,
@@ -1043,10 +1135,11 @@ class BitmaskTests: XCTestCase {
             copy.setBitOn(index)
         }
 
-        XCTAssertEqual(sut, copy)
+        #expect(sut == copy)
     }
 
-    func testAndOperator_past64Bits() {
+    @Test
+    func andOperator_past64Bits() {
         let bitmask1 = Bitmask64(bits: [0b10010_00101, 0b00101_10010])
         let bitmask2 = Bitmask64(bits: [0b01010_11001, 0b11001_01010])
 
@@ -1055,7 +1148,8 @@ class BitmaskTests: XCTestCase {
         assertEqual(result, value: [0b00010_00001, 0b0001_00010])
     }
 
-    func testAndOperator_inPlace_past64Bits() {
+    @Test
+    func andOperator_inPlace_past64Bits() {
         var bitmask1 = Bitmask64(bits: [0b10010_00101, 0b00101_10010])
         let bitmask2 = Bitmask64(bits: [0b01010_11001, 0b11001_01010])
 
@@ -1064,7 +1158,8 @@ class BitmaskTests: XCTestCase {
         assertEqual(bitmask1, value: [0b00010_00001, 0b0001_00010])
     }
 
-    func testOrOperator_past64Bits() {
+    @Test
+    func orOperator_past64Bits() {
         let bitmask1 = Bitmask64(bits: [0b10010_00101, 0b00101_10010])
         let bitmask2 = Bitmask64(bits: [0b01010_11001, 0b11001_01010])
 
@@ -1073,7 +1168,8 @@ class BitmaskTests: XCTestCase {
         assertEqual(result, value: [0b11010_11101, 0b11101_11010])
     }
 
-    func testOrOperator_inPlace_past64Bits() {
+    @Test
+    func orOperator_inPlace_past64Bits() {
         var bitmask1 = Bitmask64(bits: [0b10010_00101, 0b00101_10010])
         let bitmask2 = Bitmask64(bits: [0b01010_11001, 0b11001_01010])
 
@@ -1082,7 +1178,8 @@ class BitmaskTests: XCTestCase {
         assertEqual(bitmask1, value: [0b11010_11101, 0b11101_11010])
     }
 
-    func testXOrOperator_past64Bits() {
+    @Test
+    func xOrOperator_past64Bits() {
         let bitmask1 = Bitmask64(bits: [0b10010_00101, 0b00101_10010])
         let bitmask2 = Bitmask64(bits: [0b01010_11001, 0b11001_01010])
 
@@ -1091,7 +1188,8 @@ class BitmaskTests: XCTestCase {
         assertEqual(result, value: [0b11000_11100, 0b11100_11000])
     }
 
-    func testXOrOperator_past64Bits_unequalLength() {
+    @Test
+    func xOrOperator_past64Bits_unequalLength() {
         let bitmask1 = Bitmask64(bits: [0b10010_00101, 0b00101_10010, 0b10010_00101])
         let bitmask2 = Bitmask64(bits: [0b01010_11001, 0b11001_01010])
 
@@ -1100,7 +1198,8 @@ class BitmaskTests: XCTestCase {
         assertEqual(result, value: [0b11000_11100, 0b11100_11000, 0b10010_00101])
     }
 
-    func testXOrOperator_past64Bits_unequalLength_singleAndArray() {
+    @Test
+    func xOrOperator_past64Bits_unequalLength_singleAndArray() {
         let bitmask1 = Bitmask64(bits: [0b10010_00101, 0b00101_10010, 0b10010_00101])
         let bitmask2 = Bitmask64(bits: [0b01010_11001])
 
@@ -1108,7 +1207,8 @@ class BitmaskTests: XCTestCase {
         assertEqual(bitmask2 ^ bitmask1, value: [0b11000_11100, 0b00101_10010, 0b10010_00101])
     }
 
-    func testXOrOperator_inPlace_past64Bits() {
+    @Test
+    func xOrOperator_inPlace_past64Bits() {
         var bitmask1 = Bitmask64(bits: [0b10010_00101, 0b00101_10010])
         let bitmask2 = Bitmask64(bits: [0b01010_11001, 0b11001_01010])
 
@@ -1117,7 +1217,8 @@ class BitmaskTests: XCTestCase {
         assertEqual(bitmask1, value: [0b11000_11100, 0b11100_11000])
     }
 
-    func testNegateOperator_past64Bits() {
+    @Test
+    func negateOperator_past64Bits() {
         let bitmask = Bitmask64(bits: [0b10010_00101, 0b00101_10010])
 
         let result = ~bitmask
@@ -1131,7 +1232,8 @@ class BitmaskTests: XCTestCase {
         )
     }
 
-    func testXorSwap() {
+    @Test
+    func xorSwap() {
         let bitmask1 = Bitmask64(bits: [
             0xBADF00D,
             0xF00DBAD,
@@ -1152,7 +1254,8 @@ class BitmaskTests: XCTestCase {
         assertEqual(bit1, bitmask: bitmask2)
     }
 
-    func testXorSwap_unequalLength() {
+    @Test
+    func xorSwap_unequalLength() {
         let bitmask1 = Bitmask64(bits: [
             0xBADF00D,
             0xF00DBAD,
@@ -1172,14 +1275,15 @@ class BitmaskTests: XCTestCase {
         assertEqual(bit1, bitmask: bitmask2)
     }
 
-    func testWithContiguousStorageIfAvailable_past64Bits() {
+    @Test
+    func withContiguousStorageIfAvailable_past64Bits() {
         let sut = Bitmask64(bits: [
             0xBADF00D,
             0xF00DBAD,
         ])
 
         let result = sut._storage.withContiguousStorageIfAvailable { ptr -> Bool in
-            XCTAssertEqual(ptr.count, 2)
+            #expect(ptr.count == 2)
 
             assertEqual(ptr[0], bits: 0xBADF00D)
             assertEqual(ptr[1], bits: 0xF00DBAD)
@@ -1187,12 +1291,13 @@ class BitmaskTests: XCTestCase {
             return true
         }
 
-        XCTAssertEqual(result, true)
+        #expect(result == true)
     }
 
     // MARK: - Performance Tests
 
-    func testPerformance_64BitsTo8BitsBitmask() {
+    @Test
+    func performance_64BitsTo8BitsBitmask() {
         let sut = Bitmask64(bits: [
             0xDEADBEEFBADF00D0,
         ])
@@ -1206,7 +1311,8 @@ class BitmaskTests: XCTestCase {
         }
     }
 
-    func testPerformance_8BitsTo64BitsBitmask() {
+    @Test
+    func performance_8BitsTo64BitsBitmask() {
         let sut = Bitmask8(bits: [
             0xD0,
             0x00,
@@ -1227,7 +1333,8 @@ class BitmaskTests: XCTestCase {
         }
     }
 
-    func testPerformance_8BitsTo64BitsBitmask_partial() {
+    @Test
+    func performance_8BitsTo64BitsBitmask_partial() {
         let sut = Bitmask8(bits: [
             0xD0,
             0x00,
@@ -1253,7 +1360,8 @@ class BitmaskTests: XCTestCase {
         }
     }
 
-    func testPerformance_setBitRange() {
+    @Test
+    func performance_setBitRange() {
         measure {
             let iterations = 10_000
 
@@ -1265,7 +1373,8 @@ class BitmaskTests: XCTestCase {
         }
     }
 
-    func testPerformance_xorSwap() {
+    @Test
+    func performance_xorSwap() {
         let bitmask1 = Bitmask64(bits: [
             0xDEADBEEF,
             0xBADF00D,
@@ -1301,7 +1410,8 @@ class BitmaskTests: XCTestCase {
         }
     }
 
-    func testPerformance_xorSwap_unequalLength_singleAndArray() {
+    @Test
+    func performance_xorSwap_unequalLength_singleAndArray() {
         let bitmask1 = Bitmask64(bits: [
             0xDEADBEEF,
             0xBADF00D,
@@ -1330,7 +1440,8 @@ class BitmaskTests: XCTestCase {
         }
     }
 
-    func testPerformance_xorSwap_unequalLength_arrayAndArray() {
+    @Test
+    func performance_xorSwap_unequalLength_arrayAndArray() {
         let bitmask1 = Bitmask64(bits: [
             0xDEADBEEF,
             0xBADF00D,
@@ -1360,7 +1471,8 @@ class BitmaskTests: XCTestCase {
         }
     }
 
-    func testPerformance_bitwiseShiftLeftXOrOr_past64Bits() {
+    @Test
+    func performance_bitwiseShiftLeftXOrOr_past64Bits() {
         let fixedMask: Bitmask64 = 0b10101
 
         measure {
@@ -1381,50 +1493,46 @@ class BitmaskTests: XCTestCase {
 
     // MARK: - Test utils
 
-    private func assertEqual<Storage>(_ actual: Bitmask<Storage>, bitmask: Bitmask<Storage>, line: UInt = #line) {
+    private func assertEqual<Storage>(_ actual: Bitmask<Storage>, bitmask: Bitmask<Storage>, sourceLocation: SourceLocation = #_sourceLocation) {
         let storage1 = extractStorage(actual)
         let storage2 = extractStorage(bitmask)
 
-        XCTAssertEqual(
-            actual,
-            bitmask,
+        #expect(
+            actual == bitmask,
             "\(formatStorage(storage1)) != \(formatStorage(storage2))",
-            line: line
+            sourceLocation: sourceLocation
         )
     }
 
-    private func assertEqual<Storage>(_ bitmask: Bitmask<Storage>, value: [Storage], line: UInt = #line) {
+    private func assertEqual<Storage>(_ bitmask: Bitmask<Storage>, value: [Storage], sourceLocation: SourceLocation = #_sourceLocation) {
         let storage = extractStorage(bitmask)
 
-        XCTAssertEqual(
-            storage,
-            value,
+        #expect(
+            storage == value,
             "\(formatStorage(storage)) != \(formatStorage(value))",
-            line: line
+            sourceLocation: sourceLocation
         )
     }
 
-    private func assertEqual<Storage>(_ bitmask: Bitmask<Storage>, value: Storage, line: UInt = #line) {
+    private func assertEqual<Storage>(_ bitmask: Bitmask<Storage>, value: Storage, sourceLocation: SourceLocation = #_sourceLocation) {
         let storage = extractStorage(bitmask)
         let expected = [value]
 
-        XCTAssertEqual(
-            storage,
-            expected,
+        #expect(
+            storage == expected,
             "\(formatStorage(storage)) != \(formatStorage(expected))",
-            line: line
+            sourceLocation: sourceLocation
         )
     }
 
-    private func assertEqual<Storage: FixedWidthInteger>(_ actual: Storage, bits: Storage, line: UInt = #line) {
+    private func assertEqual<Storage: FixedWidthInteger>(_ actual: Storage, bits: Storage, sourceLocation: SourceLocation = #_sourceLocation) {
         let storage = [actual]
         let expected = [bits]
 
-        XCTAssertEqual(
-            actual,
-            bits,
+        #expect(
+            actual == bits,
             "\(formatStorage(storage)) != \(formatStorage(expected))",
-            line: line
+            sourceLocation: sourceLocation
         )
     }
 

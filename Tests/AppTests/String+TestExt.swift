@@ -1,18 +1,17 @@
-import XCTest
+import Foundation
+import Testing
 
 /// Asserts that two multi-line strings match after stripping leading/trailing
 /// whitespace lines, as well as whitespace trailing each line.
 func assertMultilineMatches(
     _ actual: String,
     _ expected: String,
-    file: StaticString = #filePath,
-    line: UInt = #line
+    sourceLocation: SourceLocation = #_sourceLocation
 ) {
     func fail(_ message: String) {
-        XCTFail(
-            message,
-            file: file,
-            line: line
+        Issue.record(
+            Comment(stringLiteral: message),
+            sourceLocation: sourceLocation
         )
     }
 
@@ -37,7 +36,7 @@ func assertMultilineMatches(
         """
         ("\(actual)") is not equal to ("\(expected)")
 
-        Line at index \(line) does not match:
+        Line at index \(sourceLocation.line) does not match:
         ("\(actualLine)") vs ("\(expectedLine)")
         """
     )
@@ -48,14 +47,12 @@ func assertMultilineMatches(
 func assertMultilineContains(
     _ actual: String,
     _ expected: String,
-    file: StaticString = #filePath,
-    line: UInt = #line
+    sourceLocation: SourceLocation = #_sourceLocation
 ) {
     func fail(_ message: String) {
-        XCTFail(
-            message,
-            file: file,
-            line: line
+        Issue.record(
+            Comment(stringLiteral: message),
+            sourceLocation: sourceLocation
         )
     }
 
@@ -99,14 +96,12 @@ private func assertLinesMatch(
     _ actualLines: [Substring],
     _ expectedLines: [Substring],
     errorMessagePrefix: String,
-    file: StaticString = #filePath,
-    line: UInt = #line
+    sourceLocation: SourceLocation = #_sourceLocation
 ) {
     func fail(_ message: String) {
-        XCTFail(
-            message,
-            file: file,
-            line: line
+        Issue.record(
+            Comment(stringLiteral: message),
+            sourceLocation: sourceLocation
         )
     }
 
@@ -121,7 +116,7 @@ private func assertLinesMatch(
         """
         \(errorMessagePrefix)
 
-        Line at index \(line) does not match:
+        Line at index \(sourceLocation.line) does not match:
         ("\(actualLine)") vs ("\(expectedLine)")
         """
     )

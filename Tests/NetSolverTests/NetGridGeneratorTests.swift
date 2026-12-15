@@ -1,118 +1,122 @@
-import XCTest
+import Testing
 
 @testable import NetSolver
 
-class NetGridGeneratorTests: XCTestCase {
-    func testLoadFromGameID() {
+struct NetGridGeneratorTests {
+    @Test
+    func loadFromGameID() {
         let sut = NetGridGenerator(columns: 5, rows: 5)
         sut.loadFromGameID("91424547aadcaec8ded14c8e3")
         let controller = NetGridController(grid: sut.grid)
 
         // Row 0
-        XCTAssertEqual(
-            controller.tileOrientations(forRow: 0),
+        #expect(
+            controller.tileOrientations(forRow: 0) ==
             [.east, .east, .west, .north, .west]
         )
-        XCTAssertEqual(
-            controller.tileKinds(forRow: 0),
+        #expect(
+            controller.tileKinds(forRow: 0) ==
             [.L, .endPoint, .endPoint, .endPoint, .endPoint]
         )
         // Row 1
-        XCTAssertEqual(
-            controller.tileOrientations(forRow: 1),
+        #expect(
+            controller.tileOrientations(forRow: 1) ==
             [.east, .west, .north, .north, .north]
         )
-        XCTAssertEqual(
-            controller.tileKinds(forRow: 1),
+        #expect(
+            controller.tileKinds(forRow: 1) ==
             [.I, .endPoint, .T, .I, .I]
         )
         // Row 2
-        XCTAssertEqual(
-            controller.tileOrientations(forRow: 2),
+        #expect(
+            controller.tileOrientations(forRow: 2) ==
             [.south, .south, .north, .west, .south]
         )
-        XCTAssertEqual(
-            controller.tileKinds(forRow: 2),
+        #expect(
+            controller.tileKinds(forRow: 2) ==
             [.T, .L, .I, .T, .L]
         )
         // Row 3
-        XCTAssertEqual(
-            controller.tileOrientations(forRow: 3),
+        #expect(
+            controller.tileOrientations(forRow: 3) ==
             [.south, .south, .west, .south, .east]
         )
-        XCTAssertEqual(
-            controller.tileKinds(forRow: 3),
+        #expect(
+            controller.tileKinds(forRow: 3) ==
             [.endPoint, .T, .T, .T, .endPoint]
         )
         // Row 4
-        XCTAssertEqual(
-            controller.tileOrientations(forRow: 4),
+        #expect(
+            controller.tileOrientations(forRow: 4) ==
             [.west, .south, .south, .west, .north]
         )
-        XCTAssertEqual(
-            controller.tileKinds(forRow: 4),
+        #expect(
+            controller.tileKinds(forRow: 4) ==
             [.endPoint, .L, .endPoint, .T, .L]
         )
     }
 
     // TODO: Add support for barriers
-    func testLoadFromGameID_skipsBarriers() {
+    @Test
+    func loadFromGameID_skipsBarriers() {
         let sut = NetGridGenerator(columns: 5, rows: 5)
         sut.loadFromGameID("91424h547aavdcahevc8ded1h4c8e3")
         let controller = NetGridController(grid: sut.grid)
 
         // Row 0
-        XCTAssertEqual(
-            controller.tileOrientations(forRow: 0),
+        #expect(
+            controller.tileOrientations(forRow: 0) ==
             [.east, .east, .west, .north, .west]
         )
-        XCTAssertEqual(
-            controller.tileKinds(forRow: 0),
+        #expect(
+            controller.tileKinds(forRow: 0) ==
             [.L, .endPoint, .endPoint, .endPoint, .endPoint]
         )
         // Row 1
-        XCTAssertEqual(
-            controller.tileOrientations(forRow: 1),
+        #expect(
+            controller.tileOrientations(forRow: 1) ==
             [.east, .west, .north, .north, .north]
         )
-        XCTAssertEqual(
-            controller.tileKinds(forRow: 1),
+        #expect(
+            controller.tileKinds(forRow: 1) ==
             [.I, .endPoint, .T, .I, .I]
         )
         // Row 2
-        XCTAssertEqual(
-            controller.tileOrientations(forRow: 2),
+        #expect(
+            controller.tileOrientations(forRow: 2) ==
             [.south, .south, .north, .west, .south]
         )
-        XCTAssertEqual(
-            controller.tileKinds(forRow: 2),
+        #expect(
+            controller.tileKinds(forRow: 2) ==
             [.T, .L, .I, .T, .L]
         )
         // Row 3
-        XCTAssertEqual(
-            controller.tileOrientations(forRow: 3),
+        #expect(
+            controller.tileOrientations(forRow: 3) ==
             [.south, .south, .west, .south, .east]
         )
-        XCTAssertEqual(
-            controller.tileKinds(forRow: 3),
+        #expect(
+            controller.tileKinds(forRow: 3) ==
             [.endPoint, .T, .T, .T, .endPoint]
         )
         // Row 4
-        XCTAssertEqual(
-            controller.tileOrientations(forRow: 4),
+        #expect(
+            controller.tileOrientations(forRow: 4) ==
             [.west, .south, .south, .west, .north]
         )
-        XCTAssertEqual(
-            controller.tileKinds(forRow: 4),
+        #expect(
+            controller.tileKinds(forRow: 4) ==
             [.endPoint, .L, .endPoint, .T, .L]
         )
     }
 
-    func testEdgePortsFromEncoded_zero() {
+    @Test
+    func edgePortsFromEncoded_zero() {
         assertEdgePortsFromEncoded(0, expected: [])
     }
 
-    func testEdgePortsFromEncoded_singular() {
+    @Test
+    func edgePortsFromEncoded_singular() {
         assertEdgePortsFromEncoded(
             EncodedTileConstants.upBitCode,
             expected: [.top]
@@ -131,7 +135,8 @@ class NetGridGeneratorTests: XCTestCase {
         )
     }
 
-    func testEdgePortsFromEncoded_composedTwo() {
+    @Test
+    func edgePortsFromEncoded_composedTwo() {
         assertEdgePortsFromEncoded(
             EncodedTileConstants.upBitCode | EncodedTileConstants.rightBitCode,
             expected: [.top, .right]
@@ -150,7 +155,8 @@ class NetGridGeneratorTests: XCTestCase {
         )
     }
 
-    func testEdgePortsFromEncoded_composedThree() {
+    @Test
+    func edgePortsFromEncoded_composedThree() {
         assertEdgePortsFromEncoded(
             EncodedTileConstants.leftBitCode | EncodedTileConstants.upBitCode
                 | EncodedTileConstants.rightBitCode,
@@ -173,7 +179,8 @@ class NetGridGeneratorTests: XCTestCase {
         )
     }
 
-    func testEdgePortsFromEncoded_composedFour() {
+    @Test
+    func edgePortsFromEncoded_composedFour() {
         assertEdgePortsFromEncoded(
             EncodedTileConstants.leftBitCode
                 | EncodedTileConstants.upBitCode
@@ -183,7 +190,8 @@ class NetGridGeneratorTests: XCTestCase {
         )
     }
 
-    func testTileFromEncoded_endPoint() throws {
+    @Test
+    func tileFromEncoded_endPoint() throws {
         try assertTileFromEncoded(
             EncodedTileConstants.upBitCode,
             matchesKind: .endPoint,
@@ -206,7 +214,8 @@ class NetGridGeneratorTests: XCTestCase {
         )
     }
 
-    func testTileFromEncoded_lineTile() throws {
+    @Test
+    func tileFromEncoded_lineTile() throws {
         try assertTileFromEncoded(
             EncodedTileConstants.upBitCode | EncodedTileConstants.downBitCode,
             matchesKind: .I,
@@ -219,7 +228,8 @@ class NetGridGeneratorTests: XCTestCase {
         )
     }
 
-    func testTileFromEncoded_cornerTile() throws {
+    @Test
+    func tileFromEncoded_cornerTile() throws {
         try assertTileFromEncoded(
             EncodedTileConstants.upBitCode | EncodedTileConstants.rightBitCode,
             matchesKind: .L,
@@ -242,7 +252,8 @@ class NetGridGeneratorTests: XCTestCase {
         )
     }
 
-    func testTileFromEncoded_tripleTile() throws {
+    @Test
+    func tileFromEncoded_tripleTile() throws {
         try assertTileFromEncoded(
             EncodedTileConstants.leftBitCode | EncodedTileConstants.upBitCode
                 | EncodedTileConstants.rightBitCode,
@@ -276,188 +287,191 @@ extension NetGridGeneratorTests {
         _ value: Int,
         matchesKind kind: Tile.Kind,
         orientation: Tile.Orientation,
-        line: UInt = #line
+        sourceLocation: SourceLocation = #_sourceLocation
     ) throws {
 
-        let tile = try XCTUnwrap(NetGridGenerator.tileFromEncoded(value))
+        let tile = try #require(NetGridGenerator.tileFromEncoded(value), sourceLocation: sourceLocation)
 
-        XCTAssertEqual(tile.kind, kind, line: line)
-        XCTAssertEqual(tile.orientation, orientation, line: line)
+        #expect(tile.kind == kind, sourceLocation: sourceLocation)
+        #expect(tile.orientation == orientation, sourceLocation: sourceLocation)
     }
 
     fileprivate func assertEdgePortsFromEncoded(
         _ value: Int,
         expected: Set<EdgePort>,
-        line: UInt = #line
+        sourceLocation: SourceLocation = #_sourceLocation
     ) {
 
         let ports = NetGridGenerator.edgePortsFromEncoded(value)
 
-        XCTAssertEqual(Set(ports), expected, line: line)
+        #expect(Set(ports) == expected, sourceLocation: sourceLocation)
     }
 }
 
 // Game ID loading tests
 extension NetGridGeneratorTests {
-    func testInitWithGameId() throws {
+    @Test
+    func initWithGameId() throws {
         let sut = try NetGridGenerator(gameId: "5x5:91424547aadcaec8ded14c8e3")
 
         let result = sut.grid
 
         let controller = NetGridController(grid: result)
-        XCTAssertFalse(result.wrapping)
+        #expect(!result.wrapping)
         // Row 0
-        XCTAssertEqual(
-            controller.tileOrientations(forRow: 0),
+        #expect(
+            controller.tileOrientations(forRow: 0) ==
             [.east, .east, .west, .north, .west]
         )
-        XCTAssertEqual(
-            controller.tileKinds(forRow: 0),
+        #expect(
+            controller.tileKinds(forRow: 0) ==
             [.L, .endPoint, .endPoint, .endPoint, .endPoint]
         )
         // Row 1
-        XCTAssertEqual(
-            controller.tileOrientations(forRow: 1),
+        #expect(
+            controller.tileOrientations(forRow: 1) ==
             [.east, .west, .north, .north, .north]
         )
-        XCTAssertEqual(
-            controller.tileKinds(forRow: 1),
+        #expect(
+            controller.tileKinds(forRow: 1) ==
             [.I, .endPoint, .T, .I, .I]
         )
         // Row 2
-        XCTAssertEqual(
-            controller.tileOrientations(forRow: 2),
+        #expect(
+            controller.tileOrientations(forRow: 2) ==
             [.south, .south, .north, .west, .south]
         )
-        XCTAssertEqual(
-            controller.tileKinds(forRow: 2),
+        #expect(
+            controller.tileKinds(forRow: 2) ==
             [.T, .L, .I, .T, .L]
         )
         // Row 3
-        XCTAssertEqual(
-            controller.tileOrientations(forRow: 3),
+        #expect(
+            controller.tileOrientations(forRow: 3) ==
             [.south, .south, .west, .south, .east]
         )
-        XCTAssertEqual(
-            controller.tileKinds(forRow: 3),
+        #expect(
+            controller.tileKinds(forRow: 3) ==
             [.endPoint, .T, .T, .T, .endPoint]
         )
         // Row 4
-        XCTAssertEqual(
-            controller.tileOrientations(forRow: 4),
+        #expect(
+            controller.tileOrientations(forRow: 4) ==
             [.west, .south, .south, .west, .north]
         )
-        XCTAssertEqual(
-            controller.tileKinds(forRow: 4),
+        #expect(
+            controller.tileKinds(forRow: 4) ==
             [.endPoint, .L, .endPoint, .T, .L]
         )
     }
 
-    func testInitWithGameId_wrapping() throws {
+    @Test
+    func initWithGameId_wrapping() throws {
         let sut = try NetGridGenerator(gameId: "3x5w:8688aaab6d7c688")
 
         let result = sut.grid
 
         let controller = NetGridController(grid: result)
-        XCTAssertTrue(result.wrapping)
+        #expect(result.wrapping)
         // Row 0
-        XCTAssertEqual(
-            controller.tileOrientations(forRow: 0),
+        #expect(
+            controller.tileOrientations(forRow: 0) ==
             [.south, .west, .south]
         )
-        XCTAssertEqual(
-            controller.tileKinds(forRow: 0),
+        #expect(
+            controller.tileKinds(forRow: 0) ==
             [.endPoint, .L, .endPoint]
         )
         // Row 1
-        XCTAssertEqual(
-            controller.tileOrientations(forRow: 1),
+        #expect(
+            controller.tileOrientations(forRow: 1) ==
             [.south, .north, .north]
         )
-        XCTAssertEqual(
-            controller.tileKinds(forRow: 1),
+        #expect(
+            controller.tileKinds(forRow: 1) ==
             [.endPoint, .I, .I]
         )
         // Row 2
-        XCTAssertEqual(
-            controller.tileOrientations(forRow: 2),
+        #expect(
+            controller.tileOrientations(forRow: 2) ==
             [.north, .east, .west]
         )
-        XCTAssertEqual(
-            controller.tileKinds(forRow: 2),
+        #expect(
+            controller.tileKinds(forRow: 2) ==
             [.I, .T, .L]
         )
         // Row 3
-        XCTAssertEqual(
-            controller.tileOrientations(forRow: 3),
+        #expect(
+            controller.tileOrientations(forRow: 3) ==
             [.south, .north, .south]
         )
-        XCTAssertEqual(
-            controller.tileKinds(forRow: 3),
+        #expect(
+            controller.tileKinds(forRow: 3) ==
             [.T, .T, .L]
         )
         // Row 4
-        XCTAssertEqual(
-            controller.tileOrientations(forRow: 4),
+        #expect(
+            controller.tileOrientations(forRow: 4) ==
             [.west, .south, .south]
         )
-        XCTAssertEqual(
-            controller.tileKinds(forRow: 4),
+        #expect(
+            controller.tileKinds(forRow: 4) ==
             [.L, .endPoint, .endPoint]
         )
     }
 
     // TODO: Add support for barriers
-    func testInitWithGameId_skipsBarriers() throws {
+    @Test
+    func initWithGameId_skipsBarriers() throws {
         let sut = try NetGridGenerator(gameId: "5x5:91424h547aavdcahevc8ded1h4c8e3")
 
         let result = sut.grid
 
         let controller = NetGridController(grid: sut.grid)
-        XCTAssertFalse(result.wrapping)
+        #expect(!result.wrapping)
         // Row 0
-        XCTAssertEqual(
-            controller.tileOrientations(forRow: 0),
+        #expect(
+            controller.tileOrientations(forRow: 0) ==
             [.east, .east, .west, .north, .west]
         )
-        XCTAssertEqual(
-            controller.tileKinds(forRow: 0),
+        #expect(
+            controller.tileKinds(forRow: 0) ==
             [.L, .endPoint, .endPoint, .endPoint, .endPoint]
         )
         // Row 1
-        XCTAssertEqual(
-            controller.tileOrientations(forRow: 1),
+        #expect(
+            controller.tileOrientations(forRow: 1) ==
             [.east, .west, .north, .north, .north]
         )
-        XCTAssertEqual(
-            controller.tileKinds(forRow: 1),
+        #expect(
+            controller.tileKinds(forRow: 1) ==
             [.I, .endPoint, .T, .I, .I]
         )
         // Row 2
-        XCTAssertEqual(
-            controller.tileOrientations(forRow: 2),
+        #expect(
+            controller.tileOrientations(forRow: 2) ==
             [.south, .south, .north, .west, .south]
         )
-        XCTAssertEqual(
-            controller.tileKinds(forRow: 2),
+        #expect(
+            controller.tileKinds(forRow: 2) ==
             [.T, .L, .I, .T, .L]
         )
         // Row 3
-        XCTAssertEqual(
-            controller.tileOrientations(forRow: 3),
+        #expect(
+            controller.tileOrientations(forRow: 3) ==
             [.south, .south, .west, .south, .east]
         )
-        XCTAssertEqual(
-            controller.tileKinds(forRow: 3),
+        #expect(
+            controller.tileKinds(forRow: 3) ==
             [.endPoint, .T, .T, .T, .endPoint]
         )
         // Row 4
-        XCTAssertEqual(
-            controller.tileOrientations(forRow: 4),
+        #expect(
+            controller.tileOrientations(forRow: 4) ==
             [.west, .south, .south, .west, .north]
         )
-        XCTAssertEqual(
-            controller.tileKinds(forRow: 4),
+        #expect(
+            controller.tileKinds(forRow: 4) ==
             [.endPoint, .L, .endPoint, .T, .L]
         )
     }

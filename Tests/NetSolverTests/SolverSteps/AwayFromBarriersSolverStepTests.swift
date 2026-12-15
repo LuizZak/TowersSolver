@@ -1,9 +1,10 @@
-import XCTest
+import Testing
 
 @testable import NetSolver
 
 class AwayFromBarriersSolverStepTests: BaseSolverStepTestClass {
-    func testApply_nonWrappingGrid_cornerTile_atTopLeftCorner() {
+    @Test
+    func apply_nonWrappingGrid_cornerTile_atTopLeftCorner() {
         let grid = TestGridBuilder(columns: 3, rows: 3)
             .setAllTiles(kind: .L, orientation: .north)
             .build()
@@ -12,10 +13,11 @@ class AwayFromBarriersSolverStepTests: BaseSolverStepTestClass {
 
         let result = sut.apply(on: grid, delegate: mockDelegate)
 
-        XCTAssertEqual(result, [.lockOrientation(column: 0, row: 0, orientation: .east)])
+        #expect(result == [.lockOrientation(column: 0, row: 0, orientation: .east)])
     }
 
-    func testApply_nonWrappingGrid_lineTile_atTopEdge() {
+    @Test
+    func apply_nonWrappingGrid_lineTile_atTopEdge() {
         // Set an I tile at the top-center tile and check it is locked away from
         // the edge, always preferring east orientation
         let grid = TestGridBuilder(columns: 3, rows: 3)
@@ -27,10 +29,11 @@ class AwayFromBarriersSolverStepTests: BaseSolverStepTestClass {
 
         let result = sut.apply(on: grid, delegate: mockDelegate)
 
-        XCTAssertEqual(result, [.lockOrientation(column: 1, row: 0, orientation: .east)])
+        #expect(result == [.lockOrientation(column: 1, row: 0, orientation: .east)])
     }
 
-    func testApply_nonWrappingGrid_lineTile_atLeftEdge() {
+    @Test
+    func apply_nonWrappingGrid_lineTile_atLeftEdge() {
         // Set an I tile at the left-center tile and check it is locked away from
         // the edge, always preferring north orientation
         let grid = TestGridBuilder(columns: 3, rows: 3)
@@ -42,10 +45,11 @@ class AwayFromBarriersSolverStepTests: BaseSolverStepTestClass {
 
         let result = sut.apply(on: grid, delegate: mockDelegate)
 
-        XCTAssertEqual(result, [.lockOrientation(column: 0, row: 1, orientation: .north)])
+        #expect(result == [.lockOrientation(column: 0, row: 1, orientation: .north)])
     }
 
-    func testApply_nonWrappingGrid_tripleTile_atTopEdge() {
+    @Test
+    func apply_nonWrappingGrid_tripleTile_atTopEdge() {
         // Set a T tile at the top-center tile and check it is locked away from
         // the edge
         let grid = TestGridBuilder(columns: 3, rows: 3)
@@ -57,10 +61,11 @@ class AwayFromBarriersSolverStepTests: BaseSolverStepTestClass {
 
         let result = sut.apply(on: grid, delegate: mockDelegate)
 
-        XCTAssertEqual(result, [.lockOrientation(column: 1, row: 0, orientation: .south)])
+        #expect(result == [.lockOrientation(column: 1, row: 0, orientation: .south)])
     }
 
-    func testApply_nonWrappingGrid_endPoint_atTopEdge_markUnavailable() {
+    @Test
+    func apply_nonWrappingGrid_endPoint_atTopEdge_markUnavailable() {
         // End-points at the edge of non-wrapping grids or with surrounding barriers
         // should have unavailable ports reported
         let grid = TestGridBuilder(columns: 3, rows: 3)
@@ -72,15 +77,16 @@ class AwayFromBarriersSolverStepTests: BaseSolverStepTestClass {
 
         let result = sut.apply(on: grid, delegate: mockDelegate)
 
-        XCTAssertEqual(
-            result,
+        #expect(
+            result ==
             [
                 .markImpossibleOrientations(column: 1, row: 0, [.north])
             ]
         )
     }
 
-    func testApply_noAvailablePorts_markAsInvalid() {
+    @Test
+    func apply_noAvailablePorts_markAsInvalid() {
         // Create a grid with a line piece sitting on a corner, which cannot be
         // solved if the grid is non-wrapping
         let grid = TestGridBuilder(columns: 2, rows: 2)
@@ -91,10 +97,11 @@ class AwayFromBarriersSolverStepTests: BaseSolverStepTestClass {
 
         let result = sut.apply(on: grid, delegate: mockDelegate)
 
-        XCTAssertEqual(result, [.markAsInvalid])
+        #expect(result == [.markAsInvalid])
     }
 
-    func testApply_ignoreLockedTiles() {
+    @Test
+    func apply_ignoreLockedTiles() {
         let grid = TestGridBuilder(columns: 2, rows: 2)
             .setTile(0, 0, kind: .I, orientation: .north, locked: true)
             .build()
@@ -103,6 +110,6 @@ class AwayFromBarriersSolverStepTests: BaseSolverStepTestClass {
 
         let result = sut.apply(on: grid, delegate: mockDelegate)
 
-        XCTAssertEqual(result, [])
+        #expect(result == [])
     }
 }

@@ -1,18 +1,13 @@
-import XCTest
+import Testing
 import Console
 
 @testable import LightUpSolver
 
-class LightUpGridPrinterTests: XCTestCase {
-    private var target: StringBufferConsolePrintTarget!
+struct LightUpGridPrinterTests {
+    @Test
+    func printGrid() throws {
+        let target = StringBufferConsolePrintTarget()
 
-    override func setUp() {
-        super.setUp()
-
-        target = StringBufferConsolePrintTarget()
-    }
-
-    func testPrintGrid() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/lightup.html#5x5:f4aBc3c3aBf
         var grid = try LightUpGridGenerator(gameId: "5x5:f4aBc3c3aBf").grid
@@ -28,8 +23,8 @@ class LightUpGridPrinterTests: XCTestCase {
         sut.target = target
         sut.printGrid(grid: grid)
 
-        XCTAssertEqual(
-            target.buffer,
+        #expect(
+            target.buffer ==
             """
             ╭───┬───┬───┬───┬───╮
             │   │ ◌ │ ▪ │   │   │

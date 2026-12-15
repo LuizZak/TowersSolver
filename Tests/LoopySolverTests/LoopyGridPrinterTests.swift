@@ -1,19 +1,18 @@
 import Console
 import Geometry
-import XCTest
+import Testing
 
 @testable import LoopySolver
 
-class LoopyGridPrinterTests: XCTestCase {
-    private var target: StringBufferConsolePrintTarget!
+struct LoopyGridPrinterTests {
+    private var target: StringBufferConsolePrintTarget
 
-    override func setUp() {
-        super.setUp()
-
+    init() {
         target = StringBufferConsolePrintTarget()
     }
 
-    func testPrintEdgeIndices() {
+    @Test
+    func printEdgeIndices() {
         let generator = LoopySquareGridGen(width: 6, height: 6)
         generator.setHint(x: 1, y: 1, hint: 1)
         generator.setHint(x: 2, y: 3, hint: 3)
@@ -58,7 +57,8 @@ class LoopyGridPrinterTests: XCTestCase {
         )
     }
 
-    func testPrintFaceIndices() {
+    @Test
+    func printFaceIndices() {
         let generator = LoopySquareGridGen(width: 6, height: 6)
         generator.setHint(x: 1, y: 1, hint: 1)
         generator.setHint(x: 2, y: 3, hint: 3)
@@ -103,7 +103,8 @@ class LoopyGridPrinterTests: XCTestCase {
         )
     }
 
-    func testPrintPolygon() {
+    @Test
+    func printPolygon() {
         var grid = LoopyGrid()
         grid.addVertex(Vertex(x: 0, y: 0))
         grid.addVertex(Vertex(x: 50, y: 19))
@@ -186,7 +187,8 @@ class LoopyGridPrinterTests: XCTestCase {
         )
     }
 
-    func testPrintSquareGrid() {
+    @Test
+    func printSquareGrid() {
         let generator = LoopySquareGridGen(width: 6, height: 6)
         generator.setHint(x: 1, y: 1, hint: 1)
         generator.setHint(x: 2, y: 3, hint: 3)
@@ -236,7 +238,8 @@ class LoopyGridPrinterTests: XCTestCase {
         )
     }
 
-    func testPrintHoneycombGrid() {
+    @Test
+    func printHoneycombGrid() {
         let generator = LoopyHoneycombGridGenerator(width: 6, height: 6)
         generator.setHint(faceIndex: 0, hint: 1)
         generator.setHint(faceIndex: 1, hint: 3)
@@ -284,8 +287,7 @@ class LoopyGridPrinterTests: XCTestCase {
 }
 
 extension LoopyGridPrinterTests {
-
-    fileprivate func assertPrintEquals(_ expected: String, line: UInt = #line) {
+    fileprivate func assertPrintEquals(_ expected: String, sourceLocation: SourceLocation = #_sourceLocation) {
         // Strip trailing whitespace (except newlines) and lines which are only
         // whitespace (including newline)
         let actual = target.buffer
@@ -303,10 +305,9 @@ extension LoopyGridPrinterTests {
             .joined(separator: "\n")
 
         if actual != expected {
-            XCTFail(
-                "\(actual)\n\nis not equal to expected\n\n\(expected)",
-                file: #filePath,
-                line: line
+            Issue.record(
+                Comment.init(stringLiteral: "\(actual)\n\nis not equal to expected\n\n\(expected)"),
+                sourceLocation: sourceLocation
             )
         }
     }

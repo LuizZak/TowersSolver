@@ -1,23 +1,23 @@
-import XCTest
+import Testing
 
 @testable import LoopySolver
 
-class InvalidLoopClosingDetectionSolverStepTests: XCTestCase {
-    var sut: InvalidLoopClosingDetectionSolverStep!
-    var delegate: SolverStepDelegate!
+struct InvalidLoopClosingDetectionSolverStepTests {
+    var sut: InvalidLoopClosingDetectionSolverStep
+    var delegate: SolverStepDelegate
 
-    override func setUp() {
-        super.setUp()
-
+    init() {
         sut = InvalidLoopClosingDetectionSolverStep()
         delegate = TestSolverStepDelegate()
     }
 
-    func testIsEphemeral() {
-        XCTAssertFalse(sut.isEphemeral)
+    @Test
+    func isEphemeral() {
+        #expect(!sut.isEphemeral)
     }
 
-    func testIncompleteLoop() {
+    @Test
+    func incompleteLoop() {
         // Test a case where closing a loop would form an invalid loop, so we
         // disable the edge that would close such loop:
         //
@@ -45,16 +45,17 @@ class InvalidLoopClosingDetectionSolverStepTests: XCTestCase {
             edgesForFace($0).map(result.edgeState(forEdge:))
         }
         // Left `2`
-        XCTAssertEqual(edgeStatesForFace(0), [.marked, .normal, .normal, .marked])
+        #expect(edgeStatesForFace(0) == [.marked, .normal, .normal, .marked])
         // Center left
-        XCTAssertEqual(edgeStatesForFace(1), [.normal, .disabled, .normal, .normal])
+        #expect(edgeStatesForFace(1) == [.normal, .disabled, .normal, .normal])
         // Center right
-        XCTAssertEqual(edgeStatesForFace(2), [.marked, .disabled, .marked, .disabled])
+        #expect(edgeStatesForFace(2) == [.marked, .disabled, .marked, .disabled])
         // Right `3`
-        XCTAssertEqual(edgeStatesForFace(3), [.marked, .marked, .marked, .disabled])
+        #expect(edgeStatesForFace(3) == [.marked, .marked, .marked, .disabled])
     }
 
-    func testSolverDoesntMarkPotentialEdgeAsDisabled() {
+    @Test
+    func solverDoesntMarkPotentialEdgeAsDisabled() {
         // Test a counter-case where the solver should not disable an edge since
         // closing it doesn't produce dangling line segments on the rest of the
         // solution board.
@@ -78,10 +79,10 @@ class InvalidLoopClosingDetectionSolverStepTests: XCTestCase {
             edgesForFace($0).map(result.edgeState(forEdge:))
         }
         // Left
-        XCTAssertEqual(edgeStatesForFace(0), [.normal, .normal, .normal, .normal])
+        #expect(edgeStatesForFace(0) == [.normal, .normal, .normal, .normal])
         // Center
-        XCTAssertEqual(edgeStatesForFace(1), [.marked, .disabled, .marked, .normal])
+        #expect(edgeStatesForFace(1) == [.marked, .disabled, .marked, .normal])
         // Right `3`
-        XCTAssertEqual(edgeStatesForFace(2), [.marked, .marked, .marked, .disabled])
+        #expect(edgeStatesForFace(2) == [.marked, .marked, .marked, .disabled])
     }
 }

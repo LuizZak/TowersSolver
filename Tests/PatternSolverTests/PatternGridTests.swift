@@ -1,18 +1,20 @@
-import XCTest
+import Testing
 
 @testable import PatternSolver
 
-class PatternGridTests: XCTestCase {
+struct PatternGridTests {
     // MARK: isSolved()
 
-    func testIsSolved_emptyGrid_returnsFalse() throws {
+    @Test
+    func isSolved_emptyGrid_returnsFalse() throws {
         let gen = try PatternGridGenerator(gameId: "4x4:1/1.2/1/3/2/2/1.1/1.1")
         let sut = gen.grid
 
-        XCTAssertFalse(sut.isSolved())
+        #expect(!sut.isSolved())
     }
 
-    func testIsSolved_partialGrid_returnsFalse() throws {
+    @Test
+    func isSolved_partialGrid_returnsFalse() throws {
         let gen = try PatternGridGenerator(gameId: "4x4:1/1.2/1/3/2/2/1.1/1.1")
         gen.setTileState(column: 0, row: 1, .light)
         gen.setTileState(column: 1, row: 1, .light)
@@ -20,10 +22,11 @@ class PatternGridTests: XCTestCase {
         gen.setTileState(column: 3, row: 1, .dark)
         let sut = gen.grid
 
-        XCTAssertFalse(sut.isSolved())
+        #expect(!sut.isSolved())
     }
 
-    func testIsSolved_darkTilesOnly_returnsFalse() throws {
+    @Test
+    func isSolved_darkTilesOnly_returnsFalse() throws {
         let gen = try PatternGridGenerator(gameId: "4x4:1/1.2/1/3/2/2/1.1/1.1")
         gen.setTileState(column: 0, row: 0, .dark)
         gen.setTileState(column: 1, row: 0, .dark)
@@ -35,10 +38,11 @@ class PatternGridTests: XCTestCase {
         gen.setTileState(column: 3, row: 3, .dark)
         let sut = gen.grid
 
-        XCTAssertFalse(sut.isSolved())
+        #expect(!sut.isSolved())
     }
 
-    func testIsSolved_filledGridInvalid_returnsFalse() throws {
+    @Test
+    func isSolved_filledGridInvalid_returnsFalse() throws {
         let gen = try PatternGridGenerator(gameId: "4x4:1/1.2/1/3/2/2/1.1/1.1")
         // Row 0
         gen.setTileState(column: 0, row: 0, .light)
@@ -62,10 +66,11 @@ class PatternGridTests: XCTestCase {
         gen.setTileState(column: 3, row: 3, .dark)
         let sut = gen.grid
 
-        XCTAssertFalse(sut.isSolved())
+        #expect(!sut.isSolved())
     }
 
-    func testIsSolved_fullySolvedGrid_returnsTrue() throws {
+    @Test
+    func isSolved_fullySolvedGrid_returnsTrue() throws {
         let gen = try PatternGridGenerator(gameId: "4x4:1/1.2/1/3/2/2/1.1/1.1")
         // Row 0
         gen.setTileState(column: 0, row: 0, .dark)
@@ -89,18 +94,20 @@ class PatternGridTests: XCTestCase {
         gen.setTileState(column: 3, row: 3, .dark)
         let sut = gen.grid
 
-        XCTAssertTrue(sut.isSolved())
+        #expect(sut.isSolved())
     }
 
     // MARK: isValid()
-    func testIsValid_emptyGrid_returnsTrue() throws {
+    @Test
+    func isValid_emptyGrid_returnsTrue() throws {
         let gen = try PatternGridGenerator(gameId: "4x4:1/1.2/1/3/2/2/1.1/1.1")
         let sut = gen.grid
 
-        XCTAssertTrue(sut.isValid())
+        #expect(sut.isValid())
     }
 
-    func testIsValid_partialGrid_returnsTrue() throws {
+    @Test
+    func isValid_partialGrid_returnsTrue() throws {
         let gen = try PatternGridGenerator(gameId: "4x4:1/1.2/1/3/2/2/1.1/1.1")
         gen.setTileState(column: 0, row: 1, .light)
         gen.setTileState(column: 1, row: 1, .light)
@@ -108,10 +115,11 @@ class PatternGridTests: XCTestCase {
         gen.setTileState(column: 3, row: 1, .dark)
         let sut = gen.grid
 
-        XCTAssertTrue(sut.isValid())
+        #expect(sut.isValid())
     }
 
-    func testIsValid_darkTilesOnly_returnsTrue() throws {
+    @Test
+    func isValid_darkTilesOnly_returnsTrue() throws {
         let gen = try PatternGridGenerator(gameId: "4x4:1/1.2/1/3/2/2/1.1/1.1")
         gen.setTileState(column: 0, row: 0, .dark)
         gen.setTileState(column: 1, row: 0, .dark)
@@ -123,10 +131,11 @@ class PatternGridTests: XCTestCase {
         gen.setTileState(column: 3, row: 3, .dark)
         let sut = gen.grid
 
-        XCTAssertTrue(sut.isValid())
+        #expect(sut.isValid())
     }
 
-    func testIsValid_darkTilesOnly_invalid_returnsTrue() throws {
+    @Test
+    func isValid_darkTilesOnly_invalid_returnsTrue() throws {
         let gen = try PatternGridGenerator(gameId: "4x4:1/1.2/1/3/2/2/1.1/1.1")
         gen.setTileState(column: 0, row: 0, .dark)
         gen.setTileState(column: 1, row: 0, .dark)
@@ -134,10 +143,11 @@ class PatternGridTests: XCTestCase {
         gen.setTileState(column: 3, row: 0, .dark)
         let sut = gen.grid
 
-        XCTAssertFalse(sut.isValid())
+        #expect(!sut.isValid())
     }
 
-    func testIsValid_filledGridInvalid_returnsFalse() throws {
+    @Test
+    func isValid_filledGridInvalid_returnsFalse() throws {
         let gen = try PatternGridGenerator(gameId: "4x4:1/1.2/1/3/2/2/1.1/1.1")
         // Row 0
         gen.setTileState(column: 0, row: 0, .light)
@@ -161,10 +171,11 @@ class PatternGridTests: XCTestCase {
         gen.setTileState(column: 3, row: 3, .dark)
         let sut = gen.grid
 
-        XCTAssertFalse(sut.isValid())
+        #expect(!sut.isValid())
     }
 
-    func testIsValid_fullySolvedGrid_returnsTrue() throws {
+    @Test
+    func isValid_fullySolvedGrid_returnsTrue() throws {
         let gen = try PatternGridGenerator(gameId: "4x4:1/1.2/1/3/2/2/1.1/1.1")
         // Row 0
         gen.setTileState(column: 0, row: 0, .dark)
@@ -188,6 +199,6 @@ class PatternGridTests: XCTestCase {
         gen.setTileState(column: 3, row: 3, .dark)
         let sut = gen.grid
 
-        XCTAssertTrue(sut.isValid())
+        #expect(sut.isValid())
     }
 }

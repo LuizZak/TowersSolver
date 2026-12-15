@@ -1,9 +1,10 @@
-import XCTest
+import Testing
 
 @testable import NetSolver
 
 class GeneralTileCheckSolverStepTests: BaseSolverStepTestClass {
-    func testApply_possibleOrientationsMatchRequiredPorts_doNothing() {
+    @Test
+    func apply_possibleOrientationsMatchRequiredPorts_doNothing() {
         let grid = TestGridBuilder(columns: 1, rows: 1)
             .setTileKind(0, 0, kind: .I)
             .build()
@@ -21,10 +22,11 @@ class GeneralTileCheckSolverStepTests: BaseSolverStepTestClass {
 
         let result = sut.apply(on: grid, delegate: mockDelegate)
 
-        XCTAssertEqual(result, [])
+        #expect(result == [])
     }
 
-    func testApply_requiredOverlapsGuaranteedUnavailableOutgoing_markAsInvalid() {
+    @Test
+    func apply_requiredOverlapsGuaranteedUnavailableOutgoing_markAsInvalid() {
         let grid = TestGridBuilder(columns: 1, rows: 1)
             .build()
         mockDelegate.mock_prepare(forGrid: grid)
@@ -38,10 +40,11 @@ class GeneralTileCheckSolverStepTests: BaseSolverStepTestClass {
 
         let result = sut.apply(on: grid, delegate: mockDelegate)
 
-        XCTAssertEqual(result, [.markAsInvalid])
+        #expect(result == [.markAsInvalid])
     }
 
-    func testApply_unavailableIncomingMatchesAllButOneDirection() {
+    @Test
+    func apply_unavailableIncomingMatchesAllButOneDirection() {
         let grid = TestGridBuilder(columns: 1, rows: 1)
             .setTileKind(0, 0, kind: .L)
             .build()
@@ -53,15 +56,16 @@ class GeneralTileCheckSolverStepTests: BaseSolverStepTestClass {
 
         let result = sut.apply(on: grid, delegate: mockDelegate)
 
-        XCTAssertEqual(
-            result,
+        #expect(
+            result ==
             [
                 .markImpossibleOrientations(column: 0, row: 0, [.west, .east, .south])
             ]
         )
     }
 
-    func testApply_unavailableIncomingMatchesAllDirections_markAsInvalid() {
+    @Test
+    func apply_unavailableIncomingMatchesAllDirections_markAsInvalid() {
         let grid = TestGridBuilder(columns: 1, rows: 1)
             .setTile(0, 0, kind: .I, orientation: .north)
             .build()
@@ -73,15 +77,16 @@ class GeneralTileCheckSolverStepTests: BaseSolverStepTestClass {
 
         let result = sut.apply(on: grid, delegate: mockDelegate)
 
-        XCTAssertEqual(
-            result,
+        #expect(
+            result ==
             [
                 .markAsInvalid
             ]
         )
     }
 
-    func testApply_requiredDiscardsUnavailableDirections() {
+    @Test
+    func apply_requiredDiscardsUnavailableDirections() {
         let grid = TestGridBuilder(columns: 1, rows: 1)
             .setTile(0, 0, kind: .L, orientation: .north)
             .build()
@@ -96,8 +101,8 @@ class GeneralTileCheckSolverStepTests: BaseSolverStepTestClass {
 
         let result = sut.apply(on: grid, delegate: mockDelegate)
 
-        XCTAssertEqual(
-            result,
+        #expect(
+            result ==
             [
                 .markImpossibleOrientations(column: 0, row: 0, [.south, .west]),
                 .markUnavailableIngoing(column: 0, row: 0, [.right]),
@@ -105,7 +110,8 @@ class GeneralTileCheckSolverStepTests: BaseSolverStepTestClass {
         )
     }
 
-    func testApply_markImpossibleOrientations() {
+    @Test
+    func apply_markImpossibleOrientations() {
         let grid = TestGridBuilder(columns: 3, rows: 3)
             .setTileKind(1, 1, kind: .L)
             .build()
@@ -117,8 +123,8 @@ class GeneralTileCheckSolverStepTests: BaseSolverStepTestClass {
 
         let result = sut.apply(on: grid, delegate: mockDelegate)
 
-        XCTAssertEqual(
-            result,
+        #expect(
+            result ==
             [
                 .markImpossibleOrientations(column: 1, row: 1, [.north, .east]),
                 .markUnavailableIngoing(column: 2, row: 1, [.left]),
@@ -126,7 +132,8 @@ class GeneralTileCheckSolverStepTests: BaseSolverStepTestClass {
         )
     }
 
-    func testApply_unavailableOrientationsAreEquivalent_disableOnlyOne() {
+    @Test
+    func apply_unavailableOrientationsAreEquivalent_disableOnlyOne() {
         let grid = TestGridBuilder(columns: 3, rows: 3)
             .setTileKind(1, 1, kind: .I)
             .build()
@@ -138,10 +145,11 @@ class GeneralTileCheckSolverStepTests: BaseSolverStepTestClass {
 
         let result = sut.apply(on: grid, delegate: mockDelegate)
 
-        XCTAssertTrue(result.contains(.markImpossibleOrientations(column: 1, row: 1, [.north])))
+        #expect(result.contains(.markImpossibleOrientations(column: 1, row: 1, [.north])))
     }
 
-    func testApply_propagatesUnavailableIncomingPortsAcrossNeighboringTiles() {
+    @Test
+    func apply_propagatesUnavailableIncomingPortsAcrossNeighboringTiles() {
         let grid = TestGridBuilder(columns: 3, rows: 3)
             .setTileKind(0, 1, kind: .L)
             .setTileKind(1, 1, kind: .I)
@@ -157,8 +165,8 @@ class GeneralTileCheckSolverStepTests: BaseSolverStepTestClass {
 
         let result = sut.apply(on: grid, delegate: mockDelegate)
 
-        XCTAssertEqual(
-            result,
+        #expect(
+            result ==
             [
                 .markImpossibleOrientations(column: 0, row: 1, [.north, .east]),
                 .markUnavailableIngoing(column: 1, row: 1, [.left]),
@@ -166,7 +174,8 @@ class GeneralTileCheckSolverStepTests: BaseSolverStepTestClass {
         )
     }
 
-    func testApply_doesNotPropagateUnavailableIncomingPortsWhenAlreadyReportedByDelegate() {
+    @Test
+    func apply_doesNotPropagateUnavailableIncomingPortsWhenAlreadyReportedByDelegate() {
         let grid = TestGridBuilder(columns: 3, rows: 3)
             .setTileKind(0, 1, kind: .L)
             .setTileKind(1, 1, kind: .I)
@@ -182,15 +191,16 @@ class GeneralTileCheckSolverStepTests: BaseSolverStepTestClass {
 
         let result = sut.apply(on: grid, delegate: mockDelegate)
 
-        XCTAssertEqual(
-            result,
+        #expect(
+            result ==
             [
                 .markImpossibleOrientations(column: 0, row: 1, [.north, .east])
             ]
         )
     }
 
-    func testApply_lockedTilesSurroundingTile_lockOrientation() {
+    @Test
+    func apply_lockedTilesSurroundingTile_lockOrientation() {
         // Grid:
         //
         // │ ├ ┘
@@ -214,8 +224,8 @@ class GeneralTileCheckSolverStepTests: BaseSolverStepTestClass {
 
         let result = sut.apply(on: grid, delegate: mockDelegate)
 
-        XCTAssertEqual(
-            result,
+        #expect(
+            result ==
             [
                 .markImpossibleOrientations(column: 1, row: 1, [.south, .west, .east])
             ]

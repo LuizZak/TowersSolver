@@ -1,51 +1,40 @@
-import XCTest
+import Testing
 
 @testable import NetSolver
 
-class BaseSolverStepTestClass: XCTestCase {
+class BaseSolverStepTestClass {
     var mockDelegate: MockNetSolverDelegate!
 
-    override func setUp() {
-        super.setUp()
-
+    init() {
         mockDelegate = MockNetSolverDelegate()
     }
 
-    override func tearDown() {
-        super.tearDown()
-
-        mockDelegate = nil
-    }
-
-    func assertEnqueuedNone(file: StaticString = #file, line: UInt = #line) {
+    func assertEnqueuedNone(sourceLocation: SourceLocation = #_sourceLocation) {
         guard !mockDelegate.didCallEnqueue.isEmpty else {
             return
         }
 
-        XCTFail(
+        Issue.record(
             """
             Expected no solver steps enqueued, but \(mockDelegate.didCallEnqueue.count) steps where found:
 
             \(mockDelegate.didCallEnqueue.map(String.init(describing:)).joined(separator: "\n"))
             """,
-            file: file,
-            line: line
+            sourceLocation: sourceLocation
         )
     }
 
     func assertEnqueued<Step: NetSolverStep & Equatable>(
         _ step: Step,
-        file: StaticString = #file,
-        line: UInt = #line
+        sourceLocation: SourceLocation = #_sourceLocation
     ) {
         guard !mockDelegate.didCallEnqueue.isEmpty else {
-            XCTFail(
+            Issue.record(
                 """
                 Expected solver step \(step) is not enqueued.
                 0 steps are currently enqueued.
                 """,
-                file: file,
-                line: line
+                sourceLocation: sourceLocation
             )
             return
         }
@@ -56,33 +45,30 @@ class BaseSolverStepTestClass: XCTestCase {
             }
         }
 
-        XCTFail(
+        Issue.record(
             """
             Expected solver step \(step) to be present, but isn't.
             \(mockDelegate.didCallEnqueue.count) steps are currently enqueued:
 
             \(mockDelegate.didCallEnqueue.map(String.init(describing:)).joined(separator: "\n"))
             """,
-            file: file,
-            line: line
+            sourceLocation: sourceLocation
         )
     }
 
     func assertOrientation(
         of tile: Tile,
         oneOf orientations: Set<Tile.Orientation>,
-        file: StaticString = #file,
-        line: UInt = #line
+        sourceLocation: SourceLocation = #_sourceLocation
     ) {
-        XCTAssertTrue(
+        #expect(
             orientations.contains(tile.orientation),
             """
             Expected either \
             [\(orientations.map(String.init(describing:)).joined(separator: ", "))] \
             but result is '\(tile.orientation)'
             """,
-            file: file,
-            line: line
+            sourceLocation: sourceLocation
         )
     }
 }

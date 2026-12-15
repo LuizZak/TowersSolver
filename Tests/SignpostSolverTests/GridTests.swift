@@ -1,9 +1,10 @@
-import XCTest
+import Testing
 
 @testable import SignpostSolver
 
-class GridTests: XCTestCase {
-    func testEffectiveNumberForTile_connectedToStart() {
+struct GridTests {
+    @Test
+    func effectiveNumberForTile_connectedToStart() {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/signpost.html#3x3:1deecaaag9a
         let gen = SignpostGridGenerator(rows: 3, columns: 3)
@@ -14,10 +15,11 @@ class GridTests: XCTestCase {
 
         let result = sut.effectiveNumberForTile(column: 1, row: 0)
 
-        XCTAssertEqual(result, 3)
+        #expect(result == 3)
     }
 
-    func testEffectiveNumberForTile_connectedToEnd() {
+    @Test
+    func effectiveNumberForTile_connectedToEnd() {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/signpost.html#3x3:1deecaaag9a
         let gen = SignpostGridGenerator(rows: 3, columns: 3)
@@ -28,6 +30,6 @@ class GridTests: XCTestCase {
 
         let result = sut.effectiveNumberForTile(column: 2, row: 1)
 
-        XCTAssertEqual(result, 7)
+        #expect(result == 7)
     }
 }

@@ -1,9 +1,10 @@
-import XCTest
+import Testing
 
 @testable import LightUpSolver
 
-class LightUpGridGeneratorTests: XCTestCase {
-    func testInitFromGameId() throws {
+struct LightUpGridGeneratorTests {
+    @Test
+    func initFromGameId() throws {
         let s = LightUpTile(state: .space(.empty))
         let b = LightUpTile(state: .wall())
 
@@ -13,9 +14,9 @@ class LightUpGridGeneratorTests: XCTestCase {
 
         let result = sut.grid
 
-        XCTAssertEqual(result.columns, 5)
-        XCTAssertEqual(result.rows, 5)
-        XCTAssertEqual(result.tiles, [
+        #expect(result.columns == 5)
+        #expect(result.rows == 5)
+        #expect(result.tiles == [
             [s, s, s, s, s],
             [s, 4, s, 3, s],
             [s, s, 3, s, s],

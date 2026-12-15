@@ -1,26 +1,29 @@
 import Commons
-import XCTest
+import Testing
 
 @testable import NetSolver
 
-class NetworkTests: XCTestCase {
-    func testHasTile() {
+struct NetworkTests {
+    @Test
+    func hasTile() {
         let sut = Network(tiles: [
             .init(column: 0, row: 0, ports: [])
         ])
 
-        XCTAssertTrue(sut.hasTile(forColumn: 0, row: 0))
+        #expect(sut.hasTile(forColumn: 0, row: 0))
     }
 
-    func testHasTile_noMatchingTile() {
+    @Test
+    func hasTile_noMatchingTile() {
         let sut = Network(tiles: [
             .init(column: 0, row: 0, ports: [])
         ])
 
-        XCTAssertFalse(sut.hasTile(forColumn: 1, row: 0))
+        #expect(!sut.hasTile(forColumn: 1, row: 0))
     }
 
-    func testHasConnection() {
+    @Test
+    func hasConnection() {
         let grid = TestGridBuilder(columns: 2, rows: 2)
             .setTile(1, 0, kind: .endPoint, orientation: .east)
             .build()
@@ -28,10 +31,11 @@ class NetworkTests: XCTestCase {
             .init(column: 0, row: 0, ports: [.right])
         ])
 
-        XCTAssertTrue(sut.hasConnection(toColumn: 1, row: 0, port: .left, onGrid: grid))
+        #expect(sut.hasConnection(toColumn: 1, row: 0, port: .left, onGrid: grid))
     }
 
-    func testHasConnection_nonMatchingPort_returnsFalse() {
+    @Test
+    func hasConnection_nonMatchingPort_returnsFalse() {
         let grid = TestGridBuilder(columns: 2, rows: 2)
             .setTile(1, 0, kind: .endPoint, orientation: .east)
             .build()
@@ -39,10 +43,11 @@ class NetworkTests: XCTestCase {
             .init(column: 0, row: 0, ports: [.top])
         ])
 
-        XCTAssertFalse(sut.hasConnection(toColumn: 1, row: 0, port: .left, onGrid: grid))
+        #expect(!sut.hasConnection(toColumn: 1, row: 0, port: .left, onGrid: grid))
     }
 
-    func testHasConnection_oppositeTiles_2x2_wrappingFalse_returnsFalse() {
+    @Test
+    func hasConnection_oppositeTiles_2x2_wrappingFalse_returnsFalse() {
         let grid = TestGridBuilder(columns: 2, rows: 2)
             .setTile(1, 0, kind: .endPoint, orientation: .east)
             .setWrapping(false)
@@ -51,10 +56,11 @@ class NetworkTests: XCTestCase {
             .init(column: 0, row: 0, ports: [.left])
         ])
 
-        XCTAssertFalse(sut.hasConnection(toColumn: 1, row: 0, port: .right, onGrid: grid))
+        #expect(!sut.hasConnection(toColumn: 1, row: 0, port: .right, onGrid: grid))
     }
 
-    func testHasConnection_oppositeTiles_3x3_wrappingFalse_returnsFalse() {
+    @Test
+    func hasConnection_oppositeTiles_3x3_wrappingFalse_returnsFalse() {
         let grid = TestGridBuilder(columns: 3, rows: 3)
             .setTile(1, 0, kind: .endPoint, orientation: .east)
             .setWrapping(false)
@@ -63,10 +69,11 @@ class NetworkTests: XCTestCase {
             .init(column: 0, row: 0, ports: [.left])
         ])
 
-        XCTAssertFalse(sut.hasConnection(toColumn: 2, row: 0, port: .right, onGrid: grid))
+        #expect(!sut.hasConnection(toColumn: 2, row: 0, port: .right, onGrid: grid))
     }
 
-    func testHasConnection_oppositeTiles_2x2_wrappingTrue_returnsTrue() {
+    @Test
+    func hasConnection_oppositeTiles_2x2_wrappingTrue_returnsTrue() {
         let grid = TestGridBuilder(columns: 2, rows: 2)
             .setTile(1, 0, kind: .endPoint, orientation: .east)
             .setWrapping(true)
@@ -75,10 +82,11 @@ class NetworkTests: XCTestCase {
             .init(column: 0, row: 0, ports: [.left])
         ])
 
-        XCTAssertTrue(sut.hasConnection(toColumn: 1, row: 0, port: .right, onGrid: grid))
+        #expect(sut.hasConnection(toColumn: 1, row: 0, port: .right, onGrid: grid))
     }
 
-    func testHasConnection_oppositeTiles_3x3_wrappingTrue_returnsTrue() {
+    @Test
+    func hasConnection_oppositeTiles_3x3_wrappingTrue_returnsTrue() {
         let grid = TestGridBuilder(columns: 3, rows: 3)
             .setTile(1, 0, kind: .endPoint, orientation: .east)
             .setWrapping(true)
@@ -87,17 +95,19 @@ class NetworkTests: XCTestCase {
             .init(column: 0, row: 0, ports: [.left])
         ])
 
-        XCTAssertTrue(sut.hasConnection(toColumn: 2, row: 0, port: .right, onGrid: grid))
+        #expect(sut.hasConnection(toColumn: 2, row: 0, port: .right, onGrid: grid))
     }
 
-    func testIsClosed_emptyNetwork() {
+    @Test
+    func isClosed_emptyNetwork() {
         let grid = Grid(columns: 1, rows: 1)
         let sut = Network(tiles: [])
 
-        XCTAssertTrue(sut.isClosed(onGrid: grid))
+        #expect(sut.isClosed(onGrid: grid))
     }
 
-    func testIsClosed_closedNetwork() {
+    @Test
+    func isClosed_closedNetwork() {
         let grid = TestGridBuilder(columns: 2, rows: 1)
             .setTile(0, 0, kind: .endPoint, orientation: .east)
             .setTile(1, 0, kind: .endPoint, orientation: .west)
@@ -110,10 +120,11 @@ class NetworkTests: XCTestCase {
             ]
         )
 
-        XCTAssertTrue(sut.isClosed(onGrid: grid))
+        #expect(sut.isClosed(onGrid: grid))
     }
 
-    func testIsClosed_nonClosedNetwork() {
+    @Test
+    func isClosed_nonClosedNetwork() {
         let grid = TestGridBuilder(columns: 2, rows: 1)
             .setTile(0, 0, kind: .endPoint, orientation: .east)
             .setTile(1, 0, kind: .L, orientation: .west)
@@ -126,10 +137,11 @@ class NetworkTests: XCTestCase {
             ]
         )
 
-        XCTAssertFalse(sut.isClosed(onGrid: grid))
+        #expect(!sut.isClosed(onGrid: grid))
     }
 
-    func testIsClosed_incompleteNetwork() {
+    @Test
+    func isClosed_incompleteNetwork() {
         let grid = TestGridBuilder(columns: 2, rows: 1)
             .setTile(0, 0, kind: .endPoint, orientation: .east)
             .setTile(1, 0, kind: .endPoint, orientation: .west)
@@ -141,10 +153,11 @@ class NetworkTests: XCTestCase {
             ]
         )
 
-        XCTAssertFalse(sut.isClosed(onGrid: grid))
+        #expect(!sut.isClosed(onGrid: grid))
     }
 
-    func testIsClosed_stopsOnBarriers() {
+    @Test
+    func isClosed_stopsOnBarriers() {
         let grid = TestGridBuilder(columns: 2, rows: 1)
             .setTile(0, 0, kind: .endPoint, orientation: .west)
             .setTile(1, 0, kind: .endPoint, orientation: .east)
@@ -152,17 +165,19 @@ class NetworkTests: XCTestCase {
             .build()
         let sut = Network.fromGrid(grid)
 
-        XCTAssertFalse(sut.isClosed(onGrid: grid))
+        #expect(!sut.isClosed(onGrid: grid))
     }
 
-    func testHasLoops_emptyNetwork() {
+    @Test
+    func hasLoops_emptyNetwork() {
         let grid = Grid(columns: 1, rows: 1)
         let sut = Network(tiles: [])
 
-        XCTAssertFalse(sut.hasLoops(onGrid: grid))
+        #expect(!sut.hasLoops(onGrid: grid))
     }
 
-    func testHasLoops_nonLoopedNetwork() {
+    @Test
+    func hasLoops_nonLoopedNetwork() {
         let grid = TestGridBuilder(columns: 2, rows: 2)
             .setTile(0, 0, kind: .L, orientation: .west)
             .setTile(1, 0, kind: .L, orientation: .east)
@@ -175,10 +190,11 @@ class NetworkTests: XCTestCase {
             ]
         )
 
-        XCTAssertFalse(sut.hasLoops(onGrid: grid))
+        #expect(!sut.hasLoops(onGrid: grid))
     }
 
-    func testHasLoops_nonLoopedNetwork_nonWrapping() {
+    @Test
+    func hasLoops_nonLoopedNetwork_nonWrapping() {
         let grid = TestGridBuilder(columns: 2, rows: 2)
             .setTile(0, 0, kind: .I, orientation: .west)
             .setTile(1, 0, kind: .I, orientation: .east)
@@ -191,10 +207,11 @@ class NetworkTests: XCTestCase {
             ]
         )
 
-        XCTAssertFalse(sut.hasLoops(onGrid: grid))
+        #expect(!sut.hasLoops(onGrid: grid))
     }
 
-    func testHasLoops_loopedNetwork() {
+    @Test
+    func hasLoops_loopedNetwork() {
         let grid = TestGridBuilder(columns: 3, rows: 3)
             .setTile(0, 0, kind: .L, orientation: .east)
             .setTile(1, 0, kind: .L, orientation: .south)
@@ -211,10 +228,11 @@ class NetworkTests: XCTestCase {
             ]
         )
 
-        XCTAssertTrue(sut.hasLoops(onGrid: grid))
+        #expect(sut.hasLoops(onGrid: grid))
     }
 
-    func testHasLoops_loopedNetwork_wrapping() {
+    @Test
+    func hasLoops_loopedNetwork_wrapping() {
         let grid = TestGridBuilder(columns: 2, rows: 2)
             .setTile(0, 0, kind: .I, orientation: .west)
             .setTile(1, 0, kind: .I, orientation: .east)
@@ -228,10 +246,11 @@ class NetworkTests: XCTestCase {
             ]
         )
 
-        XCTAssertTrue(sut.hasLoops(onGrid: grid))
+        #expect(sut.hasLoops(onGrid: grid))
     }
 
-    func testIsCompleteNetwork() {
+    @Test
+    func isCompleteNetwork() {
         let grid = TestGridBuilder(columns: 2, rows: 2)
             .build()
         let sut = Network.fromCoordinates(
@@ -244,10 +263,11 @@ class NetworkTests: XCTestCase {
             ]
         )
 
-        XCTAssertTrue(sut.isCompleteNetwork(ofGrid: grid))
+        #expect(sut.isCompleteNetwork(ofGrid: grid))
     }
 
-    func testIsCompleteNetwork_missingTiles() {
+    @Test
+    func isCompleteNetwork_missingTiles() {
         let grid = TestGridBuilder(columns: 2, rows: 2)
             .build()
         let sut = Network.fromCoordinates(
@@ -259,10 +279,11 @@ class NetworkTests: XCTestCase {
             ]
         )
 
-        XCTAssertFalse(sut.isCompleteNetwork(ofGrid: grid))
+        #expect(!sut.isCompleteNetwork(ofGrid: grid))
     }
 
-    func testIsCompleteNetwork_outOfBoundsTile() {
+    @Test
+    func isCompleteNetwork_outOfBoundsTile() {
         let grid = TestGridBuilder(columns: 2, rows: 2)
             .build()
         var sut = Network.fromCoordinates(
@@ -275,10 +296,11 @@ class NetworkTests: XCTestCase {
         )
         sut.insertCoordinate(.init(column: 2, row: 1, ports: [.top]))
 
-        XCTAssertFalse(sut.isCompleteNetwork(ofGrid: grid))
+        #expect(!sut.isCompleteNetwork(ofGrid: grid))
     }
 
-    func testOpenPorts_singleTile() {
+    @Test
+    func openPorts_singleTile() {
         let grid = TestGridBuilder(columns: 3, rows: 3)
             .setTile(1, 1, kind: .L, orientation: .north, locked: true)
             .build()
@@ -286,15 +308,16 @@ class NetworkTests: XCTestCase {
 
         let result = sut.openPorts(onGrid: grid)
 
-        XCTAssertEqual(
-            result,
+        #expect(
+            result ==
             [
                 .init(column: 1, row: 1, ports: [.top, .right])
             ]
         )
     }
 
-    func testOpenPorts_twoTile() {
+    @Test
+    func openPorts_twoTile() {
         let grid = TestGridBuilder(columns: 3, rows: 3)
             .setTile(1, 1, kind: .L, orientation: .north)
             .setTile(2, 1, kind: .I, orientation: .west)
@@ -303,8 +326,8 @@ class NetworkTests: XCTestCase {
 
         let result = sut.openPorts(onGrid: grid)
 
-        XCTAssertEqual(
-            result,
+        #expect(
+            result ==
             [
                 .init(column: 1, row: 1, ports: [.top]),
                 .init(column: 2, row: 1, ports: [.right]),
@@ -312,7 +335,8 @@ class NetworkTests: XCTestCase {
         )
     }
 
-    func testOpenPorts_wrappingGrid() {
+    @Test
+    func openPorts_wrappingGrid() {
         let grid = TestGridBuilder(columns: 3, rows: 3)
             .setWrapping(true)
             .setTile(0, 1, kind: .L, orientation: .south)
@@ -323,8 +347,8 @@ class NetworkTests: XCTestCase {
 
         let result = sut.openPorts(onGrid: grid)
 
-        XCTAssertEqual(
-            result,
+        #expect(
+            result ==
             [
                 .init(column: 1, row: 1, ports: [.top]),
                 .init(column: 0, row: 1, ports: [.bottom]),
@@ -332,7 +356,8 @@ class NetworkTests: XCTestCase {
         )
     }
 
-    func testOpenPorts_nonWrappingGrid() {
+    @Test
+    func openPorts_nonWrappingGrid() {
         let grid = TestGridBuilder(columns: 3, rows: 3)
             .setWrapping(false)
             .setTile(0, 1, kind: .L, orientation: .south)
@@ -343,8 +368,8 @@ class NetworkTests: XCTestCase {
 
         let result = sut.openPorts(onGrid: grid)
 
-        XCTAssertEqual(
-            result,
+        #expect(
+            result ==
             [
                 .init(column: 0, row: 1, ports: [.left, .bottom]),
                 .init(column: 1, row: 1, ports: [.top]),
@@ -353,7 +378,8 @@ class NetworkTests: XCTestCase {
         )
     }
 
-    func testOpenPorts_closedNetwork() {
+    @Test
+    func openPorts_closedNetwork() {
         let grid = TestGridBuilder(columns: 3, rows: 1)
             .setWrapping(false)
             .setTile(0, 0, kind: .endPoint, orientation: .east)
@@ -364,10 +390,11 @@ class NetworkTests: XCTestCase {
 
         let result = sut.openPorts(onGrid: grid)
 
-        XCTAssertEqual(result, [])
+        #expect(result == [])
     }
 
-    func testSplitNetwork_disconnectedNetwork() {
+    @Test
+    func splitNetwork_disconnectedNetwork() {
         let grid = TestGridBuilder(columns: 2, rows: 2)
             .setTile(0, 0, kind: .endPoint, orientation: .north)
             .setTile(1, 0, kind: .endPoint, orientation: .south)
@@ -382,17 +409,17 @@ class NetworkTests: XCTestCase {
 
         let result = sut.splitNetwork(onGrid: grid)
 
-        XCTAssertEqual(result.count, 2)
-        XCTAssertEqual(
-            1,
+        #expect(result.count == 2)
+        #expect(
+            1 ==
             result.count(where: {
                 $0.tileMap == [
                     .init(column: 0, row: 0): [.top]
                 ]
             })
         )
-        XCTAssertEqual(
-            1,
+        #expect(
+            1 ==
             result.count(where: {
                 $0.tileMap == [
                     .init(column: 1, row: 0): [.bottom]
@@ -401,7 +428,8 @@ class NetworkTests: XCTestCase {
         )
     }
 
-    func testSplitNetwork_connectedNetwork() {
+    @Test
+    func splitNetwork_connectedNetwork() {
         let grid = TestGridBuilder(columns: 2, rows: 2)
             .setTile(0, 0, kind: .endPoint, orientation: .east)
             .setTile(1, 0, kind: .endPoint, orientation: .west)
@@ -416,11 +444,12 @@ class NetworkTests: XCTestCase {
 
         let result = sut.splitNetwork(onGrid: grid)
 
-        XCTAssertEqual(result.count, 1)
-        XCTAssertEqual(result[0].tileMap, sut.tileMap)
+        #expect(result.count == 1)
+        #expect(result[0].tileMap == sut.tileMap)
     }
 
-    func testSplitNetwork_disconnectedNetwork_nonWrapping() {
+    @Test
+    func splitNetwork_disconnectedNetwork_nonWrapping() {
         let grid = TestGridBuilder(columns: 2, rows: 2)
             .setTile(0, 0, kind: .endPoint, orientation: .west)
             .setTile(1, 0, kind: .endPoint, orientation: .east)
@@ -436,17 +465,17 @@ class NetworkTests: XCTestCase {
 
         let result = sut.splitNetwork(onGrid: grid)
 
-        XCTAssertEqual(result.count, 2)
-        XCTAssertEqual(
-            1,
+        #expect(result.count == 2)
+        #expect(
+            1 ==
             result.count(where: {
                 $0.tileMap == [
                     .init(column: 0, row: 0): [.left]
                 ]
             })
         )
-        XCTAssertEqual(
-            1,
+        #expect(
+            1 ==
             result.count(where: {
                 $0.tileMap == [
                     .init(column: 1, row: 0): [.right]
@@ -455,7 +484,8 @@ class NetworkTests: XCTestCase {
         )
     }
 
-    func testSplitNetwork_connectedNetwork_wrapping() {
+    @Test
+    func splitNetwork_connectedNetwork_wrapping() {
         let grid = TestGridBuilder(columns: 2, rows: 2)
             .setTile(0, 0, kind: .endPoint, orientation: .east)
             .setTile(1, 0, kind: .endPoint, orientation: .west)
@@ -471,11 +501,12 @@ class NetworkTests: XCTestCase {
 
         let result = sut.splitNetwork(onGrid: grid)
 
-        XCTAssertEqual(result.count, 1)
-        XCTAssertEqual(result[0].tileMap, sut.tileMap)
+        #expect(result.count == 1)
+        #expect(result[0].tileMap == sut.tileMap)
     }
 
-    func testAttemptJoin_nonConnectedNetworks() {
+    @Test
+    func attemptJoin_nonConnectedNetworks() {
         let grid = TestGridBuilder(columns: 2, rows: 2)
             .setTile(0, 0, kind: .endPoint, orientation: .north)
             .setTile(1, 0, kind: .endPoint, orientation: .south)
@@ -484,10 +515,11 @@ class NetworkTests: XCTestCase {
         let net1 = Network.fromCoordinates(onGrid: grid, [(0, 0)])
         let net2 = Network.fromCoordinates(onGrid: grid, [(1, 0)])
 
-        XCTAssertNil(net1.attemptJoin(other: net2, onGrid: grid))
+        #expect(net1.attemptJoin(other: net2, onGrid: grid) == nil)
     }
 
-    func testAttemptJoin_connectedNetworks() throws {
+    @Test
+    func attemptJoin_connectedNetworks() throws {
         let grid = TestGridBuilder(columns: 2, rows: 2)
             .setTile(0, 0, kind: .endPoint, orientation: .east)
             .setTile(1, 0, kind: .I, orientation: .west)
@@ -496,10 +528,10 @@ class NetworkTests: XCTestCase {
         let net1 = Network.fromCoordinates(onGrid: grid, [(0, 0)])
         let net2 = Network.fromCoordinates(onGrid: grid, [(1, 0)])
 
-        let result = try XCTUnwrap(net1.attemptJoin(other: net2, onGrid: grid))
+        let result = try #require(net1.attemptJoin(other: net2, onGrid: grid))
 
-        XCTAssertEqual(
-            result.tileMap,
+        #expect(
+            result.tileMap ==
             [
                 .init(column: 0, row: 0): [.right],
                 .init(column: 1, row: 0): [.left, .right],
@@ -507,7 +539,8 @@ class NetworkTests: XCTestCase {
         )
     }
 
-    func testAttemptJoin_connectedNetworks_wrapping() throws {
+    @Test
+    func attemptJoin_connectedNetworks_wrapping() throws {
         let grid = TestGridBuilder(columns: 2, rows: 2)
             .setTile(0, 0, kind: .endPoint, orientation: .west)
             .setTile(1, 0, kind: .I, orientation: .east)
@@ -516,10 +549,10 @@ class NetworkTests: XCTestCase {
         let net1 = Network.fromCoordinates(onGrid: grid, [(0, 0)])
         let net2 = Network.fromCoordinates(onGrid: grid, [(1, 0)])
 
-        let result = try XCTUnwrap(net1.attemptJoin(other: net2, onGrid: grid))
+        let result = try #require(net1.attemptJoin(other: net2, onGrid: grid))
 
-        XCTAssertEqual(
-            result.tileMap,
+        #expect(
+            result.tileMap ==
             [
                 .init(column: 0, row: 0): [.left],
                 .init(column: 1, row: 0): [.left, .right],
@@ -527,7 +560,8 @@ class NetworkTests: XCTestCase {
         )
     }
 
-    func testAttemptJoin_connectedNetworks_nonWrapping_returnsNil() throws {
+    @Test
+    func attemptJoin_connectedNetworks_nonWrapping_returnsNil() throws {
         let grid = TestGridBuilder(columns: 2, rows: 2)
             .setTile(0, 0, kind: .endPoint, orientation: .west)
             .setTile(1, 0, kind: .I, orientation: .east)
@@ -536,10 +570,11 @@ class NetworkTests: XCTestCase {
         let net1 = Network.fromCoordinates(onGrid: grid, [(0, 0)])
         let net2 = Network.fromCoordinates(onGrid: grid, [(1, 0)])
 
-        XCTAssertNil(net1.attemptJoin(other: net2, onGrid: grid))
+        #expect(net1.attemptJoin(other: net2, onGrid: grid) == nil)
     }
 
-    func testAttemptJoin_overlappingTiles() throws {
+    @Test
+    func attemptJoin_overlappingTiles() throws {
         let grid = TestGridBuilder(columns: 2, rows: 2)
             .setTile(0, 0, kind: .endPoint, orientation: .north)
             .setTile(1, 0, kind: .endPoint, orientation: .south)
@@ -549,10 +584,10 @@ class NetworkTests: XCTestCase {
         let net1 = Network.fromCoordinates(onGrid: grid, [(1, 0), (0, 0)])
         let net2 = Network.fromCoordinates(onGrid: grid, [(1, 0), (0, 1)])
 
-        let result = try XCTUnwrap(net1.attemptJoin(other: net2, onGrid: grid))
+        let result = try #require(net1.attemptJoin(other: net2, onGrid: grid))
 
-        XCTAssertEqual(
-            result.tileMap,
+        #expect(
+            result.tileMap ==
             [
                 .init(column: 1, row: 0): [.bottom],
                 .init(column: 0, row: 0): [.top],
@@ -561,7 +596,8 @@ class NetworkTests: XCTestCase {
         )
     }
 
-    func testAttemptJoin_doNotJoinIfPortsDoNotConnect() throws {
+    @Test
+    func attemptJoin_doNotJoinIfPortsDoNotConnect() throws {
         let grid = TestGridBuilder(columns: 2, rows: 1)
             .setTile(0, 0, kind: .endPoint, orientation: .east)
             .setTile(1, 0, kind: .endPoint, orientation: .east)
@@ -570,10 +606,11 @@ class NetworkTests: XCTestCase {
         let net1 = Network.fromCoordinates(onGrid: grid, [(0, 0)])
         let net2 = Network.fromCoordinates(onGrid: grid, [(1, 0)])
 
-        XCTAssertNil(net1.attemptJoin(other: net2, onGrid: grid))
+        #expect(net1.attemptJoin(other: net2, onGrid: grid) == nil)
     }
 
-    func testFromCoordinates() {
+    @Test
+    func fromCoordinates() {
         let grid = TestGridBuilder(columns: 2, rows: 2)
             .setTile(0, 0, kind: .endPoint, orientation: .east)
             .setTile(1, 1, kind: .T, orientation: .west)
@@ -588,8 +625,8 @@ class NetworkTests: XCTestCase {
                 ]
             )
 
-        XCTAssertEqual(
-            result.tileMap,
+        #expect(
+            result.tileMap ==
             [
                 .init(column: 0, row: 0): [.right],
                 .init(column: 1, row: 1): [.left, .top, .bottom],
@@ -597,7 +634,8 @@ class NetworkTests: XCTestCase {
         )
     }
 
-    func testFromLockedTiles() {
+    @Test
+    func fromLockedTiles() {
         let grid = TestGridBuilder(columns: 3, rows: 3)
             .setTile(0, 0, kind: .L, orientation: .east, locked: true)
             .setTile(0, 1, kind: .I, orientation: .north, locked: true)
@@ -606,9 +644,9 @@ class NetworkTests: XCTestCase {
 
         let result = Network.fromLockedTiles(onGrid: grid)
 
-        XCTAssertEqual(result.count, 1)
-        XCTAssertEqual(
-            result[0].tileMap,
+        #expect(result.count == 1)
+        #expect(
+            result[0].tileMap ==
             [
                 .init(column: 0, row: 0): [.bottom, .right],
                 .init(column: 0, row: 1): [.top, .bottom],
@@ -616,7 +654,8 @@ class NetworkTests: XCTestCase {
         )
     }
 
-    func testFromLockedTiles_splitNetwork() {
+    @Test
+    func fromLockedTiles_splitNetwork() {
         let grid = TestGridBuilder(columns: 3, rows: 3)
             .setTile(0, 0, kind: .L, orientation: .east, locked: true)
             .setTile(0, 1, kind: .I, orientation: .north)
@@ -625,17 +664,17 @@ class NetworkTests: XCTestCase {
 
         let result = Network.fromLockedTiles(onGrid: grid)
 
-        XCTAssertEqual(result.count, 2)
-        XCTAssertEqual(
-            1,
+        #expect(result.count == 2)
+        #expect(
+            1 ==
             result.count(where: {
                 $0.tileMap == [
                     .init(column: 0, row: 0): [.bottom, .right],
                 ]
             })
         )
-        XCTAssertEqual(
-            1,
+        #expect(
+            1 ==
             result.count(where: {
                 $0.tileMap == [
                     .init(column: 0, row: 2): [.top, .bottom],
@@ -644,7 +683,8 @@ class NetworkTests: XCTestCase {
         )
     }
 
-    func testAllConnectedStartingFrom() {
+    @Test
+    func allConnectedStartingFrom() {
         let grid = TestGridBuilder(columns: 3, rows: 3)
             .setTile(0, 0, kind: .L, orientation: .east)
             .setTile(0, 1, kind: .endPoint, orientation: .north)
@@ -652,8 +692,8 @@ class NetworkTests: XCTestCase {
 
         let result = Network.allConnectedStartingFrom(column: 0, row: 0, onGrid: grid)
 
-        XCTAssertEqual(
-            result.tileMap,
+        #expect(
+            result.tileMap ==
             [
                 .init(column: 0, row: 0): [.right, .bottom],
                 .init(column: 0, row: 1): [.top],
@@ -661,7 +701,8 @@ class NetworkTests: XCTestCase {
         )
     }
 
-    func testAllConnectedStartingFrom_handlesLoops() {
+    @Test
+    func allConnectedStartingFrom_handlesLoops() {
         let grid = TestGridBuilder(columns: 2, rows: 2)
             .setTile(0, 0, kind: .L, orientation: .east)
             .setTile(1, 0, kind: .L, orientation: .south)
@@ -671,8 +712,8 @@ class NetworkTests: XCTestCase {
 
         let result = Network.allConnectedStartingFrom(column: 0, row: 0, onGrid: grid)
 
-        XCTAssertEqual(
-            result.tileMap,
+        #expect(
+            result.tileMap ==
             [
                 .init(column: 0, row: 0): [.bottom, .right],
                 .init(column: 1, row: 0): [.left, .bottom],
@@ -682,7 +723,8 @@ class NetworkTests: XCTestCase {
         )
     }
 
-    func testAllConnectedStartingFrom_nonWrapping() {
+    @Test
+    func allConnectedStartingFrom_nonWrapping() {
         let grid = TestGridBuilder(columns: 2, rows: 1)
             .setTile(0, 0, kind: .endPoint, orientation: .west)
             .setTile(1, 0, kind: .endPoint, orientation: .east)
@@ -690,15 +732,16 @@ class NetworkTests: XCTestCase {
 
         let result = Network.allConnectedStartingFrom(column: 0, row: 0, onGrid: grid)
 
-        XCTAssertEqual(
-            result.tileMap,
+        #expect(
+            result.tileMap ==
             [
                 .init(column: 0, row: 0): [.left]
             ]
         )
     }
 
-    func testAllConnectedStartingFrom_wrapping() {
+    @Test
+    func allConnectedStartingFrom_wrapping() {
         let grid = TestGridBuilder(columns: 2, rows: 1)
             .setTile(0, 0, kind: .endPoint, orientation: .west)
             .setTile(1, 0, kind: .endPoint, orientation: .east)
@@ -707,8 +750,8 @@ class NetworkTests: XCTestCase {
 
         let result = Network.allConnectedStartingFrom(column: 0, row: 0, onGrid: grid)
 
-        XCTAssertEqual(
-            result.tileMap,
+        #expect(
+            result.tileMap ==
             [
                 .init(column: 0, row: 0): [.left],
                 .init(column: 1, row: 0): [.right],
@@ -716,7 +759,8 @@ class NetworkTests: XCTestCase {
         )
     }
 
-    func testAllConnectedStartingFromOnNetwork() {
+    @Test
+    func allConnectedStartingFromOnNetwork() {
         let grid = TestGridBuilder(columns: 3, rows: 3)
             .setTile(0, 0, kind: .L, orientation: .east)
             .setTile(0, 1, kind: .endPoint, orientation: .north)
@@ -735,15 +779,16 @@ class NetworkTests: XCTestCase {
             onGrid: grid
         )
 
-        XCTAssertEqual(
-            result.tileMap,
+        #expect(
+            result.tileMap ==
             [
                 .init(column: 0, row: 0): [.right, .bottom],
             ]
         )
     }
 
-    func testAllConnectedStartingFromOnNetwork_stopOnGaps() {
+    @Test
+    func allConnectedStartingFromOnNetwork_stopOnGaps() {
         let grid = TestGridBuilder(columns: 3, rows: 3)
             .setTile(0, 0, kind: .I, orientation: .east)
             .setTile(1, 0, kind: .I, orientation: .east)
@@ -764,15 +809,16 @@ class NetworkTests: XCTestCase {
             onGrid: grid
         )
 
-        XCTAssertEqual(
-            result.tileMap,
+        #expect(
+            result.tileMap ==
             [
                 .init(column: 0, row: 0): [.left, .right],
             ]
         )
     }
 
-    func testAllConnectedStartingFromOnNetwork_handlesLoops() {
+    @Test
+    func allConnectedStartingFromOnNetwork_handlesLoops() {
         let grid = TestGridBuilder(columns: 2, rows: 2)
             .setTile(0, 0, kind: .L, orientation: .east)
             .setTile(1, 0, kind: .L, orientation: .south)
@@ -788,8 +834,8 @@ class NetworkTests: XCTestCase {
             onGrid: grid
         )
 
-        XCTAssertEqual(
-            result.tileMap,
+        #expect(
+            result.tileMap ==
             [
                 .init(column: 0, row: 0): [.bottom, .right],
                 .init(column: 1, row: 0): [.left, .bottom],
@@ -799,7 +845,8 @@ class NetworkTests: XCTestCase {
         )
     }
 
-    func testAllConnectedStartingFromOnNetwork_nonWrapping() {
+    @Test
+    func allConnectedStartingFromOnNetwork_nonWrapping() {
         let grid = TestGridBuilder(columns: 2, rows: 1)
             .setTile(0, 0, kind: .endPoint, orientation: .west)
             .setTile(1, 0, kind: .endPoint, orientation: .east)
@@ -813,15 +860,16 @@ class NetworkTests: XCTestCase {
             onGrid: grid
         )
 
-        XCTAssertEqual(
-            result.tileMap,
+        #expect(
+            result.tileMap ==
             [
                 .init(column: 0, row: 0): [.left],
             ]
         )
     }
 
-    func testAllConnectedStartingFromOnNetwork_wrapping() {
+    @Test
+    func allConnectedStartingFromOnNetwork_wrapping() {
         let grid = TestGridBuilder(columns: 2, rows: 1)
             .setTile(0, 0, kind: .endPoint, orientation: .west)
             .setTile(1, 0, kind: .endPoint, orientation: .east)
@@ -836,8 +884,8 @@ class NetworkTests: XCTestCase {
             onGrid: grid
         )
 
-        XCTAssertEqual(
-            result.tileMap,
+        #expect(
+            result.tileMap ==
             [
                 .init(column: 0, row: 0): [.left],
                 .init(column: 1, row: 0): [.right],
@@ -845,32 +893,34 @@ class NetworkTests: XCTestCase {
         )
     }
 
-    func testHashOfCoordinatesMatchByColumnRowOnly() {
+    @Test
+    func hashOfCoordinatesMatchByColumnRowOnly() {
         let coord1 = Network.CoordinateAndPorts(column: 0, row: 0, ports: [.left])
         let coord2 = Network.CoordinateAndPorts(column: 0, row: 0, ports: [.right])
         let coord3 = Network.CoordinateAndPorts(column: 1, row: 0, ports: [.left])
         let coord4 = Network.CoordinateAndPorts(column: 1, row: 0, ports: [.right])
 
-        XCTAssertEqual(coord1.hashValue, coord2.hashValue)
-        XCTAssertEqual(coord3.hashValue, coord4.hashValue)
-        XCTAssertNotEqual(coord1.hashValue, coord3.hashValue)
-        XCTAssertNotEqual(coord2.hashValue, coord4.hashValue)
+        #expect(coord1.hashValue == coord2.hashValue)
+        #expect(coord3.hashValue == coord4.hashValue)
+        #expect(coord1.hashValue != coord3.hashValue)
+        #expect(coord2.hashValue != coord4.hashValue)
     }
 
-    func testisEarlierInTopBottomLeftRightSweep() {
+    @Test
+    func isEarlierInTopBottomLeftRightSweep() {
         let coord0x0 = Network.CoordinateAndPorts(column: 0, row: 0, ports: [])
         let coord1x0 = Network.CoordinateAndPorts(column: 1, row: 0, ports: [])
         let coord1x1 = Network.CoordinateAndPorts(column: 1, row: 1, ports: [])
         let coord0x1 = Network.CoordinateAndPorts(column: 0, row: 1, ports: [])
 
-        XCTAssertTrue(Network.CoordinateAndPorts.isEarlierInTopBottomLeftRightSweep(coord0x0, coord0x1))
-        XCTAssertFalse(Network.CoordinateAndPorts.isEarlierInTopBottomLeftRightSweep(coord0x1, coord0x0))
-        XCTAssertTrue(Network.CoordinateAndPorts.isEarlierInTopBottomLeftRightSweep(coord0x0, coord1x0))
-        XCTAssertFalse(Network.CoordinateAndPorts.isEarlierInTopBottomLeftRightSweep(coord1x0, coord0x0))
+        #expect(Network.CoordinateAndPorts.isEarlierInTopBottomLeftRightSweep(coord0x0, coord0x1))
+        #expect(!Network.CoordinateAndPorts.isEarlierInTopBottomLeftRightSweep(coord0x1, coord0x0))
+        #expect(Network.CoordinateAndPorts.isEarlierInTopBottomLeftRightSweep(coord0x0, coord1x0))
+        #expect(!Network.CoordinateAndPorts.isEarlierInTopBottomLeftRightSweep(coord1x0, coord0x0))
 
-        XCTAssertTrue(Network.CoordinateAndPorts.isEarlierInTopBottomLeftRightSweep(coord0x0, coord1x1))
-        XCTAssertFalse(Network.CoordinateAndPorts.isEarlierInTopBottomLeftRightSweep(coord1x1, coord0x0))
-        XCTAssertTrue(Network.CoordinateAndPorts.isEarlierInTopBottomLeftRightSweep(coord1x0, coord0x1))
-        XCTAssertFalse(Network.CoordinateAndPorts.isEarlierInTopBottomLeftRightSweep(coord0x1, coord1x0))
+        #expect(Network.CoordinateAndPorts.isEarlierInTopBottomLeftRightSweep(coord0x0, coord1x1))
+        #expect(!Network.CoordinateAndPorts.isEarlierInTopBottomLeftRightSweep(coord1x1, coord0x0))
+        #expect(Network.CoordinateAndPorts.isEarlierInTopBottomLeftRightSweep(coord1x0, coord0x1))
+        #expect(!Network.CoordinateAndPorts.isEarlierInTopBottomLeftRightSweep(coord0x1, coord1x0))
     }
 }

@@ -1,50 +1,46 @@
 import Commons
-import XCTest
+import Testing
 
-class Sequence_ExtTests: XCTestCase {
-    func testCommonPrefix() {
-        XCTAssertEqual(
-            [0, 1, 2].commonPrefix(sharedWith: [0, 1, 3]),
-            [0, 1]
+struct Sequence_ExtTests {
+    @Test
+    func commonPrefix() {
+        #expect(
+            [0, 1, 2].commonPrefix(sharedWith: [0, 1, 3]) == [0, 1]
         )
-        XCTAssertEqual(
-            [0, 1, 2].commonPrefix(sharedWith: [0, 3, 2]),
-            [0]
+        #expect(
+            [0, 1, 2].commonPrefix(sharedWith: [0, 3, 2]) == [0]
         )
     }
 
-    func testCommonPrefix_emptyInputs() {
-        XCTAssertEqual(Array<Int>().commonPrefix(sharedWith: []), [])
-        XCTAssertEqual(
-            [].commonPrefix(sharedWith: [0, 1, 2]),
-            []
+    @Test
+    func commonPrefix_emptyInputs() {
+        #expect(Array<Int>().commonPrefix(sharedWith: []) == [])
+        #expect(
+            [].commonPrefix(sharedWith: [0, 1, 2]) == []
         )
-        XCTAssertEqual(
-            [0, 1, 2].commonPrefix(sharedWith: []),
-            []
-        )
-    }
-
-    func testCommonSuffix() {
-        XCTAssertEqual(
-            [0, 1, 2, 3].commonSuffix(sharedWith: [4, 5, 2, 3]),
-            [2, 3]
-        )
-        XCTAssertEqual(
-            [0, 1, 2, 3].commonSuffix(sharedWith: [3, 3]),
-            [3]
+        #expect(
+            [0, 1, 2].commonPrefix(sharedWith: []) == []
         )
     }
 
-    func testCommonSuffix_emptyInputs() {
-        XCTAssertEqual(Array<Int>().commonSuffix(sharedWith: []), [])
-        XCTAssertEqual(
-            [].commonSuffix(sharedWith: [0, 1, 2]),
-            []
+    @Test
+    func commonSuffix() {
+        #expect(
+            [0, 1, 2, 3].commonSuffix(sharedWith: [4, 5, 2, 3]) == [2, 3]
         )
-        XCTAssertEqual(
-            [0, 1, 2].commonSuffix(sharedWith: []),
-            []
+        #expect(
+            [0, 1, 2, 3].commonSuffix(sharedWith: [3, 3]) == [3]
+        )
+    }
+
+    @Test
+    func commonSuffix_emptyInputs() {
+        #expect(Array<Int>().commonSuffix(sharedWith: []) == [])
+        #expect(
+            [].commonSuffix(sharedWith: [0, 1, 2]) == []
+        )
+        #expect(
+            [0, 1, 2].commonSuffix(sharedWith: []) == []
         )
     }
 }

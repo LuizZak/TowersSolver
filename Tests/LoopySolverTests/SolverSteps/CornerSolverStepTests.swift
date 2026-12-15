@@ -1,23 +1,23 @@
-import XCTest
+import Testing
 
 @testable import LoopySolver
 
-class CornerSolverStepTests: XCTestCase {
-    var sut: CornerSolverStep!
-    var delegate: SolverStepDelegate!
+struct CornerSolverStepTests {
+    var sut: CornerSolverStep
+    var delegate: SolverStepDelegate
 
-    override func setUp() {
-        super.setUp()
-
+    init() {
         sut = CornerSolverStep()
         delegate = TestSolverStepDelegate()
     }
 
-    func testIsEphemeral() {
-        XCTAssertFalse(sut.isEphemeral)
+    @Test
+    func isEphemeral() {
+        #expect(!sut.isEphemeral)
     }
 
-    func testApplyOnTrivial() {
+    @Test
+    func applyOnTrivial() {
         // Create a simple 3x3 square grid like so:
         //  .___.___.___.
         //  !_3_!___!_0_!
@@ -41,28 +41,29 @@ class CornerSolverStepTests: XCTestCase {
         }
         // Check outer two edges of `3` cell where marked, while the inner edges
         // where not
-        XCTAssertEqual(edgeStatesForFace(0)[0], .marked)
-        XCTAssertEqual(edgeStatesForFace(0)[1], .normal)
-        XCTAssertEqual(edgeStatesForFace(0)[2], .normal)
-        XCTAssertEqual(edgeStatesForFace(0)[3], .marked)
+        #expect(edgeStatesForFace(0)[0] == .marked)
+        #expect(edgeStatesForFace(0)[1] == .normal)
+        #expect(edgeStatesForFace(0)[2] == .normal)
+        #expect(edgeStatesForFace(0)[3] == .marked)
         // `0`
-        XCTAssertEqual(edgeStatesForFace(2)[0], .disabled)
-        XCTAssertEqual(edgeStatesForFace(2)[1], .disabled)
-        XCTAssertEqual(edgeStatesForFace(2)[2], .disabled)
-        XCTAssertEqual(edgeStatesForFace(2)[3], .disabled)
+        #expect(edgeStatesForFace(2)[0] == .disabled)
+        #expect(edgeStatesForFace(2)[1] == .disabled)
+        #expect(edgeStatesForFace(2)[2] == .disabled)
+        #expect(edgeStatesForFace(2)[3] == .disabled)
         // `1`
-        XCTAssertEqual(edgeStatesForFace(6)[0], .normal)
-        XCTAssertEqual(edgeStatesForFace(6)[1], .normal)
-        XCTAssertEqual(edgeStatesForFace(6)[2], .disabled)
-        XCTAssertEqual(edgeStatesForFace(6)[3], .disabled)
+        #expect(edgeStatesForFace(6)[0] == .normal)
+        #expect(edgeStatesForFace(6)[1] == .normal)
+        #expect(edgeStatesForFace(6)[2] == .disabled)
+        #expect(edgeStatesForFace(6)[3] == .disabled)
         // `2`
-        XCTAssertEqual(edgeStatesForFace(8)[0], .normal)
-        XCTAssertEqual(edgeStatesForFace(8)[1], .normal)
-        XCTAssertEqual(edgeStatesForFace(8)[2], .normal)
-        XCTAssertEqual(edgeStatesForFace(8)[3], .normal)
+        #expect(edgeStatesForFace(8)[0] == .normal)
+        #expect(edgeStatesForFace(8)[1] == .normal)
+        #expect(edgeStatesForFace(8)[2] == .normal)
+        #expect(edgeStatesForFace(8)[3] == .normal)
     }
 
-    func testApplyOnTwoInCorner() {
+    @Test
+    func applyOnTwoInCorner() {
         // Create a simple 2x2 square grid like so:
         //  .___.___.
         //  !_2_!___!
@@ -80,28 +81,29 @@ class CornerSolverStepTests: XCTestCase {
             result.edges(forFace: $0).map(result.edgeState(forEdge:))
         }
         // `2`
-        XCTAssertEqual(edgeStatesForFace(0)[0], .normal)
-        XCTAssertEqual(edgeStatesForFace(0)[1], .normal)
-        XCTAssertEqual(edgeStatesForFace(0)[2], .normal)
-        XCTAssertEqual(edgeStatesForFace(0)[3], .normal)
+        #expect(edgeStatesForFace(0)[0] == .normal)
+        #expect(edgeStatesForFace(0)[1] == .normal)
+        #expect(edgeStatesForFace(0)[2] == .normal)
+        #expect(edgeStatesForFace(0)[3] == .normal)
         // top-right
-        XCTAssertEqual(edgeStatesForFace(1)[0], .marked)
-        XCTAssertEqual(edgeStatesForFace(1)[1], .normal)
-        XCTAssertEqual(edgeStatesForFace(1)[2], .normal)
-        XCTAssertEqual(edgeStatesForFace(1)[3], .normal)
+        #expect(edgeStatesForFace(1)[0] == .marked)
+        #expect(edgeStatesForFace(1)[1] == .normal)
+        #expect(edgeStatesForFace(1)[2] == .normal)
+        #expect(edgeStatesForFace(1)[3] == .normal)
         // bottom-left
-        XCTAssertEqual(edgeStatesForFace(2)[0], .normal)
-        XCTAssertEqual(edgeStatesForFace(2)[1], .normal)
-        XCTAssertEqual(edgeStatesForFace(2)[2], .normal)
-        XCTAssertEqual(edgeStatesForFace(2)[3], .marked)
+        #expect(edgeStatesForFace(2)[0] == .normal)
+        #expect(edgeStatesForFace(2)[1] == .normal)
+        #expect(edgeStatesForFace(2)[2] == .normal)
+        #expect(edgeStatesForFace(2)[3] == .marked)
         // bottom-right
-        XCTAssertEqual(edgeStatesForFace(3)[0], .normal)
-        XCTAssertEqual(edgeStatesForFace(3)[1], .normal)
-        XCTAssertEqual(edgeStatesForFace(3)[2], .normal)
-        XCTAssertEqual(edgeStatesForFace(3)[3], .normal)
+        #expect(edgeStatesForFace(3)[0] == .normal)
+        #expect(edgeStatesForFace(3)[1] == .normal)
+        #expect(edgeStatesForFace(3)[2] == .normal)
+        #expect(edgeStatesForFace(3)[3] == .normal)
     }
 
-    func testApplyOnTwoInCornerWithThreeOnDiagonal() {
+    @Test
+    func applyOnTwoInCornerWithThreeOnDiagonal() {
         // Create a simple 2x2 square grid like so:
         //  .___.___.
         //  !_2_!___!
@@ -125,28 +127,29 @@ class CornerSolverStepTests: XCTestCase {
             result.edges(forFace: $0).map(result.edgeState(forEdge:))
         }
         // `2`
-        XCTAssertEqual(edgeStatesForFace(0)[0], .marked)
-        XCTAssertEqual(edgeStatesForFace(0)[1], .disabled)
-        XCTAssertEqual(edgeStatesForFace(0)[2], .disabled)
-        XCTAssertEqual(edgeStatesForFace(0)[3], .marked)
+        #expect(edgeStatesForFace(0)[0] == .marked)
+        #expect(edgeStatesForFace(0)[1] == .disabled)
+        #expect(edgeStatesForFace(0)[2] == .disabled)
+        #expect(edgeStatesForFace(0)[3] == .marked)
         // top-right
-        XCTAssertEqual(edgeStatesForFace(1)[0], .marked)
-        XCTAssertEqual(edgeStatesForFace(1)[1], .normal)
-        XCTAssertEqual(edgeStatesForFace(1)[2], .normal)
-        XCTAssertEqual(edgeStatesForFace(1)[3], .disabled)
+        #expect(edgeStatesForFace(1)[0] == .marked)
+        #expect(edgeStatesForFace(1)[1] == .normal)
+        #expect(edgeStatesForFace(1)[2] == .normal)
+        #expect(edgeStatesForFace(1)[3] == .disabled)
         // bottom-left
-        XCTAssertEqual(edgeStatesForFace(2)[0], .disabled)
-        XCTAssertEqual(edgeStatesForFace(2)[1], .normal)
-        XCTAssertEqual(edgeStatesForFace(2)[2], .normal)
-        XCTAssertEqual(edgeStatesForFace(2)[3], .marked)
+        #expect(edgeStatesForFace(2)[0] == .disabled)
+        #expect(edgeStatesForFace(2)[1] == .normal)
+        #expect(edgeStatesForFace(2)[2] == .normal)
+        #expect(edgeStatesForFace(2)[3] == .marked)
         // `3`
-        XCTAssertEqual(edgeStatesForFace(3)[0], .normal)
-        XCTAssertEqual(edgeStatesForFace(3)[1], .normal)
-        XCTAssertEqual(edgeStatesForFace(3)[2], .normal)
-        XCTAssertEqual(edgeStatesForFace(3)[3], .normal)
+        #expect(edgeStatesForFace(3)[0] == .normal)
+        #expect(edgeStatesForFace(3)[1] == .normal)
+        #expect(edgeStatesForFace(3)[2] == .normal)
+        #expect(edgeStatesForFace(3)[3] == .normal)
     }
 
-    func testApplyOnTwoInCenterWithThreeOnDiagonal() {
+    @Test
+    func applyOnTwoInCenterWithThreeOnDiagonal() {
         // Create a 3x3 square grid like so:
         //  .___.___.___.
         //  !   .___!___!
@@ -171,20 +174,21 @@ class CornerSolverStepTests: XCTestCase {
         let edgeStatesForFace: (Int) -> [Edge.State] = {
             result.edges(forFace: $0).map(result.edgeState(forEdge:))
         }
-        XCTAssertEqual(edgeStatesForFace(0), [.normal, .disabled, .disabled, .normal])
-        XCTAssertEqual(edgeStatesForFace(1), [.normal, .normal, .marked, .disabled])
-        XCTAssertEqual(edgeStatesForFace(2), [.normal, .normal, .normal, .normal])
-        XCTAssertEqual(edgeStatesForFace(3), [.disabled, .marked, .normal, .normal])
+        #expect(edgeStatesForFace(0) == [.normal, .disabled, .disabled, .normal])
+        #expect(edgeStatesForFace(1) == [.normal, .normal, .marked, .disabled])
+        #expect(edgeStatesForFace(2) == [.normal, .normal, .normal, .normal])
+        #expect(edgeStatesForFace(3) == [.disabled, .marked, .normal, .normal])
         // `2`
-        XCTAssertEqual(edgeStatesForFace(4), [.marked, .disabled, .disabled, .marked])
-        XCTAssertEqual(edgeStatesForFace(5), [.normal, .normal, .normal, .disabled])
-        XCTAssertEqual(edgeStatesForFace(6), [.normal, .normal, .normal, .normal])
-        XCTAssertEqual(edgeStatesForFace(7), [.disabled, .normal, .normal, .normal])
+        #expect(edgeStatesForFace(4) == [.marked, .disabled, .disabled, .marked])
+        #expect(edgeStatesForFace(5) == [.normal, .normal, .normal, .disabled])
+        #expect(edgeStatesForFace(6) == [.normal, .normal, .normal, .normal])
+        #expect(edgeStatesForFace(7) == [.disabled, .normal, .normal, .normal])
         // `3`
-        XCTAssertEqual(edgeStatesForFace(8), [.normal, .normal, .normal, .normal])
+        #expect(edgeStatesForFace(8) == [.normal, .normal, .normal, .normal])
     }
 
-    func testApplyOnTwoInCornerWithThreeOnSideDoesNotTrigger() {
+    @Test
+    func applyOnTwoInCornerWithThreeOnSideDoesNotTrigger() {
         // Create a simple 2x2 square grid like so:
         //  .___.___.
         //  !_2_!_3_!
@@ -203,28 +207,29 @@ class CornerSolverStepTests: XCTestCase {
             result.edges(forFace: $0).map(result.edgeState(forEdge:))
         }
         // `2`
-        XCTAssertEqual(edgeStatesForFace(0)[0], .normal)
-        XCTAssertEqual(edgeStatesForFace(0)[1], .normal)
-        XCTAssertEqual(edgeStatesForFace(0)[2], .normal)
-        XCTAssertEqual(edgeStatesForFace(0)[3], .normal)
+        #expect(edgeStatesForFace(0)[0] == .normal)
+        #expect(edgeStatesForFace(0)[1] == .normal)
+        #expect(edgeStatesForFace(0)[2] == .normal)
+        #expect(edgeStatesForFace(0)[3] == .normal)
         // `3`
-        XCTAssertEqual(edgeStatesForFace(1)[0], .marked)
-        XCTAssertEqual(edgeStatesForFace(1)[1], .marked)
-        XCTAssertEqual(edgeStatesForFace(1)[2], .normal)
-        XCTAssertEqual(edgeStatesForFace(1)[3], .normal)
+        #expect(edgeStatesForFace(1)[0] == .marked)
+        #expect(edgeStatesForFace(1)[1] == .marked)
+        #expect(edgeStatesForFace(1)[2] == .normal)
+        #expect(edgeStatesForFace(1)[3] == .normal)
         // bottom-left
-        XCTAssertEqual(edgeStatesForFace(2)[0], .normal)
-        XCTAssertEqual(edgeStatesForFace(2)[1], .normal)
-        XCTAssertEqual(edgeStatesForFace(2)[2], .normal)
-        XCTAssertEqual(edgeStatesForFace(2)[3], .marked)
+        #expect(edgeStatesForFace(2)[0] == .normal)
+        #expect(edgeStatesForFace(2)[1] == .normal)
+        #expect(edgeStatesForFace(2)[2] == .normal)
+        #expect(edgeStatesForFace(2)[3] == .marked)
         // bottom-right
-        XCTAssertEqual(edgeStatesForFace(3)[0], .normal)
-        XCTAssertEqual(edgeStatesForFace(3)[1], .normal)
-        XCTAssertEqual(edgeStatesForFace(3)[2], .normal)
-        XCTAssertEqual(edgeStatesForFace(3)[3], .normal)
+        #expect(edgeStatesForFace(3)[0] == .normal)
+        #expect(edgeStatesForFace(3)[1] == .normal)
+        #expect(edgeStatesForFace(3)[2] == .normal)
+        #expect(edgeStatesForFace(3)[3] == .normal)
     }
 
-    func testApplyOnDisabledInnerEdges() {
+    @Test
+    func applyOnDisabledInnerEdges() {
         // Create a simple 3x3 grid like so:
         //  .___.___.___.
         //  !___!___x   !
@@ -246,11 +251,12 @@ class CornerSolverStepTests: XCTestCase {
         let edgeStatesForFace: (Int) -> [Edge.State] = {
             result.edges(forFace: $0).map(result.edgeState(forEdge:))
         }
-        XCTAssertEqual(edgeStatesForFace(1)[1], .marked)
-        XCTAssertEqual(edgeStatesForFace(3)[2], .marked)
+        #expect(edgeStatesForFace(1)[1] == .marked)
+        #expect(edgeStatesForFace(3)[2] == .marked)
     }
 
-    func testBugDisablingUnexpectedEdgesAroundFace() {
+    @Test
+    func bugDisablingUnexpectedEdgesAroundFace() {
         // Tests against a bug found when a certain configuration would result
         // in the solver step disabling edges unexpectedly:
         //
@@ -280,11 +286,12 @@ class CornerSolverStepTests: XCTestCase {
         let edgeStatesForFace: (Int) -> [Edge.State] = {
             result.edges(forFace: $0).map(result.edgeState(forEdge:))
         }
-        XCTAssertEqual(edgeStatesForFace(1)[2], .normal)
-        XCTAssertEqual(edgeStatesForFace(1)[3], .normal)
+        #expect(edgeStatesForFace(1)[2] == .normal)
+        #expect(edgeStatesForFace(1)[3] == .normal)
     }
 
-    func testBugDisablingUnexpectedEdgesIndirectlyConnectedToFace() {
+    @Test
+    func bugDisablingUnexpectedEdgesIndirectlyConnectedToFace() {
         // Tests against a bug found when a certain configuration would result
         // in the solver step disabling edges that are part of the set of edges
         // to disable, but not directly touching the edge's face:
@@ -305,19 +312,20 @@ class CornerSolverStepTests: XCTestCase {
         let edgeStatesForFace: (Int) -> [Edge.State] = {
             result.edges(forFace: $0).map(result.edgeState(forEdge:))
         }
-        XCTAssertEqual(edgeStatesForFace(0), [.normal, .normal, .normal, .normal])
-        XCTAssertEqual(edgeStatesForFace(1), [.normal, .disabled, .disabled, .normal])
-        XCTAssertEqual(edgeStatesForFace(2), [.normal, .normal, .disabled, .disabled])
-        XCTAssertEqual(edgeStatesForFace(3), [.normal, .normal, .normal, .normal])
+        #expect(edgeStatesForFace(0) == [.normal, .normal, .normal, .normal])
+        #expect(edgeStatesForFace(1) == [.normal, .disabled, .disabled, .normal])
+        #expect(edgeStatesForFace(2) == [.normal, .normal, .disabled, .disabled])
+        #expect(edgeStatesForFace(3) == [.normal, .normal, .normal, .normal])
         // `1`
-        XCTAssertEqual(edgeStatesForFace(4), [.disabled, .disabled, .disabled, .normal])
-        XCTAssertEqual(edgeStatesForFace(5), [.disabled, .normal, .disabled, .disabled])
-        XCTAssertEqual(edgeStatesForFace(6), [.normal, .normal, .normal, .normal])
-        XCTAssertEqual(edgeStatesForFace(7), [.disabled, .normal, .normal, .normal])
-        XCTAssertEqual(edgeStatesForFace(8), [.disabled, .normal, .normal, .normal])
+        #expect(edgeStatesForFace(4) == [.disabled, .disabled, .disabled, .normal])
+        #expect(edgeStatesForFace(5) == [.disabled, .normal, .disabled, .disabled])
+        #expect(edgeStatesForFace(6) == [.normal, .normal, .normal, .normal])
+        #expect(edgeStatesForFace(7) == [.disabled, .normal, .normal, .normal])
+        #expect(edgeStatesForFace(8) == [.disabled, .normal, .normal, .normal])
     }
 
-    func testBugDisablingValidEdges() {
+    @Test
+    func bugDisablingValidEdges() {
         // Tests a bug reproduction case with the following grid producing wrong
         // results in the bottom-center 2 cell:
         //
@@ -360,14 +368,14 @@ class CornerSolverStepTests: XCTestCase {
         let edgeStatesForFace: (Int) -> [Edge.State] = {
             result.edges(forFace: $0).map(result.edgeState(forEdge:))
         }
-        XCTAssertEqual(edgeStatesForFace(0), [.marked, .marked, .disabled, .marked])
-        XCTAssertEqual(edgeStatesForFace(1), [.disabled, .disabled, .marked, .marked])
-        XCTAssertEqual(edgeStatesForFace(2), [.disabled, .disabled, .disabled, .disabled])
-        XCTAssertEqual(edgeStatesForFace(3), [.disabled, .disabled, .normal, .marked])
-        XCTAssertEqual(edgeStatesForFace(4), [.marked, .marked, .disabled, .disabled])
-        XCTAssertEqual(edgeStatesForFace(5), [.disabled, .disabled, .marked, .marked])
-        XCTAssertEqual(edgeStatesForFace(6), [.normal, .normal, .normal, .normal])
-        XCTAssertEqual(edgeStatesForFace(7), [.disabled, .disabled, .marked, .normal])
-        XCTAssertEqual(edgeStatesForFace(8), [.marked, .marked, .marked, .disabled])
+        #expect(edgeStatesForFace(0) == [.marked, .marked, .disabled, .marked])
+        #expect(edgeStatesForFace(1) == [.disabled, .disabled, .marked, .marked])
+        #expect(edgeStatesForFace(2) == [.disabled, .disabled, .disabled, .disabled])
+        #expect(edgeStatesForFace(3) == [.disabled, .disabled, .normal, .marked])
+        #expect(edgeStatesForFace(4) == [.marked, .marked, .disabled, .disabled])
+        #expect(edgeStatesForFace(5) == [.disabled, .disabled, .marked, .marked])
+        #expect(edgeStatesForFace(6) == [.normal, .normal, .normal, .normal])
+        #expect(edgeStatesForFace(7) == [.disabled, .disabled, .marked, .normal])
+        #expect(edgeStatesForFace(8) == [.marked, .marked, .marked, .disabled])
     }
 }

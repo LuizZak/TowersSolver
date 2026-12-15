@@ -1,9 +1,10 @@
 import Geometry
 import LoopySolver
-import XCTest
+import Testing
 
-class LoopyGrid_ExtTests: XCTestCase {
-    func testSinglePathEdgesInGraphFromEdge() {
+struct LoopyGrid_ExtTests {
+    @Test
+    func singlePathEdgesInGraphFromEdge() {
         // Create a graph that looks roughly like this:
         //  .__.
         //  !__!__.
@@ -25,18 +26,19 @@ class LoopyGrid_ExtTests: XCTestCase {
 
         // Test the top-most horizontal edge
         let result1 = graph.singlePathEdges(fromEdge: graph.edgeBetween(vertex1: 0, vertex2: 1)!)
-        XCTAssertEqual(result1.count, 3)
-        XCTAssert(result1.contains(graph.edgeBetween(vertex1: 0, vertex2: 1)!))
-        XCTAssert(result1.contains(graph.edgeBetween(vertex1: 1, vertex2: 2)!))
-        XCTAssert(result1.contains(graph.edgeBetween(vertex1: 3, vertex2: 0)!))
+        #expect(result1.count == 3)
+        #expect(result1.contains(graph.edgeBetween(vertex1: 0, vertex2: 1)!))
+        #expect(result1.contains(graph.edgeBetween(vertex1: 1, vertex2: 2)!))
+        #expect(result1.contains(graph.edgeBetween(vertex1: 3, vertex2: 0)!))
 
         // Test the central horizontal edge
         let result2 = graph.singlePathEdges(fromEdge: graph.edgeBetween(vertex1: 2, vertex2: 3)!)
-        XCTAssertEqual(result2.count, 1)
-        XCTAssert(result2.contains(graph.edgeBetween(vertex1: 2, vertex2: 3)!))
+        #expect(result2.count == 1)
+        #expect(result2.contains(graph.edgeBetween(vertex1: 2, vertex2: 3)!))
     }
 
-    func testSinglePathEdgesInGraphFromEdgeExcludingDisabledEdges() {
+    @Test
+    func singlePathEdgesInGraphFromEdgeExcludingDisabledEdges() {
         // Create a graph that looks roughly like this:
         //  .__.
         //  !__!__.
@@ -62,37 +64,38 @@ class LoopyGrid_ExtTests: XCTestCase {
             fromEdge: graph.edgeBetween(vertex1: 0, vertex2: 1)!,
             excludeDisabled: true
         )
-        XCTAssertEqual(result1.count, 2)
-        XCTAssert(result1.contains(graph.edgeBetween(vertex1: 0, vertex2: 1)!))
-        XCTAssert(result1.contains(graph.edgeBetween(vertex1: 3, vertex2: 0)!))
+        #expect(result1.count == 2)
+        #expect(result1.contains(graph.edgeBetween(vertex1: 0, vertex2: 1)!))
+        #expect(result1.contains(graph.edgeBetween(vertex1: 3, vertex2: 0)!))
 
         let result2 = graph.singlePathEdges(
             fromEdge: graph.edgeBetween(vertex1: 0, vertex2: 1)!,
             excludeDisabled: false
         )
-        XCTAssertEqual(result2.count, 3)
-        XCTAssert(result2.contains(graph.edgeBetween(vertex1: 0, vertex2: 1)!))
-        XCTAssert(result2.contains(graph.edgeBetween(vertex1: 1, vertex2: 2)!))
-        XCTAssert(result2.contains(graph.edgeBetween(vertex1: 3, vertex2: 0)!))
+        #expect(result2.count == 3)
+        #expect(result2.contains(graph.edgeBetween(vertex1: 0, vertex2: 1)!))
+        #expect(result2.contains(graph.edgeBetween(vertex1: 1, vertex2: 2)!))
+        #expect(result2.contains(graph.edgeBetween(vertex1: 3, vertex2: 0)!))
 
         // Test right-most horizontal edge
         let result3 = graph.singlePathEdges(
             fromEdge: graph.edgeBetween(vertex1: 2, vertex2: 4)!,
             excludeDisabled: true
         )
-        XCTAssertEqual(result3.count, 2)
-        XCTAssert(result3.contains(graph.edgeBetween(vertex1: 2, vertex2: 4)!))
-        XCTAssert(result3.contains(graph.edgeBetween(vertex1: 2, vertex2: 3)!))
+        #expect(result3.count == 2)
+        #expect(result3.contains(graph.edgeBetween(vertex1: 2, vertex2: 4)!))
+        #expect(result3.contains(graph.edgeBetween(vertex1: 2, vertex2: 3)!))
 
         let result4 = graph.singlePathEdges(
             fromEdge: graph.edgeBetween(vertex1: 2, vertex2: 4)!,
             excludeDisabled: false
         )
-        XCTAssertEqual(result4.count, 1)
-        XCTAssert(result4.contains(graph.edgeBetween(vertex1: 2, vertex2: 4)!))
+        #expect(result4.count == 1)
+        #expect(result4.contains(graph.edgeBetween(vertex1: 2, vertex2: 4)!))
     }
 
-    func testBugWithDuplicatedEdgeReporting() {
+    @Test
+    func bugWithDuplicatedEdgeReporting() {
         // Tests a case where the algorithm would report the same edge twice:
         //
         // •══•  •   •
@@ -122,6 +125,6 @@ class LoopyGrid_ExtTests: XCTestCase {
 
         let result = grid.singlePathEdges(fromEdge: grid.edgeIds[6])
         let resultIds = result.map { $0.value }.sorted()
-        XCTAssertEqual(resultIds, [0, 1, 3, 6, 11, 12, 13, 16, 17, 21, 22, 23])
+        #expect(resultIds == [0, 1, 3, 6, 11, 12, 13, 16, 17, 21, 22, 23])
     }
 }

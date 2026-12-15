@@ -1,9 +1,10 @@
-import XCTest
+import Testing
 
 @testable import NetSolver
 
 class LoopDetectionSolverStepTests: BaseSolverStepTestClass {
-    func testApply_simpleUCase() {
+    @Test
+    func apply_simpleUCase() {
         // Grid with a simple U-shaped configuration where
         // the inner U has the bottom two tiles locked.
         //
@@ -34,15 +35,16 @@ class LoopDetectionSolverStepTests: BaseSolverStepTestClass {
 
         let result = sut.apply(on: grid, delegate: mockDelegate)
 
-        XCTAssertEqual(
-            result,
+        #expect(
+            result ==
             [
                 .markImpossibleOrientations(column: 1, row: 0, [.east])
             ]
         )
     }
 
-    func testApply_wrappedGrid() {
+    @Test
+    func apply_wrappedGrid() {
         //  ┐  ┐ ┌  ┌
         // *┘  │ │ *└
         //  ─  ┘ └  ─
@@ -71,15 +73,16 @@ class LoopDetectionSolverStepTests: BaseSolverStepTestClass {
 
         let result = sut.apply(on: grid, delegate: mockDelegate)
 
-        XCTAssertEqual(
-            result,
+        #expect(
+            result ==
             [
                 .markImpossibleOrientations(column: 0, row: 0, [.south])
             ]
         )
     }
 
-    func testApply_nonMatchingNetworks_doNothing() {
+    @Test
+    func apply_nonMatchingNetworks_doNothing() {
         // ┌  ┌  ┐  ┐
         // │ *│ *│  │
         // └  ─  ─  ┘
@@ -107,6 +110,6 @@ class LoopDetectionSolverStepTests: BaseSolverStepTestClass {
 
         let result = sut.apply(on: grid, delegate: mockDelegate)
 
-        XCTAssertEqual(result, [])
+        #expect(result == [])
     }
 }

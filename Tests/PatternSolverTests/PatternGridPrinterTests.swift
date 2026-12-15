@@ -1,18 +1,17 @@
-import XCTest
+import Testing
 import Console
 
 @testable import PatternSolver
 
-class PatternGridPrinterTests: XCTestCase {
-    private var target: StringBufferConsolePrintTarget!
+struct PatternGridPrinterTests {
+    var target: StringBufferConsolePrintTarget
 
-    override func setUp() {
-        super.setUp()
-
+    init() {
         target = StringBufferConsolePrintTarget()
     }
 
-    func testPrintGrid_5x5() throws {
+    @Test
+    func printGrid_5x5() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/pattern.html#5x5:1/2/1.1/2.2/2.2/4/1.2/1/2/3
         let gen = try PatternGridGenerator(gameId: "5x5:1/2/1.1/2.2/2.2/4/1.2/1/2/3")
@@ -27,8 +26,8 @@ class PatternGridPrinterTests: XCTestCase {
         sut.target = target
         sut.printGrid(grid: gen.grid)
 
-        XCTAssertEqual(
-            target.buffer,
+        #expect(
+            target.buffer ==
             """
                           1   2   2
                   1   2   1   2   2
@@ -49,7 +48,8 @@ class PatternGridPrinterTests: XCTestCase {
         )
     }
 
-    func testPrintGrid_5x5_fullBox() throws {
+    @Test
+    func printGrid_5x5_fullBox() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/pattern.html#5x5:1/2/1.1/2.2/2.2/4/1.2/1/2/3
         let gen = try PatternGridGenerator(gameId: "5x5:1/2/1.1/2.2/2.2/4/1.2/1/2/3")
@@ -70,8 +70,8 @@ class PatternGridPrinterTests: XCTestCase {
         sut.target = target
         sut.printGrid(grid: gen.grid)
 
-        XCTAssertEqual(
-            target.buffer,
+        #expect(
+            target.buffer ==
             """
                           1   2   2
                   1   2   1   2   2

@@ -1,23 +1,23 @@
-import XCTest
+import Testing
 
 @testable import LoopySolver
 
-class DeadEndRemovalSolverStepTests: XCTestCase {
-    var sut: DeadEndRemovalSolverStep!
-    var delegate: SolverStepDelegate!
+struct DeadEndRemovalSolverStepTests {
+    var sut: DeadEndRemovalSolverStep
+    var delegate: SolverStepDelegate
 
-    override func setUp() {
-        super.setUp()
-
+    init() {
         sut = DeadEndRemovalSolverStep()
         delegate = TestSolverStepDelegate()
     }
 
-    func testIsEphemeral() {
-        XCTAssertFalse(sut.isEphemeral)
+    @Test
+    func isEphemeral() {
+        #expect(!sut.isEphemeral)
     }
 
-    func testApplyOnTrivial() {
+    @Test
+    func applyOnTrivial() {
         // Create a simple 2x2 square grid like so:
         //  .  .__.
         //  !__!__!
@@ -36,14 +36,14 @@ class DeadEndRemovalSolverStepTests: XCTestCase {
             result.edges(forFace: $0).map(result.edgeState(forEdge:))
         }
         // left square
-        XCTAssertEqual(edgeStatesForFace(0)[0], .disabled)
-        XCTAssertEqual(edgeStatesForFace(0)[1], .normal)
-        XCTAssertEqual(edgeStatesForFace(0)[2], .disabled)
-        XCTAssertEqual(edgeStatesForFace(0)[3], .disabled)
+        #expect(edgeStatesForFace(0)[0] == .disabled)
+        #expect(edgeStatesForFace(0)[1] == .normal)
+        #expect(edgeStatesForFace(0)[2] == .disabled)
+        #expect(edgeStatesForFace(0)[3] == .disabled)
         // right square
-        XCTAssertEqual(edgeStatesForFace(1)[0], .normal)
-        XCTAssertEqual(edgeStatesForFace(1)[1], .normal)
-        XCTAssertEqual(edgeStatesForFace(1)[2], .normal)
-        XCTAssertEqual(edgeStatesForFace(1)[3], .normal)
+        #expect(edgeStatesForFace(1)[0] == .normal)
+        #expect(edgeStatesForFace(1)[1] == .normal)
+        #expect(edgeStatesForFace(1)[2] == .normal)
+        #expect(edgeStatesForFace(1)[3] == .normal)
     }
 }

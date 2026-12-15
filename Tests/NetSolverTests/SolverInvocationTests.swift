@@ -1,9 +1,10 @@
-import XCTest
+import Testing
 
 @testable import NetSolver
 
-class SolverInvcationTests: XCTestCase {
-    func testLockedTileNetworks() {
+struct SolverInvcationTests {
+    @Test
+    func lockedTileNetworks() {
         let grid = TestGridBuilder(columns: 3, rows: 3)
             .setTile(0, 0, kind: .L, orientation: .west, locked: true)
             .setTile(1, 0, kind: .I, orientation: .north, locked: true)
@@ -13,9 +14,9 @@ class SolverInvcationTests: XCTestCase {
 
         let result = sut.lockedTileNetworks()
 
-        XCTAssertEqual(2, result.count)
-        XCTAssertEqual(
-            1,
+        #expect(2 == result.count)
+        #expect(
+            1 ==
             result.count(where: {
                 $0
                     == .init(tiles: [
@@ -23,8 +24,8 @@ class SolverInvcationTests: XCTestCase {
                     ])
             })
         )
-        XCTAssertEqual(
-            1,
+        #expect(
+            1 ==
             result.count(where: {
                 $0
                     == .init(tiles: [
@@ -35,42 +36,46 @@ class SolverInvcationTests: XCTestCase {
         )
     }
 
-    func testPossibleOrientationsForTile() {
+    @Test
+    func possibleOrientationsForTile() {
         let grid = Grid(columns: 1, rows: 1)
         let sut = SolverInvocation(grid: grid)
 
         sut.metadata.setPossibleOrientations(column: 0, row: 0, [.east, .south])
 
-        XCTAssertEqual(sut.possibleOrientationsForTile(atColumn: 0, row: 0), [.east, .south])
+        #expect(sut.possibleOrientationsForTile(atColumn: 0, row: 0) == [.east, .south])
     }
 
-    func testPossibleOrientationsForTile_startWithAllOrientations() {
+    @Test
+    func possibleOrientationsForTile_startWithAllOrientations() {
         let grid = Grid(columns: 1, rows: 1)
         let sut = SolverInvocation(grid: grid)
 
-        XCTAssertEqual(
-            sut.possibleOrientationsForTile(atColumn: 0, row: 0),
+        #expect(
+            sut.possibleOrientationsForTile(atColumn: 0, row: 0) ==
             Set(Tile.Orientation.allCases)
         )
     }
 
-    func testUnavailableIncomingPortsForTile_nonWrappingGrid() {
+    @Test
+    func unavailableIncomingPortsForTile_nonWrappingGrid() {
         let grid = TestGridBuilder(columns: 3, rows: 3)
             .build()
         let sut = SolverInvocation(grid: grid)
 
-        XCTAssertEqual(sut.unavailableIncomingPortsForTile(atColumn: 0, row: 0), [.top, .left])
-        XCTAssertEqual(sut.unavailableIncomingPortsForTile(atColumn: 1, row: 0), [.top])
-        XCTAssertEqual(sut.unavailableIncomingPortsForTile(atColumn: 2, row: 0), [.top, .right])
-        XCTAssertEqual(sut.unavailableIncomingPortsForTile(atColumn: 0, row: 1), [.left])
-        XCTAssertEqual(sut.unavailableIncomingPortsForTile(atColumn: 1, row: 1), [])
-        XCTAssertEqual(sut.unavailableIncomingPortsForTile(atColumn: 2, row: 1), [.right])
-        XCTAssertEqual(sut.unavailableIncomingPortsForTile(atColumn: 0, row: 2), [.bottom, .left])
-        XCTAssertEqual(sut.unavailableIncomingPortsForTile(atColumn: 1, row: 2), [.bottom])
-        XCTAssertEqual(sut.unavailableIncomingPortsForTile(atColumn: 2, row: 2), [.bottom, .right])
+        #expect(sut.unavailableIncomingPortsForTile(atColumn: 0, row: 0) == [.top, .left])
+        #expect(sut.unavailableIncomingPortsForTile(atColumn: 1, row: 0) == [.top])
+        #expect(sut.unavailableIncomingPortsForTile(atColumn: 2, row: 0) == [.top, .right])
+        #expect(sut.unavailableIncomingPortsForTile(atColumn: 0, row: 1) == [.left])
+        #expect(sut.unavailableIncomingPortsForTile(atColumn: 1, row: 1) == [])
+        #expect(sut.unavailableIncomingPortsForTile(atColumn: 2, row: 1) == [.right])
+        #expect(sut.unavailableIncomingPortsForTile(atColumn: 0, row: 2) == [.bottom, .left])
+        #expect(sut.unavailableIncomingPortsForTile(atColumn: 1, row: 2) == [.bottom])
+        #expect(sut.unavailableIncomingPortsForTile(atColumn: 2, row: 2) == [.bottom, .right])
     }
 
-    func testUnavailableIncomingPortsForTile_neighborLockedTile() {
+    @Test
+    func unavailableIncomingPortsForTile_neighborLockedTile() {
         // Create a grid with a locked T tile that is pointing south (all ports
         // except top are available as connections), and check the four surrounding
         // tiles for connection unavailability.
@@ -81,16 +86,17 @@ class SolverInvcationTests: XCTestCase {
         let sut = SolverInvocation(grid: grid)
 
         // Top
-        XCTAssertEqual(sut.unavailableIncomingPortsForTile(atColumn: 2, row: 1), [.bottom])
+        #expect(sut.unavailableIncomingPortsForTile(atColumn: 2, row: 1) == [.bottom])
         // Left
-        XCTAssertEqual(sut.unavailableIncomingPortsForTile(atColumn: 1, row: 2), [])
+        #expect(sut.unavailableIncomingPortsForTile(atColumn: 1, row: 2) == [])
         // Right
-        XCTAssertEqual(sut.unavailableIncomingPortsForTile(atColumn: 3, row: 2), [])
+        #expect(sut.unavailableIncomingPortsForTile(atColumn: 3, row: 2) == [])
         // Bottom
-        XCTAssertEqual(sut.unavailableIncomingPortsForTile(atColumn: 2, row: 3), [])
+        #expect(sut.unavailableIncomingPortsForTile(atColumn: 2, row: 3) == [])
     }
 
-    func testUnavailableIncomingPortsForTile_neighborRestrictedTile() {
+    @Test
+    func unavailableIncomingPortsForTile_neighborRestrictedTile() {
         let grid = TestGridBuilder(columns: 3, rows: 3)
             .setTile(1, 0, kind: .L, orientation: .north)
             .lockTile(atColumn: 2, row: 2)
@@ -98,38 +104,42 @@ class SolverInvcationTests: XCTestCase {
         let sut = SolverInvocation(grid: grid)
         sut.metadata.setPossibleOrientations(column: 1, row: 0, [.west, .north])
 
-        XCTAssertEqual(sut.unavailableIncomingPortsForTile(atColumn: 1, row: 1), [.top])
+        #expect(sut.unavailableIncomingPortsForTile(atColumn: 1, row: 1) == [.top])
     }
 
-    func testRequiredPortsForTile() {
+    @Test
+    func requiredPortsForTile() {
         let grid = TestGridBuilder(columns: 2, rows: 2)
             .build()
         let sut = SolverInvocation(grid: grid)
 
-        XCTAssertEqual(sut.requiredPortsForTile(atColumn: 1, row: 0), [])
+        #expect(sut.requiredPortsForTile(atColumn: 1, row: 0) == [])
     }
 
-    func testRequiredPortsForTile_neighborLockedTile() {
+    @Test
+    func requiredPortsForTile_neighborLockedTile() {
         let grid = TestGridBuilder(columns: 2, rows: 2)
             .setTile(0, 0, kind: .I, orientation: .east)
             .lockTile(atColumn: 0, row: 0)
             .build()
         let sut = SolverInvocation(grid: grid)
 
-        XCTAssertEqual(sut.requiredPortsForTile(atColumn: 1, row: 0), [.left])
+        #expect(sut.requiredPortsForTile(atColumn: 1, row: 0) == [.left])
     }
 
-    func testRequiredPortsForTile_neighborRestrictedTile() {
+    @Test
+    func requiredPortsForTile_neighborRestrictedTile() {
         let grid = TestGridBuilder(columns: 2, rows: 2)
             .setTile(0, 0, kind: .L, orientation: .east)
             .build()
         let sut = SolverInvocation(grid: grid)
         sut.metadata.setPossibleOrientations(column: 0, row: 0, [.north, .east])
 
-        XCTAssertEqual(sut.requiredPortsForTile(atColumn: 1, row: 0), [.left])
+        #expect(sut.requiredPortsForTile(atColumn: 1, row: 0) == [.left])
     }
 
-    func testGuaranteedOutgoingAvailablePorts_lockedTile() {
+    @Test
+    func guaranteedOutgoingAvailablePorts_lockedTile() {
         // Create a grid with a locked T tile, and test the outgoing ports match
         // the ports for the tile itself.
         let grid = TestGridBuilder(columns: 1, rows: 1)
@@ -138,13 +148,14 @@ class SolverInvcationTests: XCTestCase {
             .build()
         let sut = SolverInvocation(grid: grid)
 
-        XCTAssertEqual(
-            sut.guaranteedOutgoingAvailablePortsForTile(atColumn: 0, row: 0),
+        #expect(
+            sut.guaranteedOutgoingAvailablePortsForTile(atColumn: 0, row: 0) ==
             [.left, .bottom, .right]
         )
     }
 
-    func testGuaranteedOutgoingUnavailablePorts_lockedTile() {
+    @Test
+    func guaranteedOutgoingUnavailablePorts_lockedTile() {
         // Create a grid with a locked T tile, and test the outgoing ports match
         // the missing ports for the tile itself.
         let grid = TestGridBuilder(columns: 1, rows: 1)
@@ -153,10 +164,11 @@ class SolverInvcationTests: XCTestCase {
             .build()
         let sut = SolverInvocation(grid: grid)
 
-        XCTAssertEqual(sut.guaranteedOutgoingUnavailablePortsForTile(atColumn: 0, row: 0), [.top])
+        #expect(sut.guaranteedOutgoingUnavailablePortsForTile(atColumn: 0, row: 0) == [.top])
     }
 
-    func testGuaranteedOutgoingAvailablePorts_restrictedTile() {
+    @Test
+    func guaranteedOutgoingAvailablePorts_restrictedTile() {
         // Create a grid with a tile that has orientation restrictions, and check
         // the resulting guaranteed outgoing ports match the restrictions
         let grid = TestGridBuilder(columns: 1, rows: 1)
@@ -165,10 +177,11 @@ class SolverInvcationTests: XCTestCase {
         let sut = SolverInvocation(grid: grid)
         sut.metadata.setPossibleOrientations(column: 0, row: 0, [.west, .north])
 
-        XCTAssertEqual(sut.guaranteedOutgoingAvailablePortsForTile(atColumn: 0, row: 0), [.top])
+        #expect(sut.guaranteedOutgoingAvailablePortsForTile(atColumn: 0, row: 0) == [.top])
     }
 
-    func testGuaranteedOutgoingUnavailablePorts_restrictedTile() {
+    @Test
+    func guaranteedOutgoingUnavailablePorts_restrictedTile() {
         // Create a grid with a tile that has orientation restrictions, and check
         // the resulting guaranteed outgoing ports match the restrictions
         let grid = TestGridBuilder(columns: 1, rows: 1)
@@ -177,13 +190,14 @@ class SolverInvcationTests: XCTestCase {
         let sut = SolverInvocation(grid: grid)
         sut.metadata.setPossibleOrientations(column: 0, row: 0, [.west, .north])
 
-        XCTAssertEqual(
-            sut.guaranteedOutgoingUnavailablePortsForTile(atColumn: 0, row: 0),
+        #expect(
+            sut.guaranteedOutgoingUnavailablePortsForTile(atColumn: 0, row: 0) ==
             [.bottom]
         )
     }
 
-    func testPerformGridAction_markUnavailableIngoing() {
+    @Test
+    func performGridAction_markUnavailableIngoing() {
         // Create a single tile grid with a corner tile, and mark the top port
         // as unavailable in-going, and check that the allowed orientations include
         // only east and south
@@ -194,6 +208,6 @@ class SolverInvcationTests: XCTestCase {
 
         sut.performGridAction(.markUnavailableIngoing(column: 0, row: 0, [.top]))
 
-        XCTAssertEqual(sut.metadata.possibleOrientations(column: 0, row: 0), [.east, .south])
+        #expect(sut.metadata.possibleOrientations(column: 0, row: 0) == [.east, .south])
     }
 }

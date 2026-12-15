@@ -1,18 +1,19 @@
-import XCTest
+import Testing
 
 @testable import TowersSolver
 
-class GridGeneratorTests: XCTestCase {
-    func testInitWithGameId_6x6_easy() throws {
+struct GridGeneratorTests {
+    @Test
+    func initWithGameId_6x6_easy() throws {
         let sut = try GridGenerator(gameId: "6:2/1/3/3/2/4/2/4/3/2/1/2/2/1/2/3/4/2/3/3/3/2/1/2,g5d4f3d1a5a3g")
 
         let result = sut.grid
 
-        XCTAssertEqual(result.visibilities.top, [2, 1, 3, 3, 2, 4])
-        XCTAssertEqual(result.visibilities.bottom, [2, 4, 3, 2, 1, 2])
-        XCTAssertEqual(result.visibilities.left, [2, 1, 2, 3, 4, 2])
-        XCTAssertEqual(result.visibilities.right, [3, 3, 3, 2, 1, 2])
-        XCTAssertEqual(result.cells.solutionHeights(), [
+        #expect(result.visibilities.top == [2, 1, 3, 3, 2, 4])
+        #expect(result.visibilities.bottom == [2, 4, 3, 2, 1, 2])
+        #expect(result.visibilities.left == [2, 1, 2, 3, 4, 2])
+        #expect(result.visibilities.right == [3, 3, 3, 2, 1, 2])
+        #expect(result.cells.solutionHeights() == [
             0, 0, 0, 0, 0, 0,
             0, 5, 0, 0, 0, 0,
             4, 0, 0, 0, 0, 0,
@@ -22,16 +23,17 @@ class GridGeneratorTests: XCTestCase {
         ])
     }
 
-    func testInitWithGameId_6x6_unreasonable() throws {
+    @Test
+    func initWithGameId_6x6_unreasonable() throws {
         let sut = try GridGenerator(gameId: "6://4/3/////2//3/3/3//4/3//3//3/1//4/,j1y")
 
         let result = sut.grid
 
-        XCTAssertEqual(result.visibilities.top, [0, 0, 4, 3, 0, 0])
-        XCTAssertEqual(result.visibilities.bottom, [0, 0, 2, 0, 3, 3])
-        XCTAssertEqual(result.visibilities.left, [3, 0, 4, 3, 0, 3])
-        XCTAssertEqual(result.visibilities.right, [0, 3, 1, 0, 4, 0])
-        XCTAssertEqual(result.cells.solutionHeights(), [
+        #expect(result.visibilities.top == [0, 0, 4, 3, 0, 0])
+        #expect(result.visibilities.bottom == [0, 0, 2, 0, 3, 3])
+        #expect(result.visibilities.left == [3, 0, 4, 3, 0, 3])
+        #expect(result.visibilities.right == [0, 3, 1, 0, 4, 0])
+        #expect(result.cells.solutionHeights() == [
             0, 0, 0, 0, 0, 0,
             0, 0, 0, 0, 1, 0,
             0, 0, 0, 0, 0, 0,
@@ -41,7 +43,8 @@ class GridGeneratorTests: XCTestCase {
         ])
     }
 
-    func testGameIdForGrid_noHints() {
+    @Test
+    func gameIdForGrid_noHints() {
         var grid = Grid(size: 5)
         grid.visibilities.top = [4, 0, 0, 3, 2]
         grid.visibilities.left = [0, 0, 0, 0, 0]
@@ -50,10 +53,11 @@ class GridGeneratorTests: XCTestCase {
 
         let result = GridGenerator.gameId(for: grid)
 
-        XCTAssertEqual(result, "5:4///3/2/1/4//2/3/////////3/3")
+        #expect(result == "5:4///3/2/1/4//2/3/////////3/3")
     }
 
-    func testGameIdForGrid_withHints() {
+    @Test
+    func gameIdForGrid_withHints() {
         var grid = Grid(size: 8)
         grid.visibilities.top = [0, 0, 3, 1, 5, 0, 0, 4]
         grid.visibilities.left = [3, 3, 2, 1, 0, 4, 0, 3]
@@ -72,6 +76,6 @@ class GridGeneratorTests: XCTestCase {
 
         let result = GridGenerator.gameId(for: grid)
 
-        XCTAssertEqual(result, "8://3/1/5///4///1/4//2///3/3/2/1//4//3////3/3//4/,e3j4e3c4f1e4b6l2a5b1c")
+        #expect(result == "8://3/1/5///4///1/4//2///3/3/2/1//4//3////3/3//4/,e3j4e3c4f1e4b6l2a5b1c")
     }
 }

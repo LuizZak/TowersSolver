@@ -1,23 +1,23 @@
-import XCTest
+import Testing
 
 @testable import LoopySolver
 
-class VertexPropagationSolverStepTests: XCTestCase {
-    var sut: VertexPropagationSolverStep!
-    var delegate: SolverStepDelegate!
+struct VertexPropagationSolverStepTests {
+    var sut: VertexPropagationSolverStep
+    var delegate: SolverStepDelegate
 
-    override func setUp() {
-        super.setUp()
-
+    init() {
         sut = VertexPropagationSolverStep()
         delegate = TestSolverStepDelegate()
     }
 
-    func testIsEphemeral() {
-        XCTAssertFalse(sut.isEphemeral)
+    @Test
+    func isEphemeral() {
+        #expect(!sut.isEphemeral)
     }
 
-    func testApplyToGrid_squareTwoHints() {
+    @Test
+    func applyToGrid_squareTwoHints() {
         // Create a 3x3 square grid like so:
         //
         //     •───•───•
@@ -55,12 +55,13 @@ class VertexPropagationSolverStepTests: XCTestCase {
         let edgeStatesForFace: (FaceReferenceConvertible) -> [Edge.State] = {
             edgesForFace($0).map(result.edgeState(forEdge:))
         }
-        XCTAssertEqual(edgeStatesForFace(gridGen.faceId(atX: 2, y: 2)), [.marked, .normal, .normal, .disabled])
+        #expect(edgeStatesForFace(gridGen.faceId(atX: 2, y: 2)) == [.marked, .normal, .normal, .disabled])
         let printer = LoopyGridPrinter(squareGridColumns: 3, rows: 3)
         printer.printGrid(grid: result)
     }
 
-    func testApplyToGrid_squareOneHints() {
+    @Test
+    func applyToGrid_squareOneHints() {
         // Create a 3x3 square grid like so:
         //
         //     •───•───•
@@ -97,7 +98,7 @@ class VertexPropagationSolverStepTests: XCTestCase {
         let edgeStatesForFace: (FaceReferenceConvertible) -> [Edge.State] = {
             edgesForFace($0).map(result.edgeState(forEdge:))
         }
-        XCTAssertEqual(edgeStatesForFace(gridGen.faceId(atX: 1, y: 1)), [.normal, .disabled, .disabled, .normal])
+        #expect(edgeStatesForFace(gridGen.faceId(atX: 1, y: 1)) == [.normal, .disabled, .disabled, .normal])
         let printer = LoopyGridPrinter(squareGridColumns: 3, rows: 3)
         printer.printGrid(grid: result)
     }
@@ -136,12 +137,13 @@ class VertexPropagationSolverStepTests: XCTestCase {
         let edgeStatesForFace: (FaceReferenceConvertible) -> [Edge.State] = {
             edgesForFace($0).map(result.edgeState(forEdge:))
         }
-        XCTAssertEqual(edgeStatesForFace(gridGen.faceId(atX: 2, y: 1)), [.normal, .normal, .marked, .normal])
+        #expect(edgeStatesForFace(gridGen.faceId(atX: 2, y: 1)) == [.normal, .normal, .marked, .normal])
         let printer = LoopyGridPrinter(squareGridColumns: 3, rows: 2)
         printer.printGrid(grid: result)
     }
 
-    func testApplyToGrid_chainedSquareTwoHints() {
+    @Test
+    func applyToGrid_chainedSquareTwoHints() {
         // Create a square grid like so:
         //
         //     •───•───•───•
@@ -184,12 +186,13 @@ class VertexPropagationSolverStepTests: XCTestCase {
         let edgeStatesForFace: (FaceReferenceConvertible) -> [Edge.State] = {
             edgesForFace($0).map(result.edgeState(forEdge:))
         }
-        XCTAssertEqual(edgeStatesForFace(gridGen.faceId(atX: 3, y: 3)), [.marked, .normal, .normal, .disabled])
+        #expect(edgeStatesForFace(gridGen.faceId(atX: 3, y: 3)) == [.marked, .normal, .normal, .disabled])
         let printer = LoopyGridPrinter(squareGridColumns: 4, rows: 4)
         printer.printGrid(grid: result)
     }
 
-    func testApplyToGrid_squareTwoHints_ignoreAmbiguousExitEdge() {
+    @Test
+    func applyToGrid_squareTwoHints_ignoreAmbiguousExitEdge() {
         // Create a 3x3 square grid like so:
         //
         //     •───•───•
@@ -225,12 +228,13 @@ class VertexPropagationSolverStepTests: XCTestCase {
         let edgeStatesForFace: (FaceReferenceConvertible) -> [Edge.State] = {
             edgesForFace($0).map(result.edgeState(forEdge:))
         }
-        XCTAssertEqual(edgeStatesForFace(gridGen.faceId(atX: 2, y: 2)), [.normal, .normal, .normal, .normal])
+        #expect(edgeStatesForFace(gridGen.faceId(atX: 2, y: 2)) == [.normal, .normal, .normal, .normal])
         let printer = LoopyGridPrinter(squareGridColumns: 3, rows: 3)
         printer.printGrid(grid: result)
     }
 
-    func testApplyToGrid_chainedSquareTwoVertexOnThreeHints() {
+    @Test
+    func applyToGrid_chainedSquareTwoVertexOnThreeHints() {
         // Create a square grid like so:
         //
         //     •───•───•───•
@@ -273,12 +277,13 @@ class VertexPropagationSolverStepTests: XCTestCase {
         let edgeStatesForFace: (FaceReferenceConvertible) -> [Edge.State] = {
             edgesForFace($0).map(result.edgeState(forEdge:))
         }
-        XCTAssertEqual(edgeStatesForFace(gridGen.faceId(atX: 2, y: 2)), [.normal, .marked, .marked, .normal])
+        #expect(edgeStatesForFace(gridGen.faceId(atX: 2, y: 2)) == [.normal, .marked, .marked, .normal])
         let printer = LoopyGridPrinter(squareGridColumns: 4, rows: 4)
         printer.printGrid(grid: result)
     }
 
-    func testApplyToGrid_chainedSquareTwoEdgeOnThreeHints() {
+    @Test
+    func applyToGrid_chainedSquareTwoEdgeOnThreeHints() {
         // Create a square grid like so:
         //
         //     •───•───•───•
@@ -306,12 +311,13 @@ class VertexPropagationSolverStepTests: XCTestCase {
         let edgeStatesForFace: (FaceReferenceConvertible) -> [Edge.State] = {
             edgesForFace($0).map(result.edgeState(forEdge:))
         }
-        XCTAssertEqual(edgeStatesForFace(gridGen.faceId(atX: 2, y: 1)), [.normal, .normal, .normal, .normal])
+        #expect(edgeStatesForFace(gridGen.faceId(atX: 2, y: 1)) == [.normal, .normal, .normal, .normal])
         let printer = LoopyGridPrinter(squareGridColumns: 4, rows: 3)
         printer.printGrid(grid: result)
     }
 
-    func testApplyToGrid_invalidEdgeMarksBug() {
+    @Test
+    func applyToGrid_invalidEdgeMarksBug() {
         // Test grid is an excerpt from the 10x10 Honeycomb Solver test:
         //
         //   •───•       •───•       •───•       •───•
@@ -391,7 +397,7 @@ class VertexPropagationSolverStepTests: XCTestCase {
         let edgeStatesForFace: (_ x: Int, _ y: Int) -> [Edge.State] = {
             edgesForFace($0, $1).map(result.edgeState(forEdge:))
         }
-        XCTAssertEqual(edgeStatesForFace(2, 3), [.normal, .normal, .normal, .normal, .normal, .normal])
+        #expect(edgeStatesForFace(2, 3) == [.normal, .normal, .normal, .normal, .normal, .normal])
         let printer = LoopyGridPrinter(honeycombGridColumns: 7 * 2, rows: 4 * 2, columnSize: 6.3, rowSize: 4.4)
         printer.printFaceIndices = true
         printer.printVertexIndices = true

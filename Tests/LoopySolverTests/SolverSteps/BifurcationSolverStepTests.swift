@@ -1,23 +1,23 @@
-import XCTest
+import Testing
 
 @testable import LoopySolver
 
-class BifurcationSolverStepTests: XCTestCase {
-    var sut: BifurcationSolverStep!
-    var delegate: SolverStepDelegate!
+struct BifurcationSolverStepTests {
+    var sut: BifurcationSolverStep
+    var delegate: SolverStepDelegate
 
-    override func setUp() {
-        super.setUp()
-
+    init() {
         sut = BifurcationSolverStep()
         delegate = TestSolverStepDelegate()
     }
 
-    func testIsEphemeral() {
-        XCTAssertFalse(sut.isEphemeral)
+    @Test
+    func isEphemeral() {
+        #expect(!sut.isEphemeral)
     }
 
-    func testApply() {
+    @Test
+    func apply() {
         // Create a honeycomb grid like so:
         //
         //     •───•       •───•
@@ -49,7 +49,7 @@ class BifurcationSolverStepTests: XCTestCase {
 
         let result = sut.apply(to: input, delegate)
 
-        XCTAssertEqual(result, expected)
+        #expect(result == expected)
 
         let printer = LoopyGridPrinter(bufferWidth: 22, bufferHeight: 11)
         printer.printGrid(grid: result)

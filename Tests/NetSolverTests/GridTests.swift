@@ -1,190 +1,212 @@
-import XCTest
+import Testing
 
 @testable import NetSolver
 
-class GridTests: XCTestCase {
-    func testIsWithinBounds() {
+struct GridTests {
+    @Test
+    func isWithinBounds() {
         let grid = Grid(columns: 2, rows: 3)
 
-        XCTAssertTrue(grid.isWithinBounds(column: 0, row: 0))
-        XCTAssertTrue(grid.isWithinBounds(column: 1, row: 0))
-        XCTAssertTrue(grid.isWithinBounds(column: 0, row: 1))
-        XCTAssertTrue(grid.isWithinBounds(column: 1, row: 1))
-        XCTAssertTrue(grid.isWithinBounds(column: 0, row: 2))
-        XCTAssertTrue(grid.isWithinBounds(column: 1, row: 2))
+        #expect(grid.isWithinBounds(column: 0, row: 0))
+        #expect(grid.isWithinBounds(column: 1, row: 0))
+        #expect(grid.isWithinBounds(column: 0, row: 1))
+        #expect(grid.isWithinBounds(column: 1, row: 1))
+        #expect(grid.isWithinBounds(column: 0, row: 2))
+        #expect(grid.isWithinBounds(column: 1, row: 2))
     }
 
-    func testIsWithinBounds_returnsFalseForOutOfBounds() {
+    @Test
+    func isWithinBounds_returnsFalseForOutOfBounds() {
         let grid = Grid(columns: 2, rows: 3)
 
-        XCTAssertFalse(grid.isWithinBounds(column: -1, row: 0))
-        XCTAssertFalse(grid.isWithinBounds(column: 0, row: -1))
-        XCTAssertFalse(grid.isWithinBounds(column: 2, row: 0))
-        XCTAssertFalse(grid.isWithinBounds(column: 0, row: 3))
+        #expect(!grid.isWithinBounds(column: -1, row: 0))
+        #expect(!grid.isWithinBounds(column: 0, row: -1))
+        #expect(!grid.isWithinBounds(column: 2, row: 0))
+        #expect(!grid.isWithinBounds(column: 0, row: 3))
     }
 
-    func testAreNeighbors() {
+    @Test
+    func areNeighbors() {
         let grid = Grid(columns: 3, rows: 3)
 
-        XCTAssertTrue(grid.areNeighbors(atColumn1: 1, row1: 1, column2: 1, row2: 0))
-        XCTAssertTrue(grid.areNeighbors(atColumn1: 1, row1: 1, column2: 2, row2: 1))
-        XCTAssertTrue(grid.areNeighbors(atColumn1: 1, row1: 1, column2: 1, row2: 2))
-        XCTAssertTrue(grid.areNeighbors(atColumn1: 1, row1: 1, column2: 0, row2: 1))
+        #expect(grid.areNeighbors(atColumn1: 1, row1: 1, column2: 1, row2: 0))
+        #expect(grid.areNeighbors(atColumn1: 1, row1: 1, column2: 2, row2: 1))
+        #expect(grid.areNeighbors(atColumn1: 1, row1: 1, column2: 1, row2: 2))
+        #expect(grid.areNeighbors(atColumn1: 1, row1: 1, column2: 0, row2: 1))
     }
 
-    func testAreNeighbors_diagonalTiles_returnsFalse() {
+    @Test
+    func areNeighbors_diagonalTiles_returnsFalse() {
         let grid = Grid(columns: 3, rows: 3)
 
-        XCTAssertFalse(grid.areNeighbors(atColumn1: 1, row1: 1, column2: 0, row2: 0))
-        XCTAssertFalse(grid.areNeighbors(atColumn1: 1, row1: 1, column2: 2, row2: 0))
-        XCTAssertFalse(grid.areNeighbors(atColumn1: 1, row1: 1, column2: 2, row2: 2))
-        XCTAssertFalse(grid.areNeighbors(atColumn1: 1, row1: 1, column2: 0, row2: 2))
+        #expect(!grid.areNeighbors(atColumn1: 1, row1: 1, column2: 0, row2: 0))
+        #expect(!grid.areNeighbors(atColumn1: 1, row1: 1, column2: 2, row2: 0))
+        #expect(!grid.areNeighbors(atColumn1: 1, row1: 1, column2: 2, row2: 2))
+        #expect(!grid.areNeighbors(atColumn1: 1, row1: 1, column2: 0, row2: 2))
     }
 
-    func testAreNeighbors_oppositeTiles_wrappingGrid_returnsTrue() {
+    @Test
+    func areNeighbors_oppositeTiles_wrappingGrid_returnsTrue() {
         let grid = Grid(columns: 3, rows: 3, wrapping: true)
 
-        XCTAssertTrue(grid.areNeighbors(atColumn1: 0, row1: 0, column2: 2, row2: 0))
-        XCTAssertTrue(grid.areNeighbors(atColumn1: 0, row1: 0, column2: 0, row2: 2))
-        XCTAssertTrue(grid.areNeighbors(atColumn1: 2, row1: 0, column2: 0, row2: 0))
-        XCTAssertTrue(grid.areNeighbors(atColumn1: 0, row1: 2, column2: 0, row2: 0))
+        #expect(grid.areNeighbors(atColumn1: 0, row1: 0, column2: 2, row2: 0))
+        #expect(grid.areNeighbors(atColumn1: 0, row1: 0, column2: 0, row2: 2))
+        #expect(grid.areNeighbors(atColumn1: 2, row1: 0, column2: 0, row2: 0))
+        #expect(grid.areNeighbors(atColumn1: 0, row1: 2, column2: 0, row2: 0))
     }
 
-    func testAreNeighbors_oppositeTiles_nonWrappingGrid_returnsFalse() {
+    @Test
+    func areNeighbors_oppositeTiles_nonWrappingGrid_returnsFalse() {
         let grid = Grid(columns: 3, rows: 3, wrapping: false)
 
-        XCTAssertFalse(grid.areNeighbors(atColumn1: 0, row1: 0, column2: 2, row2: 0))
-        XCTAssertFalse(grid.areNeighbors(atColumn1: 0, row1: 0, column2: 0, row2: 2))
-        XCTAssertFalse(grid.areNeighbors(atColumn1: 2, row1: 0, column2: 0, row2: 0))
-        XCTAssertFalse(grid.areNeighbors(atColumn1: 0, row1: 2, column2: 0, row2: 0))
+        #expect(!grid.areNeighbors(atColumn1: 0, row1: 0, column2: 2, row2: 0))
+        #expect(!grid.areNeighbors(atColumn1: 0, row1: 0, column2: 0, row2: 2))
+        #expect(!grid.areNeighbors(atColumn1: 2, row1: 0, column2: 0, row2: 0))
+        #expect(!grid.areNeighbors(atColumn1: 0, row1: 2, column2: 0, row2: 0))
     }
 
-    func testBarriersForTile_1x1_nonWrapping() {
+    @Test
+    func barriersForTile_1x1_nonWrapping() {
         let grid = Grid(columns: 1, rows: 1, wrapping: false)
 
-        XCTAssertEqual(grid.barriersForTile(atColumn: 0, row: 0), [.top, .left, .right, .bottom])
+        #expect(grid.barriersForTile(atColumn: 0, row: 0) == [.top, .left, .right, .bottom])
     }
 
-    func testBarriersForTile_2x2_nonWrapping() {
+    @Test
+    func barriersForTile_2x2_nonWrapping() {
         let grid = Grid(columns: 2, rows: 2, wrapping: false)
 
-        XCTAssertEqual(grid.barriersForTile(atColumn: 0, row: 0), [.top, .left])
-        XCTAssertEqual(grid.barriersForTile(atColumn: 1, row: 0), [.top, .right])
-        XCTAssertEqual(grid.barriersForTile(atColumn: 0, row: 1), [.bottom, .left])
-        XCTAssertEqual(grid.barriersForTile(atColumn: 1, row: 1), [.bottom, .right])
+        #expect(grid.barriersForTile(atColumn: 0, row: 0) == [.top, .left])
+        #expect(grid.barriersForTile(atColumn: 1, row: 0) == [.top, .right])
+        #expect(grid.barriersForTile(atColumn: 0, row: 1) == [.bottom, .left])
+        #expect(grid.barriersForTile(atColumn: 1, row: 1) == [.bottom, .right])
     }
 
-    func testBarriersForTile_3x3_nonWrapping() {
+    @Test
+    func barriersForTile_3x3_nonWrapping() {
         let grid = Grid(columns: 3, rows: 3, wrapping: false)
 
-        XCTAssertEqual(grid.barriersForTile(atColumn: 0, row: 0), [.top, .left])
-        XCTAssertEqual(grid.barriersForTile(atColumn: 1, row: 0), [.top])
-        XCTAssertEqual(grid.barriersForTile(atColumn: 2, row: 0), [.top, .right])
-        XCTAssertEqual(grid.barriersForTile(atColumn: 0, row: 1), [.left])
-        XCTAssertEqual(grid.barriersForTile(atColumn: 1, row: 1), [])
-        XCTAssertEqual(grid.barriersForTile(atColumn: 2, row: 1), [.right])
-        XCTAssertEqual(grid.barriersForTile(atColumn: 0, row: 2), [.bottom, .left])
-        XCTAssertEqual(grid.barriersForTile(atColumn: 1, row: 2), [.bottom])
-        XCTAssertEqual(grid.barriersForTile(atColumn: 2, row: 2), [.bottom, .right])
+        #expect(grid.barriersForTile(atColumn: 0, row: 0) == [.top, .left])
+        #expect(grid.barriersForTile(atColumn: 1, row: 0) == [.top])
+        #expect(grid.barriersForTile(atColumn: 2, row: 0) == [.top, .right])
+        #expect(grid.barriersForTile(atColumn: 0, row: 1) == [.left])
+        #expect(grid.barriersForTile(atColumn: 1, row: 1) == [])
+        #expect(grid.barriersForTile(atColumn: 2, row: 1) == [.right])
+        #expect(grid.barriersForTile(atColumn: 0, row: 2) == [.bottom, .left])
+        #expect(grid.barriersForTile(atColumn: 1, row: 2) == [.bottom])
+        #expect(grid.barriersForTile(atColumn: 2, row: 2) == [.bottom, .right])
     }
 
-    func testBarriersForTile_wrapping() {
+    @Test
+    func barriersForTile_wrapping() {
         let grid = Grid(columns: 3, rows: 3, wrapping: true)
 
-        XCTAssertTrue(grid.barriersForTile(atColumn: 0, row: 0).isEmpty)
-        XCTAssertTrue(grid.barriersForTile(atColumn: 1, row: 0).isEmpty)
-        XCTAssertTrue(grid.barriersForTile(atColumn: 2, row: 0).isEmpty)
-        XCTAssertTrue(grid.barriersForTile(atColumn: 0, row: 1).isEmpty)
-        XCTAssertTrue(grid.barriersForTile(atColumn: 1, row: 1).isEmpty)
-        XCTAssertTrue(grid.barriersForTile(atColumn: 3, row: 1).isEmpty)
-        XCTAssertTrue(grid.barriersForTile(atColumn: 0, row: 2).isEmpty)
-        XCTAssertTrue(grid.barriersForTile(atColumn: 1, row: 2).isEmpty)
-        XCTAssertTrue(grid.barriersForTile(atColumn: 2, row: 2).isEmpty)
+        #expect(grid.barriersForTile(atColumn: 0, row: 0).isEmpty)
+        #expect(grid.barriersForTile(atColumn: 1, row: 0).isEmpty)
+        #expect(grid.barriersForTile(atColumn: 2, row: 0).isEmpty)
+        #expect(grid.barriersForTile(atColumn: 0, row: 1).isEmpty)
+        #expect(grid.barriersForTile(atColumn: 1, row: 1).isEmpty)
+        #expect(grid.barriersForTile(atColumn: 3, row: 1).isEmpty)
+        #expect(grid.barriersForTile(atColumn: 0, row: 2).isEmpty)
+        #expect(grid.barriersForTile(atColumn: 1, row: 2).isEmpty)
+        #expect(grid.barriersForTile(atColumn: 2, row: 2).isEmpty)
     }
 
-    func testColumnRowByMoving_top() {
+    @Test
+    func columnRowByMoving_top() {
         let grid = Grid(columns: 3, rows: 3)
 
-        XCTAssert(grid.columnRowByMoving(column: 1, row: 1, direction: .top) == (1, 0))
+        #expect(grid.columnRowByMoving(column: 1, row: 1, direction: .top) == (1, 0))
     }
 
-    func testColumnRowByMoving_top_wrapping() {
+    @Test
+    func columnRowByMoving_top_wrapping() {
         let grid = Grid(columns: 3, rows: 3)
 
-        XCTAssert(grid.columnRowByMoving(column: 1, row: 0, direction: .top) == (1, grid.rows - 1))
+        #expect(grid.columnRowByMoving(column: 1, row: 0, direction: .top) == (1, grid.rows - 1))
     }
 
-    func testColumnRowByMoving_left() {
+    @Test
+    func columnRowByMoving_left() {
         let grid = Grid(columns: 3, rows: 3)
 
-        XCTAssert(grid.columnRowByMoving(column: 1, row: 1, direction: .left) == (0, 1))
+        #expect(grid.columnRowByMoving(column: 1, row: 1, direction: .left) == (0, 1))
     }
 
-    func testColumnRowByMoving_left_wrapping() {
+    @Test
+    func columnRowByMoving_left_wrapping() {
         let grid = Grid(columns: 3, rows: 3)
 
-        XCTAssert(
+        #expect(
             grid.columnRowByMoving(column: 0, row: 1, direction: .left) == (grid.columns - 1, 1)
         )
     }
 
-    func testColumnRowByMoving_right() {
+    @Test
+    func columnRowByMoving_right() {
         let grid = Grid(columns: 3, rows: 3)
 
-        XCTAssert(grid.columnRowByMoving(column: 1, row: 1, direction: .right) == (2, 1))
+        #expect(grid.columnRowByMoving(column: 1, row: 1, direction: .right) == (2, 1))
     }
 
-    func testColumnRowByMoving_right_wrapping() {
+    @Test
+    func columnRowByMoving_right_wrapping() {
         let grid = Grid(columns: 3, rows: 3)
 
-        XCTAssert(grid.columnRowByMoving(column: 2, row: 1, direction: .right) == (0, 1))
+        #expect(grid.columnRowByMoving(column: 2, row: 1, direction: .right) == (0, 1))
     }
 
-    func testColumnRowByMoving_bottom() {
+    @Test
+    func columnRowByMoving_bottom() {
         let grid = Grid(columns: 3, rows: 3)
 
-        XCTAssert(grid.columnRowByMoving(column: 1, row: 1, direction: .bottom) == (1, 2))
+        #expect(grid.columnRowByMoving(column: 1, row: 1, direction: .bottom) == (1, 2))
     }
 
-    func testColumnRowByMoving_bottom_wrapping() {
+    @Test
+    func columnRowByMoving_bottom_wrapping() {
         let grid = Grid(columns: 3, rows: 3)
 
-        XCTAssert(grid.columnRowByMoving(column: 1, row: 2, direction: .bottom) == (1, 0))
+        #expect(grid.columnRowByMoving(column: 1, row: 2, direction: .bottom) == (1, 0))
     }
 
-    func testEdgePort_neighborTiles() {
+    @Test
+    func edgePort_neighborTiles() {
         let grid = Grid(columns: 3, rows: 3)
 
-        XCTAssertEqual(grid.edgePort(from: (column: 1, row: 1), to: (1, 0)), .top)
-        XCTAssertEqual(grid.edgePort(from: (column: 1, row: 1), to: (2, 1)), .right)
-        XCTAssertEqual(grid.edgePort(from: (column: 1, row: 1), to: (1, 2)), .bottom)
-        XCTAssertEqual(grid.edgePort(from: (column: 1, row: 1), to: (0, 1)), .left)
+        #expect(grid.edgePort(from: (column: 1, row: 1), to: (1, 0)) == .top)
+        #expect(grid.edgePort(from: (column: 1, row: 1), to: (2, 1)) == .right)
+        #expect(grid.edgePort(from: (column: 1, row: 1), to: (1, 2)) == .bottom)
+        #expect(grid.edgePort(from: (column: 1, row: 1), to: (0, 1)) == .left)
     }
 
-    func testEdgePort_nonNeighborTiles_returnsNil() {
+    @Test
+    func edgePort_nonNeighborTiles_returnsNil() {
         let grid = Grid(columns: 3, rows: 3)
 
-        XCTAssertNil(grid.edgePort(from: (column: 1, row: 1), to: (0, 0)))
-        XCTAssertNil(grid.edgePort(from: (column: 1, row: 1), to: (2, 0)))
-        XCTAssertNil(grid.edgePort(from: (column: 1, row: 1), to: (2, 2)))
-        XCTAssertNil(grid.edgePort(from: (column: 1, row: 1), to: (0, 2)))
+        #expect(grid.edgePort(from: (column: 1, row: 1), to: (0, 0)) == nil)
+        #expect(grid.edgePort(from: (column: 1, row: 1), to: (2, 0)) == nil)
+        #expect(grid.edgePort(from: (column: 1, row: 1), to: (2, 2)) == nil)
+        #expect(grid.edgePort(from: (column: 1, row: 1), to: (0, 2)) == nil)
     }
 
-    func testEdgePort_neighborTiles_wrappingGrid() {
+    @Test
+    func edgePort_neighborTiles_wrappingGrid() {
         let grid = Grid(columns: 3, rows: 3, wrapping: true)
 
-        XCTAssertEqual(grid.edgePort(from: (column: 0, row: 1), to: (2, 1)), .left)
-        XCTAssertEqual(grid.edgePort(from: (column: 2, row: 1), to: (0, 1)), .right)
-        XCTAssertEqual(grid.edgePort(from: (column: 1, row: 0), to: (1, 2)), .top)
-        XCTAssertEqual(grid.edgePort(from: (column: 1, row: 2), to: (1, 0)), .bottom)
+        #expect(grid.edgePort(from: (column: 0, row: 1), to: (2, 1)) == .left)
+        #expect(grid.edgePort(from: (column: 2, row: 1), to: (0, 1)) == .right)
+        #expect(grid.edgePort(from: (column: 1, row: 0), to: (1, 2)) == .top)
+        #expect(grid.edgePort(from: (column: 1, row: 2), to: (1, 0)) == .bottom)
     }
 
-    func testEdgePort_neighborTiles_nonWrappingGrid_returnsNil() {
+    @Test
+    func edgePort_neighborTiles_nonWrappingGrid_returnsNil() {
         let grid = Grid(columns: 3, rows: 3, wrapping: false)
 
-        XCTAssertNil(grid.edgePort(from: (column: 0, row: 1), to: (2, 1)))
-        XCTAssertNil(grid.edgePort(from: (column: 2, row: 1), to: (0, 1)))
-        XCTAssertNil(grid.edgePort(from: (column: 1, row: 0), to: (1, 2)))
-        XCTAssertNil(grid.edgePort(from: (column: 1, row: 2), to: (1, 0)))
+        #expect(grid.edgePort(from: (column: 0, row: 1), to: (2, 1)) == nil)
+        #expect(grid.edgePort(from: (column: 2, row: 1), to: (0, 1)) == nil)
+        #expect(grid.edgePort(from: (column: 1, row: 0), to: (1, 2)) == nil)
+        #expect(grid.edgePort(from: (column: 1, row: 2), to: (1, 0)) == nil)
     }
 }

@@ -1,9 +1,10 @@
-import XCTest
+import Testing
 
 @testable import NetSolver
 
 class FlankedTileCheckerSolverStepTests: BaseSolverStepTestClass {
-    func testApply_flankedTTile() {
+    @Test
+    func apply_flankedTTile() {
         let grid = TestGridBuilder(columns: 3, rows: 3)
             .setTileKind(1, 1, kind: .T)
             .setTileKind(0, 1, kind: .endPoint)
@@ -15,7 +16,7 @@ class FlankedTileCheckerSolverStepTests: BaseSolverStepTestClass {
 
         let result = sut.apply(on: grid, delegate: mockDelegate)
 
-        XCTAssertEqual(result, [
+        #expect(result == [
             .markImpossibleOrientations(
                 column: 1,
                 row: 1,
@@ -24,7 +25,8 @@ class FlankedTileCheckerSolverStepTests: BaseSolverStepTestClass {
         ])
     }
 
-    func testApply_flankedLTile() {
+    @Test
+    func apply_flankedLTile() {
         let grid = TestGridBuilder(columns: 3, rows: 3)
             .setTileKind(1, 1, kind: .L)
             .setTileKind(0, 1, kind: .endPoint)
@@ -36,7 +38,7 @@ class FlankedTileCheckerSolverStepTests: BaseSolverStepTestClass {
 
         let result = sut.apply(on: grid, delegate: mockDelegate)
 
-        XCTAssertEqual(result, [
+        #expect(result == [
             .markImpossibleOrientations(
                 column: 1,
                 row: 1,
@@ -45,7 +47,8 @@ class FlankedTileCheckerSolverStepTests: BaseSolverStepTestClass {
         ])
     }
 
-    func testApply_flankedITile() {
+    @Test
+    func apply_flankedITile() {
         let grid = TestGridBuilder(columns: 3, rows: 3)
             .setTileKind(1, 1, kind: .I)
             .setTileKind(0, 1, kind: .endPoint)
@@ -57,7 +60,7 @@ class FlankedTileCheckerSolverStepTests: BaseSolverStepTestClass {
 
         let result = sut.apply(on: grid, delegate: mockDelegate)
 
-        XCTAssertEqual(result, [
+        #expect(result == [
             .lockOrientation(
                 column: 1,
                 row: 1,
@@ -66,7 +69,8 @@ class FlankedTileCheckerSolverStepTests: BaseSolverStepTestClass {
         ])
     }
 
-    func testApply_flankedEndpointTile() {
+    @Test
+    func apply_flankedEndpointTile() {
         let grid = TestGridBuilder(columns: 3, rows: 3)
             .setTileKind(1, 1, kind: .endPoint)
             .setTileKind(0, 1, kind: .endPoint)
@@ -78,7 +82,7 @@ class FlankedTileCheckerSolverStepTests: BaseSolverStepTestClass {
 
         let result = sut.apply(on: grid, delegate: mockDelegate)
 
-        XCTAssertEqual(result, [
+        #expect(result == [
             .lockOrientation(
                 column: 1,
                 row: 1,
@@ -87,7 +91,8 @@ class FlankedTileCheckerSolverStepTests: BaseSolverStepTestClass {
         ])
     }
 
-    func testApply_flankedLTile_twoEndpoints() {
+    @Test
+    func apply_flankedLTile_twoEndpoints() {
         let grid = TestGridBuilder(columns: 3, rows: 3)
             .setTileKind(1, 1, kind: .L)
             .setTileKind(0, 1, kind: .endPoint)
@@ -98,7 +103,7 @@ class FlankedTileCheckerSolverStepTests: BaseSolverStepTestClass {
 
         let result = sut.apply(on: grid, delegate: mockDelegate)
 
-        XCTAssertEqual(result, [
+        #expect(result == [
             .markImpossibleOrientations(
                 column: 1,
                 row: 1,
@@ -107,7 +112,8 @@ class FlankedTileCheckerSolverStepTests: BaseSolverStepTestClass {
         ])
     }
 
-    func testApply_flankedLTile_twoEndpoints_ignoreIfEndpointsOnOppositeEdges() {
+    @Test
+    func apply_flankedLTile_twoEndpoints_ignoreIfEndpointsOnOppositeEdges() {
         let grid = TestGridBuilder(columns: 3, rows: 3)
             .setTileKind(1, 1, kind: .L)
             .setTileKind(0, 1, kind: .endPoint)
@@ -118,6 +124,6 @@ class FlankedTileCheckerSolverStepTests: BaseSolverStepTestClass {
 
         let result = sut.apply(on: grid, delegate: mockDelegate)
 
-        XCTAssertEqual(result, [])
+        #expect(result == [])
     }
 }
