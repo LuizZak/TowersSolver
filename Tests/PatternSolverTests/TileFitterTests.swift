@@ -682,7 +682,7 @@ class TileFitterTests: XCTestCase {
     }
 
     func testFitRunsLatest_finalizeSingleTileRuns() {
-        // Runs: 
+        // Runs:
         // [O]
         // [O]
         // [O][O][O][O][O][O][O][O]
@@ -974,7 +974,7 @@ class TileFitterTests: XCTestCase {
     }
 
     func testEarliestAlignedRuns_encompassExistingRuns() {
-        // Runs: 
+        // Runs:
         // [O][O][O][O][O] (5x)
         // [O][O][O][O][O][O][O][O][O][O][O] (11x)
         // [O][O][O][O][O] (5x)
@@ -1031,7 +1031,7 @@ class TileFitterTests: XCTestCase {
     }
 
     func testLatestAlignedRuns_encompassExistingRuns() {
-        // Runs: 
+        // Runs:
         // [O][O][O][O][O] (5x)
         // [O][O][O][O][O][O][O][O][O][O][O] (11x)
         // [O][O][O][O][O] (5x)
@@ -1089,7 +1089,7 @@ class TileFitterTests: XCTestCase {
 
     // MARK: - Private test factory methods
 
-    private func makeSut(hint: PatternGrid.RunsHint, tiles: [PatternTile]) -> TileFitter {
+    private func makeSut(hint: PatternGrid.RunsHint, tiles: [PatternTile]) -> TileFitter<[PatternTile]> {
         return TileFitter(hint: hint, tiles: tiles)
     }
 
