@@ -19,6 +19,7 @@ public struct Grid: GridType, Equatable, Sendable {
     /// The number of vertical rows on this grid
     public let columns: Int
 
+    @inlinable
     public subscript(coordinates: Coordinates) -> Tile {
         get {
             return self[column: coordinates.column][coordinates.row]
@@ -28,6 +29,7 @@ public struct Grid: GridType, Equatable, Sendable {
         }
     }
 
+    @inlinable
     public subscript(column column: Int, row row: Int) -> Tile {
         get {
             assert(isWithinBounds(column: column, row: row), "isWithinBounds(column: \(column), row: \(row))")
@@ -82,6 +84,7 @@ public struct Grid: GridType, Equatable, Sendable {
 
     /// Returns `true` if the given column/row combination represents a valid
     /// tile in this grid.
+    @inline(always)
     public func isWithinBounds(column: Int, row: Int) -> Bool {
         return column >= 0 && row >= 0 && column < columns && row < rows
     }
@@ -92,6 +95,7 @@ public struct Grid: GridType, Equatable, Sendable {
     ///
     /// Neighbor detection ignores barriers, except for barriers placed for
     /// non-wrapping grids.
+    @inlinable
     public func areNeighbors(atColumn1 column1: Int, row1: Int, column2: Int, row2: Int) -> Bool {
         guard isWithinBounds(column: column1, row: row1),
             isWithinBounds(column: column2, row: row2)
@@ -132,6 +136,7 @@ public struct Grid: GridType, Equatable, Sendable {
     ///
     /// For tiles that are at the corners of the grid, the surrounding tiles list
     /// includes tiles that are wrapped around the grid on the opposite sides.
+    @inlinable
     public func surroundingTiles(column: Int, row: Int) -> [(tile: Tile, edge: EdgePort)] {
         func fetch(_ edgePort: EdgePort) -> (Tile, EdgePort) {
             let (c, r) = columnRowByMoving(column: column, row: row, direction: edgePort)
@@ -153,6 +158,7 @@ public struct Grid: GridType, Equatable, Sendable {
     /// If querying tiles at the edge of the grid with a direction that points to
     /// out-of-bounds, the resulting column/row are wrapped around to the
     /// opposite side of the grid.
+    @inlinable
     public func columnRowByMoving(column: Int, row: Int, direction: EdgePort) -> (column: Int, row: Int) {
         var column = column
         var row = row
@@ -187,6 +193,7 @@ public struct Grid: GridType, Equatable, Sendable {
     /// combination.
     ///
     /// Includes barriers for outer edge tiles for non-wrapping grids.
+    @inlinable
     public func barriersForTile(atColumn column: Int, row: Int) -> Set<EdgePort> {
         var result: Set<EdgePort> = []
 
@@ -218,6 +225,7 @@ public struct Grid: GridType, Equatable, Sendable {
     ///
     /// Edge port ignores tile kinds and orientations and operates solely on
     /// coordinates.
+    @inlinable
     public func edgePort(from tile1: (column: Int, row: Int), to tile2: (column: Int, row: Int)) -> EdgePort? {
         guard
             areNeighbors(

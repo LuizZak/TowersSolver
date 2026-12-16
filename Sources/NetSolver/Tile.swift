@@ -1,7 +1,16 @@
-/// A Net tile
+/// A Net tile.
 public struct Tile: Equatable, Sendable {
     public var kind: Kind
     public var orientation: Orientation
+
+    /// Returns the set of edge ports that are available for this tile in its
+    /// current orientation.
+    ///
+    /// - seeAlso: `kind`
+    /// - seeAlso: `orientation`
+    var ports: Set<EdgePort> {
+        Self.portsForTile(kind: kind, orientation: orientation)
+    }
 
     /// Whether this tile has been marked as locked by the solver, indicating
     /// that it has been solved.
@@ -24,7 +33,7 @@ extension Tile {
     /// a dead end.
     ///
     /// - seealso: `Orientation`
-    public enum Kind: Sendable, BitwiseCopyable {
+    public enum Kind: Int, CaseIterable, Sendable, BitwiseCopyable {
         case I
         case L
         case T
@@ -72,10 +81,13 @@ extension Tile {
             switch self {
             case .north:
                 return "north"
+
             case .east:
                 return "east"
+
             case .south:
                 return "south"
+
             case .west:
                 return "west"
             }

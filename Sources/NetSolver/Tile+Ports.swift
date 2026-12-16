@@ -1,51 +1,113 @@
 extension Tile {
-    /// Returns the set of edge ports that are available for this tile in its
-    /// current orientation.
-    ///
-    /// - seeAlso: `kind`
-    /// - seeAlso: `orientation`
-    var ports: Set<EdgePort> {
-        return Self.portsForTile(kind: kind, orientation: orientation)
-    }
-
     /// Returns all available ports that are common across the given orientations
-    /// for this tile's kind
+    /// for this tile's kind.
     func commonAvailablePorts(orientations: Set<Tile.Orientation>) -> Set<EdgePort> {
-        let portsSet = orientations.map { orientation -> Set<EdgePort> in
-            Tile.portsForTile(kind: kind, orientation: orientation)
+        var result: Set<EdgePort> = Set(EdgePort.allCases)
+
+        for orientation in orientations {
+            Tile.intersectingPortsForTile(kind: kind, orientation: orientation, from: &result)
         }
-        return portsSet.reduce(Set(EdgePort.allCases), { $0.intersection($1) })
+
+        return result
     }
 
     /// Returns all unavailable ports that are common across the given orientations
-    /// for this tile's kind
+    /// for this tile's kind.
     func commonUnavailablePorts(orientations: Set<Tile.Orientation>) -> Set<EdgePort> {
-        let portsSet = orientations.map { orientation -> Set<EdgePort> in
-            Tile.portsForTile(kind: kind, orientation: orientation)
+        var result: Set<EdgePort> = Set(EdgePort.allCases)
+
+        for orientation in orientations {
+            Tile.subtractingPortsForTile(kind: kind, orientation: orientation, from: &result)
         }
-        return portsSet.reduce(Set(EdgePort.allCases), { $0.subtracting($1) })
+
+        return result
     }
 }
 
 extension Tile {
     /// Returns the set of edge ports that are available for a given combination
-    /// of tile kind and orientation
+    /// of tile kind and orientation.
     static func portsForTile(kind: Tile.Kind, orientation: Tile.Orientation) -> Set<EdgePort> {
+        return _cachedPortsForTile[kind.rawValue][orientation.rawValue]
+    }
+
+    /// Returns the set of edge ports that are available for a given combination
+    /// of tile kind and orientation.
+    fileprivate static func _uncachedPortsForTile(kind: Tile.Kind, orientation: Tile.Orientation) -> Set<EdgePort> {
         let edgePort = orientation.asEdgePort
 
         switch kind {
         // I piece
         case .I:
             return [edgePort, edgePort.opposite]
+
         // L piece
         case .L:
             return [edgePort, edgePort.rightRotated]
+
         // T piece
         case .T:
             return [edgePort.leftRotated, edgePort, edgePort.rightRotated]
+
         // End piece
         case .endPoint:
             return [edgePort]
+        }
+    }
+
+    /// Intersects the set of edge ports that are available from a given combination
+    /// of tile kind and orientation from a given set.
+    fileprivate static func intersectingPortsForTile(kind: Tile.Kind, orientation: Tile.Orientation, from result: inout Set<EdgePort>) {
+        let edgePort = orientation.asEdgePort
+
+        switch kind {
+        // I piece
+        case .I:
+            result.remove(edgePort.leftRotated)
+            result.remove(edgePort.rightRotated)
+
+        // L piece
+        case .L:
+            result.remove(edgePort.leftRotated)
+            result.remove(edgePort.opposite)
+
+        // T piece
+        case .T:
+            result.remove(edgePort.opposite)
+
+        // End piece
+        case .endPoint:
+            result.remove(edgePort.leftRotated)
+            result.remove(edgePort.opposite)
+            result.remove(edgePort.rightRotated)
+        }
+    }
+
+    /// Subtracts the set of edge ports that are available from a given combination
+    /// of tile kind and orientation from a given set.
+    fileprivate static func subtractingPortsForTile(kind: Tile.Kind, orientation: Tile.Orientation, from result: inout Set<EdgePort>) {
+        let edgePort = orientation.asEdgePort
+
+        switch kind {
+        // I piece
+        case .I:
+            result.remove(edgePort)
+            result.remove(edgePort.opposite)
+
+        // L piece
+        case .L:
+            result.remove(edgePort)
+            result.remove(edgePort.rightRotated)
+
+        // T piece
+        case .T:
+            result.remove(edgePort.leftRotated)
+            result.remove(edgePort)
+            result.remove(edgePort.rightRotated)
+
+        // End piece
+        case .endPoint:
+            result.remove(edgePort)
         }
     }
 
@@ -72,12 +134,15 @@ extension Tile {
             case (.top, .right), (.right, .top):
                 kind = .L
                 orientation = .north
+
             case (.right, .bottom), (.bottom, .right):
                 kind = .L
                 orientation = .east
+
             case (.bottom, .left), (.left, .bottom):
                 kind = .L
                 orientation = .south
+
             case (.left, .top), (.top, .left):
                 kind = .L
                 orientation = .west
@@ -86,9 +151,11 @@ extension Tile {
             case (.top, .bottom), (.bottom, .top):
                 kind = .I
                 orientation = .north
+
             case (.right, .left), (.left, .right):
                 kind = .I
                 orientation = .east
+
             default:
                 return nil
             }
@@ -100,12 +167,16 @@ extension Tile {
             switch (normalizedPorts[0], normalizedPorts[1], normalizedPorts[2]) {
             case (.top, .right, .left):
                 orientation = .north
+
             case (.top, .right, .bottom):
                 orientation = .east
+
             case (.right, .bottom, .left):
                 orientation = .south
+
             case (.top, .bottom, .left):
                 orientation = .west
+
             default:
                 return nil
             }
@@ -117,3 +188,19 @@ extension Tile {
         return Tile(kind: kind, orientation: orientation)
     }
 }
+
+private let _cachedPortsForTile: [[Set<EdgePort>]] = {
+    var result: [[Set<EdgePort>]] = []
+
+    for kind in Tile.Kind.allCases {
+        var inner: [Set<EdgePort>] = []
+
+        for orientation in Tile.Orientation.allCases {
+            inner.append(Tile._uncachedPortsForTile(kind: kind, orientation: orientation))
+        }
+
+        result.append(inner)
+    }
+
+    return result
+}()

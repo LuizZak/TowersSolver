@@ -45,7 +45,7 @@
 ///     │       │       │
 ///    ─┼───────┼───────┼─
 ///        ...
-public struct FlankedTileCheckerSolverStep: NetSolverStep, Sendable {
+struct FlankedTileCheckerSolverStep: NetSolverStep, Sendable {
     func apply(on grid: Grid, delegate: NetSolverDelegate) -> [GridAction] {
         var actions: [GridAction] = []
 

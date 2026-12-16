@@ -40,18 +40,38 @@ struct GridMetadata: Sendable {
         metadata[row][column].possibleOrientations = orientations
     }
 
-    mutating func subtractPossibleOrientations(
+    mutating func setRequiredPorts(
         column: Int,
         row: Int,
-        _ orientations: Set<Tile.Orientation>
+        _ requiredPorts: Set<EdgePort>?
     ) {
-        metadata[row][column].possibleOrientations.subtract(orientations)
+        metadata[row][column].requiredPorts = requiredPorts
+    }
+
+    mutating func setUnavailablePorts(
+        column: Int,
+        row: Int,
+        _ unavailableIncomingPorts: Set<EdgePort>?
+    ) {
+        metadata[row][column].unavailableIncomingPorts = unavailableIncomingPorts
     }
 
     /// Returns the list of possible orientations for a tile at a given column/row
     /// combination.
     func possibleOrientations(column: Int, row: Int) -> Set<Tile.Orientation> {
-        return metadata(atColumn: column, row: row).possibleOrientations
+        metadata(atColumn: column, row: row).possibleOrientations
+    }
+
+    /// Returns the list of required ports for a tile at a given column/row
+    /// combination.
+    func requiredPorts(column: Int, row: Int) -> Set<EdgePort>? {
+        metadata(atColumn: column, row: row).requiredPorts
+    }
+
+    /// Returns the list of unavailable ports for a tile at a given column/row
+    /// combination.
+    func unavailableIncomingPorts(column: Int, row: Int) -> Set<EdgePort>? {
+        metadata(atColumn: column, row: row).unavailableIncomingPorts
     }
 }
 
@@ -61,8 +81,14 @@ extension GridMetadata {
         /// Kind of tile
         var kind: Tile.Kind
 
-        /// Set of possible orientations for this tile
+        /// Set of possible orientations for a tile
         var possibleOrientations: Set<Tile.Orientation> = Set(Tile.Orientation.allCases)
+
+        /// Set of required ports for a tile.
+        var requiredPorts: Set<EdgePort>?
+
+        /// Set of currently unavailable incoming ports for a tile.
+        var unavailableIncomingPorts: Set<EdgePort>?
 
         init(tile: Tile) {
             kind = tile.kind

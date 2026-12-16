@@ -91,7 +91,7 @@ struct Solver_PerformanceTests {
 
         measure(releaseOnly: true) {
             let sut = Solver(grid: gridGen.grid)
-            sut.maxGuesses = 49
+            sut.maxGuesses = 50
 
             _ = sut.solve()
         }

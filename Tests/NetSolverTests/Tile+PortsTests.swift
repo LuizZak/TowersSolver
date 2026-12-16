@@ -2,7 +2,7 @@ import Testing
 
 @testable import NetSolver
 
-struct Tile_PortTets {
+struct Tile_PortsTests {
     @Test
     func ports_lineTile() {
         assertPortsForTile(
@@ -271,7 +271,7 @@ struct Tile_PortTets {
 }
 
 // MARK: - Assertion functions
-extension Tile_PortTets {
+extension Tile_PortsTests {
     fileprivate func assertPortsForTile(
         _ tile: Tile,
         match expected: Set<EdgePort>,

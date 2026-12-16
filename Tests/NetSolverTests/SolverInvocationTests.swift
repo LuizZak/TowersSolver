@@ -206,7 +206,7 @@ struct SolverInvcationTests {
             .build()
         let sut = SolverInvocation(grid: grid)
 
-        sut.performGridAction(.markUnavailableIngoing(column: 0, row: 0, [.top]))
+        _=sut.performGridAction(.markUnavailableIngoing(column: 0, row: 0, [.top]))
 
         #expect(sut.metadata.possibleOrientations(column: 0, row: 0) == [.east, .south])
     }

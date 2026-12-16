@@ -15,7 +15,6 @@ public final class Solver: GameSolverType {
     /// indicating whether the solve attempt succeeded.
     public func solve() -> SolverState {
         let solverInvocation = SolverInvocation(grid: grid)
-        solverInvocation.resetPossibleOrientationsSet()
         solverInvocation.maxGuesses = maxGuesses
 
         enqueueInitialSteps(on: solverInvocation)

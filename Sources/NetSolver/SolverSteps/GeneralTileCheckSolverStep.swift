@@ -12,14 +12,22 @@ struct GeneralTileCheckSolverStep: NetSolverStep, Sendable {
 
     func apply(on grid: Grid, delegate: NetSolverDelegate) -> [GridAction] {
         let tile = grid[column: column, row: row]
-        guard !tile.isLocked else {
+        if tile.isLocked {
             return []
         }
 
-        let required = delegate.requiredPortsForTile(atColumn: column, row: row)
+        let required =
+            delegate
+            .requiredPortsForTile(atColumn: column, row: row)
+
+        let unavailableIncoming =
+            delegate
+            .unavailableIncomingPortsForTile(atColumn: column, row: row)
+
         let unavailableOutgoing =
-            delegate.guaranteedOutgoingUnavailablePortsForTile(atColumn: column, row: row)
-            .union(delegate.unavailableIncomingPortsForTile(atColumn: column, row: row))
+            delegate
+            .guaranteedOutgoingUnavailablePortsForTile(atColumn: column, row: row)
+            .union(unavailableIncoming)
 
         // If required set has items in common with guaranteed unavailable set,
         // the grid is invalid.
@@ -53,8 +61,7 @@ struct GeneralTileCheckSolverStep: NetSolverStep, Sendable {
             var unavailablePorts = tile.commonUnavailablePorts(orientations: remainingSet)
 
             // Remove from set ports that are already reported as unavailable
-            unavailablePorts
-                .subtract(delegate.unavailableIncomingPortsForTile(atColumn: column, row: row))
+            unavailablePorts.subtract(unavailableIncoming)
 
             let actionsForNeighboringTiles: [GridAction] = unavailablePorts.sorted().map {
                 let (col, row) = grid.columnRowByMoving(column: column, row: row, direction: $0)

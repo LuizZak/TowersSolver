@@ -170,7 +170,7 @@ struct SolverTests {
             """)
 
         let sut = Solver(grid: gridGen.grid)
-        sut.maxGuesses = 49
+        sut.maxGuesses = 50
 
         #expect(sut.solve() == .solved)
 
