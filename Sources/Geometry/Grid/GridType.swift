@@ -320,38 +320,56 @@ public extension GridType {
     func tilesOrthogonallyAdjacentTo(column: Int, row: Int) -> GridTileView<Self>? {
         precondition(self.isWithinBounds(column: column, row: row), "self.isWithinBounds(coords)")
 
+        var result: [CoordinateType] = []
+
         let center = makeCoordinates(column: column, row: row)
-        let left = shifting(coords: center, byColumn: -1, row: 0)
-        let top = shifting(coords: center, byColumn: 0, row: -1)
-        let right = shifting(coords: center, byColumn: 1, row: 0)
-        let bottom = shifting(coords: center, byColumn: 0, row: 1)
 
-        let coords = [left, top, right, bottom].compactMap({$0})
+        if let left = shifting(coords: center, byColumn: -1, row: 0) {
+            result.append(left)
+        }
+        if let top = shifting(coords: center, byColumn: 0, row: -1) {
+            result.append(top)
+        }
+        if let right = shifting(coords: center, byColumn: 1, row: 0) {
+            result.append(right)
+        }
+        if let bottom = shifting(coords: center, byColumn: 0, row: 1) {
+            result.append(bottom)
+        }
 
-        if coords.isEmpty {
+        if result.isEmpty {
             return nil
         }
 
-        return .init(grid: self, source: .arbitrary(coords))
+        return .init(grid: self, source: .arbitrary(result))
     }
 
     @inlinable
     func tilesDiagonallyAdjacentTo(column: Int, row: Int) -> GridTileView<Self>? {
         precondition(self.isWithinBounds(column: column, row: row), "self.isWithinBounds(coords)")
 
+        var result: [CoordinateType] = []
+
         let center = makeCoordinates(column: column, row: row)
-        let topLeft = shifting(coords: center, byColumn: -1, row: -1)
-        let topRight = shifting(coords: center, byColumn: 1, row: -1)
-        let bottomLeft = shifting(coords: center, byColumn: -1, row: 1)
-        let bottomRight = shifting(coords: center, byColumn: 1, row: 1)
 
-        let coords = [topLeft, topRight, bottomLeft, bottomRight].compactMap({$0})
+        if let topLeft = shifting(coords: center, byColumn: -1, row: -1) {
+            result.append(topLeft)
+        }
+        if let topRight = shifting(coords: center, byColumn: 1, row: -1) {
+            result.append(topRight)
+        }
+        if let bottomLeft = shifting(coords: center, byColumn: -1, row: 1) {
+            result.append(bottomLeft)
+        }
+        if let bottomRight = shifting(coords: center, byColumn: 1, row: 1) {
+            result.append(bottomRight)
+        }
 
-        if coords.isEmpty {
+        if result.isEmpty {
             return nil
         }
 
-        return .init(grid: self, source: .arbitrary(coords))
+        return .init(grid: self, source: .arbitrary(result))
     }
 
     @inlinable
@@ -381,8 +399,7 @@ public extension GridType {
 
     @inlinable
     func indexToColumnRow(_ index: Int) -> CoordinateType {
-        let column = index % columns
-        let row = index / columns
+        let (row, column) = index.quotientAndRemainder(dividingBy: columns)
 
         return makeCoordinates(column: column, row: row)
     }
@@ -438,12 +455,12 @@ public extension GridType where CoordinateType == Coordinates {
 
     @inlinable
     func isWithinBounds(_ coords: CoordinateType) -> Bool {
-        return isWithinBounds(column: coords.column, row: coords.row)
+        isWithinBounds(column: coords.column, row: coords.row)
     }
 
     @inlinable
     func makeCoordinates(column: Int, row: Int) -> CoordinateType {
-        return Coordinates(column: column, row: row)
+        Coordinates(column: column, row: row)
     }
 
     @inlinable
