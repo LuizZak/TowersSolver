@@ -3,6 +3,9 @@ public struct LightUpTile: Hashable, Sendable, BitwiseCopyable {
     /// The state of this tile.
     public var state: State
 
+    /// Tile lit status.
+    internal var isLit: Bool
+
     /// Returns `true` if this tile is a wall.
     ///
     /// Alias for `self.state.isWall`.
@@ -48,6 +51,7 @@ public struct LightUpTile: Hashable, Sendable, BitwiseCopyable {
 
     public init(state: LightUpTile.State) {
         self.state = state
+        isLit = state.isLight
     }
 
     /// Represents a kind of a tile.
