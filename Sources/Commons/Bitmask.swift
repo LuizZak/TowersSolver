@@ -230,9 +230,9 @@ public struct Bitmask<Storage: FixedWidthInteger> {
     /// - precondition: `index >= 0`.
     @inlinable
     public func isBitSet(_ index: Int) -> Bool {
-        let modBit = index % Storage.bitWidth
+        let (storageIndex, modBit) = storageIndexAndBitOffset(for: index)
+
         let mask: Storage = 0b1 << modBit
-        let storageIndex = storageIndex(for: index)
 
         return (self[storageIndex: storageIndex] & mask) != 0
     }
@@ -269,7 +269,7 @@ public struct Bitmask<Storage: FixedWidthInteger> {
         let bitStart = offset
         let bitEnd = offset + Storage.bitWidth
 
-        let startIndex = storageIndex(for: bitStart)
+        let (startIndex, modOffset) = storageIndexAndBitOffset(for: bitStart)
         let endIndex = storageIndex(for: bitEnd)
 
         assert(
@@ -281,7 +281,6 @@ public struct Bitmask<Storage: FixedWidthInteger> {
             return self[safeStorageIndex: startIndex]
         }
 
-        let modOffset = offset % Storage.bitWidth
         var result: Storage = 0b0
 
         let bits0 = self[safeStorageIndex: startIndex]
@@ -358,7 +357,7 @@ public struct Bitmask<Storage: FixedWidthInteger> {
 
         ensureBitCount(index + 1)
 
-        let (storageIndex, modBit) = index.quotientAndRemainder(dividingBy: Storage.bitWidth)
+        let (storageIndex, modBit) = storageIndexAndBitOffset(for: index)
         let mask: Storage = 0b1 << modBit
 
         self[storageIndex: storageIndex] |= mask
@@ -375,7 +374,7 @@ public struct Bitmask<Storage: FixedWidthInteger> {
 
         ensureBitCount(index + 1)
 
-        let (storageIndex, modBit) = index.quotientAndRemainder(dividingBy: Storage.bitWidth)
+        let (storageIndex, modBit) = storageIndexAndBitOffset(for: index)
         let mask: Storage = 0b1 << modBit
 
         self[storageIndex: storageIndex] &= ~mask
@@ -514,7 +513,7 @@ public struct Bitmask<Storage: FixedWidthInteger> {
 
     @usableFromInline
     mutating func ensureBitCount(_ count: Int) {
-        let (storageCount, remainder) = count.quotientAndRemainder(dividingBy: Storage.bitWidth)
+        let (storageCount, remainder) = storageIndexAndBitOffset(for: count)
 
         if remainder > 0 {
             _storage.ensureCapacity(count: storageCount + 1)
@@ -526,6 +525,12 @@ public struct Bitmask<Storage: FixedWidthInteger> {
     @inlinable
     func storageIndex(for bitIndex: Int) -> Int {
         bitIndex / Storage.bitWidth
+    }
+
+    @inlinable
+    func storageIndexAndBitOffset(for bitIndex: Int) -> (storageIndex: Int, bitIndex: Int) {
+        let (index, bitIndex) = bitIndex.quotientAndRemainder(dividingBy: Storage.bitWidth)
+        return (index, bitIndex)
     }
 
     /// For a given bit start and count, invokes a given closure to retrieve the
@@ -544,8 +549,8 @@ public struct Bitmask<Storage: FixedWidthInteger> {
         count: Int,
         _ closure: (Storage, _ start: Int, _ count: Int) throws(E) -> Void
     ) throws(E) {
-        let startStorage = storageIndex(for: start)
-        let endStorage = storageIndex(for: start + count)
+        let (startStorage, startBitOffset) = storageIndexAndBitOffset(for: start)
+        let (endStorage, finalBitOffset) = storageIndexAndBitOffset(for: start + count)
 
         // Start cell only access
         if startStorage | endStorage == 0 {
@@ -553,9 +558,8 @@ public struct Bitmask<Storage: FixedWidthInteger> {
             return
         }
 
-        let finalBitOffset = (start + count) % Storage.bitWidth
         for index in startStorage...endStorage {
-            let startBit = index > startStorage ? 0 : start % Storage.bitWidth
+            let startBit = index > startStorage ? 0 : startBitOffset
             let endBit = index < endStorage ? Storage.bitWidth : finalBitOffset
 
             try closure(self[storageIndex: index], startBit, endBit - startBit)
@@ -577,8 +581,8 @@ public struct Bitmask<Storage: FixedWidthInteger> {
         count: Int,
         _ closure: (inout Storage, _ start: Int, _ count: Int) throws(E) -> Void
     ) throws(E) {
-        let startStorage = storageIndex(for: start)
-        let endStorage = storageIndex(for: start + count)
+        let (startStorage, startBitOffset) = storageIndexAndBitOffset(for: start)
+        let (endStorage, finalBitOffset) = storageIndexAndBitOffset(for: start + count)
 
         // Start cell only access
         if startStorage | endStorage == 0 {
@@ -586,9 +590,8 @@ public struct Bitmask<Storage: FixedWidthInteger> {
             return
         }
 
-        let finalBitOffset = (start + count) % Storage.bitWidth
         for index in startStorage...endStorage {
-            let startBit = index > startStorage ? 0 : start
+            let startBit = index > startStorage ? 0 : startBitOffset
             let endBit = index < endStorage ? Storage.bitWidth : finalBitOffset
 
             try closure(&self[storageIndex: index], startBit, endBit - startBit)
@@ -597,7 +600,7 @@ public struct Bitmask<Storage: FixedWidthInteger> {
 
     @inlinable
     mutating func _shift(count: Int) {
-        switch count.quotientAndRemainder(dividingBy: Storage.bitWidth) {
+        switch storageIndexAndBitOffset(for: count) {
         case (let q, 0):
             // If shift is a multiple of Storage.bitWidth, do a full storage
             // shift instead.
