@@ -233,11 +233,15 @@ public struct LightUpGrid: GridType, Equatable, Sendable {
             return true
         }
 
-        guard let tiles = allSpacesVisible(from: coord) else {
-            return false
+        if let coords = allCoordinatesVisible(from: coord) {
+            for coords in coords {
+                if self[coords].isLight {
+                    return true
+                }
+            }
         }
 
-        return tiles.contains(where: \.isLight)
+        return false
     }
 
     /// Returns a view of all spaces orthogonally connected to a specified tile,
