@@ -109,7 +109,7 @@ extension TowerVisibilityNode {
     ///
     /// Non-solvable permutations (when e.g. a combination leaves a cell that
     /// cannot be filled with any valid value) are stripped away before returning.
-    public static func visibilities(from cells: [Cell]) -> TowerVisibilityNode {
+    public static func visibilities<C: Collection>(from cells: C) -> TowerVisibilityNode where C.Element == Cell, C.Index == Int {
         var root = TowerVisibilityNode(height: -1)
         _permute(onto: &root, cells: cells)
 
@@ -118,7 +118,7 @@ extension TowerVisibilityNode {
         return root
     }
 
-    private static func _permute(onto node: inout TowerVisibilityNode, cells: [Cell]) {
+    private static func _permute<C: Collection>(onto node: inout TowerVisibilityNode, cells: C) where C.Element == Cell, C.Index == Int {
         guard let next = cells.first else {
             return
         }
@@ -151,21 +151,19 @@ extension TowerVisibilityNode {
         }
     }
 
-    private static func _strippingHeight(_ height: Int, from cells: some Sequence<Cell>) -> [Cell] {
-        let heightTest: (Int) -> Bool = { h in h != height }
-
+    private static func _strippingHeight<C: Collection>(_ height: Int, from cells: C) -> [Cell] where C.Element == Cell {
         return cells.map { cell in
             switch cell {
             case .empty:
                 return cell
 
-            case .hint(let heights):
-                let newHeights = heights.filter(heightTest)
+            case .hint(var heights):
+                heights.remove(height)
 
-                return Cell.fromHeights(newHeights)
+                return Cell.fromHeights(heights)
 
-            case .solved(let height):
-                if heightTest(height) {
+            case .solved(let h):
+                if h != height {
                     return cell
                 }
 

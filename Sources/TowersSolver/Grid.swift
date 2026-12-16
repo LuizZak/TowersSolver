@@ -105,17 +105,37 @@ public struct Grid: Sendable {
         return orientation == .lookingFromLeft ? cells : cells.reversed()
     }
 
+    func columnView(x: Int, orientation: ColumnOrientation) -> CellView {
+        switch orientation {
+        case .lookingDown:
+            return CellView(grid: self, source: .column(x, reversed: false))
+
+        case .lookingUp:
+            return CellView(grid: self, source: .column(x, reversed: true))
+        }
+    }
+
+    func rowView(y: Int, orientation: RowOrientation) -> CellView {
+        switch orientation {
+        case .lookingFromLeft:
+            return CellView(grid: self, source: .row(y, reversed: false))
+
+        case .lookingFromRight:
+            return CellView(grid: self, source: .row(y, reversed: true))
+        }
+    }
+
     /// Gets a cell at a given coordinate.
     public func cellAt(x: Int, y: Int) -> Cell {
         return cells[_index(forX: x, y: y)]
     }
 
     /// Changes the cell at a given coordinate to a specified cell value.
-    mutating func setCellAt(x: Int, y: Int, to cell: Cell) {
+    public mutating func setCellAt(x: Int, y: Int, to cell: Cell) {
         cells[_index(forX: x, y: y)] = cell
     }
 
-    mutating func modifyingCellAt(x: Int, y: Int, _ closure: (inout Cell) -> Void) {
+    public mutating func modifyingCellAt(x: Int, y: Int, _ closure: (inout Cell) -> Void) {
         closure(&cells[_index(forX: x, y: y)])
     }
 
@@ -272,5 +292,59 @@ extension Sequence where Iterator.Element == Cell {
     /// solution. Places 0 on indexes of cells that where not solved yet.
     public func solutionHeights() -> [Int] {
         return map { cell in cell.solution ?? 0 }
+    }
+}
+
+public struct CellView {
+    public var grid: Grid
+    public var source: Source
+
+    public enum Source {
+        case row(Int, reversed: Bool)
+        case column(Int, reversed: Bool)
+    }
+}
+
+extension CellView: BidirectionalCollection {
+    public typealias Element = Cell
+    public typealias Index = Int
+
+    @inlinable
+    public var startIndex: Int {
+        0
+    }
+
+    @inlinable
+    public var endIndex: Int {
+        grid.size
+    }
+
+    @inlinable
+    public subscript(position: Int) -> Cell {
+        get {
+            switch source {
+            case .row(let row, reversed: false):
+                return grid.cellAt(x: position, y: row)
+
+            case .row(let row, reversed: true):
+                return grid.cellAt(x: (grid.size - 1) - position, y: row)
+
+            case .column(let column, reversed: false):
+                return grid.cellAt(x: column, y: position)
+
+            case .column(let column, reversed: true):
+                return grid.cellAt(x: column, y: (grid.size - 1) - position)
+            }
+        }
+    }
+
+    @inlinable
+    public func index(after i: Int) -> Int {
+        i + 1
+    }
+
+    @inlinable
+    public func index(before i: Int) -> Int {
+        i - 1
     }
 }

@@ -73,17 +73,27 @@ public class Solver: GameSolverType {
         }
     }
 
+    /// When in interactive mode, executes a given closure, optionally only when
+    /// descriptive matches the input value.
+    @inline(always)
+    private final func _onInteractive(descriptiveOnly: Bool = false, _ closure: () -> Void) {
+        if interactive && descriptive == descriptiveOnly {
+            closure()
+        }
+    }
+
     /// When in interactive mode, sets the value of the _coord variable
     private func _setCoord(_ coord: @autoclosure () -> String) {
-        if interactive {
+        _onInteractive {
             _coord = coord()
         }
     }
 
     /// When in descriptive interactive mode, accumulates the string for printing
     /// later.
-    private func _print(_ desc: @autoclosure () -> String) {
-        if interactive && descriptive {
+    @inline(always)
+    private final func _printInteractive(_ desc: @autoclosure () -> String) {
+        _onInteractive(descriptiveOnly: true) {
             if !_description.isEmpty {
                 _description += "\n"
             }
@@ -95,8 +105,9 @@ public class Solver: GameSolverType {
     /// When in descriptive interactive mode, prints contents of `_description`
     /// string to stdout.
     private func _flushDescriptiveText() {
-        if interactive && descriptive {
+        _onInteractive(descriptiveOnly: true) {
             print(_description)
+
             _description = ""
         }
     }
@@ -120,13 +131,15 @@ public class Solver: GameSolverType {
     /// it belongs.
     private func runStepAcrossLines<E>(
         _ step: (
-            _ visible: Int, _ towers: [Cell], _ convertCoord: (_ index: Int) -> (x: Int, y: Int)
+            _ visible: Int,
+            _ towers: CellView,
+            _ convertCoord: (_ index: Int) -> (x: Int, y: Int)
         ) throws(E) -> Void
     ) throws(E) {
         for (x, v) in grid.visibilities.top.enumerated() {
             _setCoord("column \(x + 1) (top)")
 
-            try step(v, grid.column(x: x, orientation: .lookingDown), { (x: x, y: $0) })
+            try step(v, grid.columnView(x: x, orientation: .lookingDown), { (x: x, y: $0) })
         }
 
         for (x, v) in grid.visibilities.bottom.enumerated() {
@@ -134,7 +147,7 @@ public class Solver: GameSolverType {
 
             try step(
                 v,
-                grid.column(x: x, orientation: .lookingUp),
+                grid.columnView(x: x, orientation: .lookingUp),
                 { (x: x, y: grid.size - 1 - $0) }
             )
         }
@@ -142,7 +155,7 @@ public class Solver: GameSolverType {
         for (y, v) in grid.visibilities.left.enumerated() {
             _setCoord("row \(y + 1) (left)")
 
-            try step(v, grid.row(y: y, orientation: .lookingFromLeft), { (x: $0, y: y) })
+            try step(v, grid.rowView(y: y, orientation: .lookingFromLeft), { (x: $0, y: y) })
         }
 
         for (y, v) in grid.visibilities.right.enumerated() {
@@ -150,7 +163,7 @@ public class Solver: GameSolverType {
 
             try step(
                 v,
-                grid.row(y: y, orientation: .lookingFromRight),
+                grid.rowView(y: y, orientation: .lookingFromRight),
                 { (x: grid.size - 1 - $0, y: y) }
             )
         }
@@ -159,9 +172,7 @@ public class Solver: GameSolverType {
     /// Fills in each cell of the grid w/ solve hints based on the visibility set
     /// on the outer edges of the grid.
     public func fillHints() {
-        if interactive {
-            _print("Resetting grid hints and excluding obvious nots...")
-        }
+        _printInteractive("Resetting grid hints and excluding obvious nots...")
 
         // Reset hints
         grid.resetHints(toAllPossible: true)
@@ -196,7 +207,7 @@ public class Solver: GameSolverType {
             }
         }
 
-        if interactive {
+        _onInteractive {
             // Re-print grid
             gridPrinter.printGrid(grid: grid)
             _flushDescriptiveText()
@@ -206,7 +217,11 @@ public class Solver: GameSolverType {
         }
     }
 
-    private func excludeHints(visible: Int, towers: [Cell], setNot: (Int, Int) -> Void) {
+    private func excludeHints<C: Collection>(
+        visible: Int,
+        towers: C,
+        setNot: (Int, Int) -> Void
+    ) where C.Element == Cell, C.Index == Int {
         // Case 1: For 1 < v < towers, the largest possible tower height will always
         // be at least 'v' distance from the corner.
         // E.g.:
@@ -228,8 +243,12 @@ public class Solver: GameSolverType {
                     }
                 }
 
-                if interactive && descriptive && _set {
-                    _print(
+                _onInteractive(descriptiveOnly: true) {
+                    guard _set else {
+                        return
+                    }
+
+                    _printInteractive(
                         "[\(visible)] At \(_coord): Removing impossible \(r) tower heights for visibility \(visible)"
                     )
                 }
@@ -275,7 +294,11 @@ public class Solver: GameSolverType {
         }
     }
 
-    private func fillTrivial(visible: Int, towers: [Cell], set: (Int, Int) -> Void) {
+    private func fillTrivial<C: BidirectionalCollection>(
+        visible: Int,
+        towers: C,
+        set: (Int, Int) -> Void
+    ) where C.Element == Cell, C.Index == Int {
         // Ignore already-solved rows
         if towers.areSolved() {
             return
@@ -286,8 +309,8 @@ public class Solver: GameSolverType {
         if !towers[0].hasSolution && visible == 1 {
             set(0, towers.count)
 
-            if interactive && descriptive {
-                _print("[\(visible)] At \(_coord): Blocking whole view with \(towers.count) tower")
+            _onInteractive(descriptiveOnly: true) {
+                _printInteractive("[\(visible)] At \(_coord): Blocking whole view with \(towers.count) tower")
             }
 
             return
@@ -299,9 +322,9 @@ public class Solver: GameSolverType {
             if towers.last?.solution == towers.count {
                 set(0, towers.count - 1)
 
-                if interactive && descriptive {
+                _onInteractive(descriptiveOnly: true) {
                     if towers[0].solution != towers.count - 1 {
-                        _print(
+                        _printInteractive(
                             "[\(visible)] At \(_coord): Blocking view of towers up to \(towers.count) with \(towers.count - 1) tower"
                         )
                     }
@@ -317,9 +340,9 @@ public class Solver: GameSolverType {
             if towers.first?.solution == 1 {
                 set(1, towers.count)
 
-                if interactive && descriptive {
+                _onInteractive(descriptiveOnly: true) {
                     if towers[1].solution != towers.count {
-                        _print(
+                        _printInteractive(
                             "[\(visible)] At \(_coord): Smallest tower must be followed by largest tower"
                         )
                     }
@@ -352,11 +375,9 @@ public class Solver: GameSolverType {
                     set(h - 1, h)
                 }
 
-                if interactive && descriptive {
-                    _print(
-                        "[\(visible)] At \(_coord): Adding sequential tower heights (due to being only solution possible)"
-                    )
-                }
+                _printInteractive(
+                    "[\(visible)] At \(_coord): Adding sequential tower heights (due to being only solution possible)"
+                )
 
                 return
             }
@@ -379,11 +400,9 @@ public class Solver: GameSolverType {
             if towers[0..<visible - 1].solutionHeights() == Array(1..<visible) {
                 set(visible - 1, towers.count)
 
-                if interactive && descriptive {
-                    _print(
-                        "[\(visible)] At \(_coord): Adding tallest tower after sequential tower heights (due to being only solution possible)"
-                    )
-                }
+                _printInteractive(
+                    "[\(visible)] At \(_coord): Adding tallest tower after sequential tower heights (due to being only solution possible)"
+                )
 
                 return
             }
@@ -396,11 +415,9 @@ public class Solver: GameSolverType {
                 set(i, i + 1)
             }
 
-            if interactive && descriptive {
-                _print(
-                    "[\(visible)] At \(_coord): Only solution is sequential tower heights from 1 - \(towers.count)"
-                )
-            }
+            _printInteractive(
+                "[\(visible)] At \(_coord): Only solution is sequential tower heights from 1 - \(towers.count)"
+            )
 
             return
         }
@@ -412,11 +429,9 @@ public class Solver: GameSolverType {
             case .hint(let hints) where hints.count == 1:
                 set(i, hints.first!)
 
-                if interactive && descriptive {
-                    _print(
-                        "[\(visible)] At \(_coord): Sole hint \(hints.first!) is the only solution for cell at \(i + 1)!"
-                    )
-                }
+                _printInteractive(
+                    "[\(visible)] At \(_coord): Sole hint \(hints.first!) is the only solution for cell at \(i + 1)!"
+                )
 
             default:
                 break
@@ -457,23 +472,21 @@ public class Solver: GameSolverType {
             if c.count == 1 {
                 set(c[0].0, h)
 
-                if interactive && descriptive {
-                    _print(
-                        "[\(visible)] At \(_coord): Cell \(c[0].0 + 1) is the only cell on its row featuring height hint \(h): That's its solution."
-                    )
-                }
+                _printInteractive(
+                    "[\(visible)] At \(_coord): Cell \(c[0].0 + 1) is the only cell on its row featuring height hint \(h): That's its solution."
+                )
             }
         }
     }
 
     /// A more complex solving round that uses visibility trees to make deeper
     /// analysis of possible (and impossible) tower heights.
-    private func complexStep(
+    private func complexStep<C: Collection>(
         visible: Int,
-        towers: [Cell],
+        towers: C,
         markNot: (_ index: Int, _ height: Int) -> Void,
         solve: (_ index: Int, _ height: Int) -> Void
-    ) {
+    ) where C.Element == Cell, C.Index == Int {
         // Ignore already-solved rows
         if towers.areSolved() {
             return
@@ -514,11 +527,9 @@ public class Solver: GameSolverType {
             if possibleSet.count == 1 {
                 solve(i, possibleSet.first!)
 
-                if interactive && descriptive {
-                    _print(
-                        "[\(visible)] At \(_coord): Cell \(i + 1) only has \(possibleSet.first!) in common across possible options"
-                    )
-                }
+                _printInteractive(
+                    "[\(visible)] At \(_coord): Cell \(i + 1) only has \(possibleSet.first!) in common across possible options"
+                )
             }
 
             // Remove from the current hints set of the cell all heights that don't
@@ -532,9 +543,10 @@ public class Solver: GameSolverType {
                         markNot(i, h)
                     }
 
-                    if interactive && descriptive {
+                    _onInteractive(descriptiveOnly: true) {
                         let list = Array(diff).sorted().map { h in h.description }.joined(separator: ", ")
-                        _print(
+
+                        _printInteractive(
                             "[\(visible)] At \(_coord): Cell \(i + 1) cannot feature height(s) \(list) since that would result in empty cells elsewhere!"
                         )
                     }
@@ -560,7 +572,11 @@ extension Solver {
         while true {
             let didWork = step()
 
-            if interactive && didWork {
+            _onInteractive {
+                guard didWork else {
+                    return
+                }
+
                 // Re-print grid
                 gridPrinter.printGrid(grid: grid)
                 _flushDescriptiveText()
@@ -579,13 +595,13 @@ extension Solver {
             return state
         }
 
-        if interactive {
+        _onInteractive {
             // Re-print grid
             gridPrinter.printGrid(grid: grid)
             _flushDescriptiveText()
 
             print("^ After last trivial + complex step cycle.")
-            _print("Ran out of possible tries!")
+            _printInteractive("Ran out of possible tries!")
         }
 
         // Ran out of attempts and got stuck. Now make leaps of faith: Pick the
@@ -653,15 +669,15 @@ extension Solver {
             if !subSolver.isConsistent() || subSolver.hasEmptySolutionCells() {
                 guesses += 1
 
-                if interactive {
+                _onInteractive {
                     // Re-print grid
-                    _print("Skipping guess that created invalid state...")
+                    _printInteractive("Skipping guess that created invalid state...")
                 }
 
                 continue
             }
 
-            if interactive {
+            _onInteractive {
                 // Re-print grid
                 gridPrinter.printGrid(grid: subSolver.grid)
                 _flushDescriptiveText()
@@ -679,15 +695,17 @@ extension Solver {
                     return state
                 }
 
-                if interactive {
-                    _print(
+                _onInteractive {
+                    _printInteractive(
                         "A Guess attempt resulted in invalid solution. Backtracking (or quitting)..."
                     )
                 }
             }
 
-            gridPrinter.storingDiff {
-                gridPrinter.printGrid(grid: grid)
+            _onInteractive {
+                gridPrinter.storingDiff {
+                    gridPrinter.printGrid(grid: grid)
+                }
             }
 
             guesses += 1
@@ -706,8 +724,8 @@ extension Solver {
         // Check if any cell features empty cells (this means we ran out of
         // possibilities for one or more cells)
         if hasEmptySolutionCells() {
-            if interactive {
-                _print("Avoiding solving a grid with no more guesses available")
+            _onInteractive {
+                _printInteractive("Avoiding solving a grid with no more guesses available")
             }
             return false
         }
@@ -721,13 +739,13 @@ extension Solver {
             // trim out many easy cases.
             runWhileChangingGrid {
                 runTrivialStep()
-                _print("End of trivial cycle.")
+                _printInteractive("End of trivial cycle.")
             }
 
             // Run a complex step that uses visibility trees as an aid for a more
             // complete solving attempt with solution combinations checking
             runComplexStep()
-            _print("End of complex + trivial cycle.")
+            _printInteractive("End of complex + trivial cycle.")
         }
 
         let after = grid.cells
@@ -829,13 +847,13 @@ extension Solver {
 ///
 /// Always returns `>= 1`, as the first index is counted as an increase as well
 /// (increase from -infinity)
-func countIncreases<T: Comparable>(in list: [T]) -> Int {
+func countIncreases<T: Comparable, C: Collection>(in list: C) -> Int where C.Element == T {
     guard var smallest = list.first else {
         return 1
     }
 
     var bumps = 1
-    for item in list {
+    for item in list.dropFirst() {
         if item > smallest {
             smallest = item
             bumps += 1
