@@ -1,6 +1,6 @@
 import Commons
 
-class SolverInvocation {
+final class SolverInvocation {
     private typealias GuessMove = (column: Int, row: Int, orientation: Tile.Orientation)
 
     var steps: [NetSolverStep] = []
@@ -111,8 +111,7 @@ class SolverInvocation {
             // specified orientation
             if remaining.count == 1, let first = remaining.first {
                 lockOrientation(column: column, row: row, orientation: first)
-            }
-            else if remaining.isEmpty {
+            } else if remaining.isEmpty {
                 // Possible orientation set is empty - mark grid as invalid
                 markIsInvalid()
             }
@@ -223,9 +222,7 @@ class SolverInvocation {
                         required.isSubset(of: Tile.portsForTile(kind: tile.kind, orientation: $0))
                     }
 
-                for orientation in metadata.possibleOrientations(column: column, row: row)
-                    .intersection(reduced)
-                {
+                for orientation in metadata.possibleOrientations(column: column, row: row).intersection(reduced) {
                     guesses.append((column: column, row: row, orientation: orientation))
                 }
             }

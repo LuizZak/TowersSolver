@@ -151,6 +151,31 @@ struct SolverTests {
 
         printGrid(sut.grid)
     }
+
+    @Test(.enabled(if: isRelease()))
+    func solve_20x20_wrapping() throws {
+        // Game available at:
+        // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/net.html#20x20w:4e8a16d9a2a5228319112ed7d176e8aa6e4a5d281c144aca78414a67bb965d534c8b4425a7d3437c9123896695127225b2859153e459cde4c3675c1ea7b1e8b52e881cde3cde222c693ab72a69a162d1dba9332dd89e877adee2caa5e92e6c664b3551cb445abb1e2bdbddbd6c5d51c39b5941b4584e513c7ebb4789ebd11516b248dcce18267c7797789617a221a4daedcdb3de6c426e77dbaa91251ea19245e34a8723694e856a568d52838997d65e4b828b2a253db6cb71c7cea7475b2d35178be3e657492615
+        let gridGen = try NetGridGenerator(gameId: """
+            20x20w:4e8a16d9a2a5228319112ed7d176e8aa6e4a5d\
+            281c144aca78414a67bb965d534c8b4425a7d3437c912\
+            3896695127225b2859153e459cde4c3675c1ea7b1e8b5\
+            2e881cde3cde222c693ab72a69a162d1dba9332dd89e8\
+            77adee2caa5e92e6c664b3551cb445abb1e2bdbddbd6c\
+            5d51c39b5941b4584e513c7ebb4789ebd11516b248dcc\
+            e18267c7797789617a221a4daedcdb3de6c426e77dbaa\
+            91251ea19245e34a8723694e856a568d52838997d65e4\
+            b828b2a253db6cb71c7cea7475b2d35178be3e6574926\
+            15
+            """)
+
+        let sut = Solver(grid: gridGen.grid)
+        sut.maxGuesses = 49
+
+        #expect(sut.solve() == .solved)
+
+        printGrid(sut.grid)
+    }
 }
 
 extension SolverTests {
