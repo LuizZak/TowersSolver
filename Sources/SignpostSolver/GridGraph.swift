@@ -134,9 +134,15 @@ extension GridGraph {
         return graph
     }
 
+    /// Specifies connection mode during graph creation.
     enum ConnectionMode {
+        /// No connections are made, either implicit or explicit.
         case noConnections
+
+        /// Connections are made between an arrow and all tiles it points to.
         case tilesInPathOfArrow
+
+        /// Only explicit connections are made.
         case connectedToProperty
     }
 }
@@ -167,7 +173,7 @@ extension GridGraph {
     }
 
     /// Returns a subgraph that represents a section of this graph with all nodes
-    /// connected to a given node within it.
+    /// connected (directly or indirectly) to a given node within it.
     ///
     /// If `node` has no connections, the resulting subgraph contains `node` only.
     @inlinable

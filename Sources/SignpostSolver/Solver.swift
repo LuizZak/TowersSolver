@@ -78,7 +78,7 @@ public class Solver: GameSolverType {
         let paths = resultGraph
             .allPaths(
                 from: .init(startTileCoord),
-                to: .init(endTileCoord), 
+                to: .init(endTileCoord),
                 confirmVisit: { _ in true }
             )
 
@@ -111,11 +111,11 @@ public class Solver: GameSolverType {
         func trivialSolverStep() -> Bool {
             var changesCount = 0
 
+            var solutionGridGraph = GridGraph.fromGrid(grid, connectionMode: .connectedToProperty)
+
             var didChange = false
             repeat {
                 didChange = false
-
-                var solutionGridGraph = GridGraph.fromGrid(grid, connectionMode: .connectedToProperty)
 
                 for node in connectionsGridGraph.nodes {
                     let from = _possibleNodesFrom(node: node, in: solutionGridGraph)
@@ -155,7 +155,7 @@ public class Solver: GameSolverType {
             repeat {
                 didChange = false
 
-                let pairs = 
+                let pairs =
                     _collectNumberedPairs()
                     // Pre-sort the numbered pairs by least to most distant
                     // numbers so short sequences can contribute to less possible
@@ -199,7 +199,8 @@ public class Solver: GameSolverType {
 
             for next in nextCoords {
                 if grid.effectiveNumberForTile(column: next.column, row: next.row) == number + 1 {
-                    grid[tileCoord].connectionState = .connectedTo(Coordinates(column: next.column, row: next.row))
+                    grid[next].connectedFrom = tileCoord
+                    grid[tileCoord].connectedTo = Coordinates(column: next.column, row: next.row)
                     break
                 }
             }
@@ -294,6 +295,7 @@ public class Solver: GameSolverType {
             return false
         }
 
+        grid[end.coordinates].connectedFrom = start.coordinates
         grid[start.coordinates].connectedTo = end.coordinates
 
         return true

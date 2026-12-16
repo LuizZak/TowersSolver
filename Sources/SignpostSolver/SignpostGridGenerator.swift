@@ -108,10 +108,9 @@ public class SignpostGridGenerator {
             let nextCoords = grid.tileCoordsPointedBy(column: tileCoord.column, row: tileCoord.row)
 
             for next in nextCoords {
-                let nextTile = grid[next]
-
-                if nextTile.solution == solution + 1 {
-                    grid[tileCoord].connectionState = .connectedTo(.init(column: next.column, row: next.row))
+                if grid[next].solution == solution + 1 {
+                    grid[next].connectedFrom = tileCoord
+                    grid[tileCoord].connectedTo = next
                     break
                 }
             }

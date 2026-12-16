@@ -47,6 +47,10 @@ public struct Grid: GridType {
             self[column: column][row]
         }
         set {
+            if self[column: column][row] == newValue {
+                return
+            }
+
             ensureUnique()
             _cache.invalidate()
 
@@ -59,6 +63,10 @@ public struct Grid: GridType {
             self[column: coordinates.column, row: coordinates.row]
         }
         set {
+            if self[column: coordinates.column, row: coordinates.row] == newValue {
+                return
+            }
+
             ensureUnique()
             _cache.invalidate()
 
@@ -71,6 +79,10 @@ public struct Grid: GridType {
             tiles[column]
         }
         set {
+            if tiles[column] == newValue {
+                return
+            }
+
             ensureUnique()
             _cache.invalidate()
 
@@ -266,16 +278,7 @@ public struct Grid: GridType {
     /// Returns the coordinates of a tile that is connecting towards a given
     /// tile's coordinates, or `nil`, if none is found.
     func tileConnectedTo(column: Int, row: Int) -> Coordinates? {
-        let coordinates = Coordinates(column: column, row: row)
-        for coord in tileCoordinates where coord != coordinates {
-            let tile = self[coord]
-
-            if tile.connectedTo == coordinates {
-                return coord
-            }
-        }
-
-        return nil
+        self[column: column, row: row].connectedFrom
     }
 
     /// Returns a list of tiles, beginning from a given column/row, traveling
