@@ -35,7 +35,7 @@ struct TowersSolverCommand: ParsableCommand {
         solver.descriptive = descriptive && !printGridValues
 
         let timer = Stopwatch.timing {
-            solver.solve()
+            _=solver.solve()
         }
 
         if printGridValues {
@@ -61,5 +61,13 @@ struct TowersSolverCommand: ParsableCommand {
 
         print("Total time: \(timer.intervalString)")
         print("Total backtracked guess(es): \(solver.totalGuesses)")
+
+        if solver.state != .solved {
+            Self.exit(withError: Error.unsolved)
+        }
+    }
+
+    enum Error: Swift.Error {
+        case unsolved
     }
 }

@@ -46,6 +46,15 @@ class Stopwatch {
         return Stopwatch()
     }
 
+    static func timing<E, R>(_ operation: () throws(E) -> R) throws(E) -> (R, Stopwatch) {
+        let timer = startNew()
+        defer {
+            timer.stop()
+        }
+
+        return (try operation(), timer)
+    }
+
     static func timing<E>(_ operation: () throws(E) -> Void) throws(E) -> Stopwatch {
         let timer = startNew()
         defer {
