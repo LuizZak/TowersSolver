@@ -25,6 +25,25 @@ struct TowersSolverCommand: ParsableCommand {
     var interactive: Bool = false
     var descriptive: Bool = false
 
+    init() {
+    }
+
+    init(
+        gameId: String,
+        maxGuesses: Int = 10,
+        colorized: Bool = false,
+        printGridValues: Bool = false,
+        interactive: Bool = false,
+        descriptive: Bool = false
+    ) {
+        self.gameId = gameId
+        self.maxGuesses = maxGuesses
+        self.colorized = colorized
+        self.printGridValues = printGridValues
+        self.interactive = interactive
+        self.descriptive = descriptive
+    }
+
     func run() throws {
         let game = TowersGame()
 

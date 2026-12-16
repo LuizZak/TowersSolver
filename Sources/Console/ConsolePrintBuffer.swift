@@ -229,49 +229,42 @@ open class ConsolePrintBuffer {
     }
 
     private func calculateDiffPrint(old: String, new: String) -> String {
-        // Debug means Xcode console. Xcode console means no ANSI color output!
-        #if Xcode
-            return new
-        #else
+        var outBuffer: [UnicodeScalar] = []
 
-            var outBuffer: [UnicodeScalar] = []
+        // Use ScalarView as it's much faster to work with
+        let oldScalars = old.unicodeScalars
+        let newScalars = new.unicodeScalars
 
-            // Use ScalarView as it's much faster to work with
-            let oldScalars = old.unicodeScalars
-            let newScalars = new.unicodeScalars
+        outBuffer.reserveCapacity(max(oldScalars.count, newScalars.count))
 
-            outBuffer.reserveCapacity(max(oldScalars.count, newScalars.count))
-
-            for (oldScalar, newScalar) in zip(oldScalars, newScalars) {
-                if oldScalar == newScalar {
-                    outBuffer.append(oldScalar)
-                    continue
-                }
-
-                // Red when old != whitespace and new == whitespace
-                if !CharacterSet.whitespacesAndNewlines.contains(oldScalar)
-                    && CharacterSet.whitespacesAndNewlines.contains(newScalar)
-                {
-                    outBuffer.append(
-                        contentsOf: ConsoleColor.red.terminalForeground.ansi.unicodeScalars
-                    )
-                    outBuffer.append(oldScalar)
-                    outBuffer.append(contentsOf: UInt8(0).ansi.unicodeScalars)
-                }
-
-                // Green when new != whitespace
-                if !CharacterSet.whitespacesAndNewlines.contains(newScalar) {
-                    outBuffer.append(
-                        contentsOf: ConsoleColor.green.terminalForeground.ansi.unicodeScalars
-                    )
-                    outBuffer.append(newScalar)
-                    outBuffer.append(contentsOf: UInt8(0).ansi.unicodeScalars)
-                }
+        for (oldScalar, newScalar) in zip(oldScalars, newScalars) {
+            if oldScalar == newScalar {
+                outBuffer.append(oldScalar)
+                continue
             }
 
-            return String(String.UnicodeScalarView(outBuffer))
+            // Red when old != whitespace and new == whitespace
+            if !CharacterSet.whitespacesAndNewlines.contains(oldScalar)
+                && CharacterSet.whitespacesAndNewlines.contains(newScalar)
+            {
+                outBuffer.append(
+                    contentsOf: ConsoleColor.red.terminalForeground.ansi.unicodeScalars
+                )
+                outBuffer.append(oldScalar)
+                outBuffer.append(contentsOf: UInt8(0).ansi.unicodeScalars)
+            }
 
-        #endif
+            // Green when new != whitespace
+            if !CharacterSet.whitespacesAndNewlines.contains(newScalar) {
+                outBuffer.append(
+                    contentsOf: ConsoleColor.green.terminalForeground.ansi.unicodeScalars
+                )
+                outBuffer.append(newScalar)
+                outBuffer.append(contentsOf: UInt8(0).ansi.unicodeScalars)
+            }
+        }
+
+        return String(String.UnicodeScalarView(outBuffer))
     }
 
     /// Any print call made to this console printer while inside this block will

@@ -28,13 +28,13 @@ struct SolveCommand: ParsableCommand {
             descriptive = (readLine()?.lowercased().first?.description ?? "n") == "y"
         }
 
-        var towers = TowersSolverCommand()
-        towers.interactive = interactive
-        towers.descriptive = descriptive
-        towers.colorized = true
-
-        towers.gameId = "8://3/1/5///4///1/4//2///3/3/2/1//4//3////3/3//4/,e3j4e3c4f1e4b6l2a5b1c"
-        towers.maxGuesses = 10
+        let towers = TowersSolverCommand(
+            gameId: "8://3/1/5///4///1/4//2///3/3/2/1//4//3////3/3//4/,e3j4e3c4f1e4b6l2a5b1c",
+            maxGuesses: 10,
+            colorized: true,
+            interactive: interactive,
+            descriptive: descriptive
+        )
 
         try towers.run()
     }
