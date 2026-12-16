@@ -191,8 +191,10 @@
         "swift.buildArguments": [],
 		"swift.autoGenerateLaunchConfigurations": false,
 		"cSpell.words": [
+			"ansi",
 			"bitmask",
 			"bitmasks",
+			"unicode",
 			"uniquing",
 			"xtest"
 		],
