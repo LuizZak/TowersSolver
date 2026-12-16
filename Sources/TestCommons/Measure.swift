@@ -1,13 +1,13 @@
 /// Auxiliary performance test function, that optionally only executes if the
 /// current build mode is release (optimized).
-public func measure(releaseOnly: Bool, _ closure: () -> Void) {
+public func measure(releaseOnly: Bool, function: String = #function, _ closure: () -> Void) {
     if releaseOnly == isRelease() {
-        measure(closure)
+        measure(function: function, closure)
     }
 }
 
 /// Auxiliary performance test function
-public func measure(_ closure: () -> Void) {
+public func measure(function: String = #function ,_ closure: () -> Void) {
     var runs: [Stopwatch.Seconds] = []
 
     for _ in 0..<10 {
@@ -21,7 +21,7 @@ public func measure(_ closure: () -> Void) {
     let average = runs.reduce(0, +) / Float(runs.count)
     let averageFormatted = _intervalString(average)
 
-    print("Measured [Time, seconds] average: \(averageFormatted), values: \(runs)")
+    print("\(function): Measured [Time, seconds] average: \(averageFormatted), values: \(runs)")
 }
 
 private func _intervalString(_ interval: Stopwatch.Seconds) -> String {
