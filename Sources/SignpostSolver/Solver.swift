@@ -187,7 +187,7 @@ public class Solver: GameSolverType {
     private func _postSolve() {
         // Finish connecting sequentially numbered tiles
         for tileCoord in grid.tileCoordinates {
-            guard grid[tileCoord].connectedTo == nil else {
+            guard grid.tileConnectedFrom(tileCoord) == nil else {
                 continue
             }
 
@@ -199,8 +199,7 @@ public class Solver: GameSolverType {
 
             for next in nextCoords {
                 if grid.effectiveNumberForTile(column: next.column, row: next.row) == number + 1 {
-                    grid[next].connectedFrom = tileCoord
-                    grid[tileCoord].connectedTo = Coordinates(column: next.column, row: next.row)
+                    grid.connectTiles(start: tileCoord, end: next)
                     break
                 }
             }
@@ -291,12 +290,7 @@ public class Solver: GameSolverType {
     private func _exclusiveConnect(start: GridGraph.Node, end: GridGraph.Node) -> Bool {
         connectionsGridGraph.connectExclusive(start: start, end: end)
 
-        if grid[start.coordinates].connectedTo == end.coordinates {
-            return false
-        }
-
-        grid[end.coordinates].connectedFrom = start.coordinates
-        grid[start.coordinates].connectedTo = end.coordinates
+        grid.connectTiles(start: start.coordinates, end: end.coordinates)
 
         return true
     }

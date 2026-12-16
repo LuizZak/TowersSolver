@@ -281,6 +281,13 @@ public struct Grid: GridType {
         self[column: column, row: row].connectedFrom
     }
 
+    /// Connects the two given tiles by modifying their `connectedFrom` and
+    /// `connectedTo` properties.
+    mutating func connectTiles(start: Coordinates, end: Coordinates) {
+        self[start].connectedTo = end
+        self[end].connectedFrom = start
+    }
+
     /// Returns a list of tiles, beginning from a given column/row, traveling
     /// in a given orientation until the bounds of the grid are reached.
     ///

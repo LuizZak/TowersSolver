@@ -109,8 +109,7 @@ public class SignpostGridGenerator {
 
             for next in nextCoords {
                 if grid[next].solution == solution + 1 {
-                    grid[next].connectedFrom = tileCoord
-                    grid[tileCoord].connectedTo = next
+                    grid.connectTiles(start: tileCoord, end: next)
                     break
                 }
             }

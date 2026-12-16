@@ -97,7 +97,7 @@ extension GridGraph {
                 break
 
             case .connectedToProperty:
-                guard let connectedTo = grid[tileCoord].connectedTo else {
+                guard let connectedTo = grid.tileConnectedFrom(tileCoord) else {
                     break
                 }
 

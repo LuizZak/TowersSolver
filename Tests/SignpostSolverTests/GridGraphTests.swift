@@ -59,11 +59,11 @@ struct GridGraphTests {
         // Game available at: https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/signpost.html#3x3:1deecaaag9a
         let gen = SignpostGridGenerator(rows: 3, columns: 3)
         gen.loadFromGameID("1deecaaag9a")
-        var grid = gen.grid
-        grid[column: 1, row: 0].connectedTo = .init(column: 1, row: 1)
-        grid[column: 0, row: 2].connectedTo = .init(column: 0, row: 1)
 
-        let graph = GridGraph.fromGrid(grid, connectionMode: .connectedToProperty)
+        gen.grid.connectTiles(start: .init(column: 1, row: 0), end: .init(column: 1, row: 1))
+        gen.grid.connectTiles(start: .init(column: 0, row: 2), end: .init(column: 0, row: 1))
+
+        let graph = GridGraph.fromGrid(gen.grid, connectionMode: .connectedToProperty)
 
         #expect(graph.nodes.sorted() == [
             _node(0, 0), _node(1, 0), _node(2, 0),

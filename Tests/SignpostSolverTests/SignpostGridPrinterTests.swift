@@ -1,5 +1,6 @@
 import Testing
 import Console
+import TestCommons
 
 @testable import SignpostSolver
 
@@ -20,8 +21,8 @@ struct SignpostGridPrinterTests {
         sut.target = target
         sut.printGrid(grid: gen.grid)
 
-        #expect(
-            target.buffer ==
+        assertStringsMatch(
+            target.buffer,
             """
             ╭─────┬─────┬─────╮
             │ 1   │     │     │
@@ -45,14 +46,14 @@ struct SignpostGridPrinterTests {
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/signpost.html#3x3:1deecaaag9a
         let gen = SignpostGridGenerator(rows: 3, columns: 3)
         gen.loadFromGameID("1deecaaag9a")
-        gen.grid[column: 1, row: 0].connectedTo = .init(column: 1, row: 2)
-        gen.grid[column: 0, row: 2].connectedTo = .init(column: 0, row: 1)
+        gen.grid.connectTiles(start: .init(column: 1, row: 0), end: .init(column: 1, row: 2))
+        gen.grid.connectTiles(start: .init(column: 0, row: 2), end: .init(column: 0, row: 1))
         let sut = SignpostGridPrinter(bufferWidth: 20, bufferHeight: 11)
         sut.target = target
         sut.printGrid(grid: gen.grid)
 
-        #expect(
-            target.buffer ==
+        assertStringsMatch(
+            target.buffer,
             """
             ╭─────┬─────┬─────╮
             │ 1   │ a   │     │
@@ -76,14 +77,14 @@ struct SignpostGridPrinterTests {
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/signpost.html#3x3:1deecaaag9a
         let gen = SignpostGridGenerator(rows: 3, columns: 3)
         gen.loadFromGameID("1deecaaag9a")
-        gen.grid[column: 0, row: 0].connectedTo = .init(column: 1, row: 1)
-        gen.grid[column: 0, row: 2].connectedTo = .init(column: 0, row: 1)
+        gen.grid.connectTiles(start: .init(column: 0, row: 0), end: .init(column: 1, row: 1))
+        gen.grid.connectTiles(start: .init(column: 0, row: 2), end: .init(column: 0, row: 1))
         let sut = SignpostGridPrinter(bufferWidth: 20, bufferHeight: 11)
         sut.target = target
         sut.printGrid(grid: gen.grid)
 
-        #expect(
-            target.buffer ==
+        assertStringsMatch(
+            target.buffer,
             """
             ╭─────┬─────┬─────╮
             │ 1   │     │     │
@@ -107,14 +108,14 @@ struct SignpostGridPrinterTests {
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/signpost.html#3x3:1deecaaag9a
         let gen = SignpostGridGenerator(rows: 3, columns: 3)
         gen.loadFromGameID("1deecaaag9a")
-        gen.grid[column: 0, row: 0].connectedTo = .init(column: 1, row: 1)
-        gen.grid[column: 1, row: 1].connectedTo = .init(column: 1, row: 0)
+        gen.grid.connectTiles(start: .init(column: 0, row: 0), end: .init(column: 1, row: 1))
+        gen.grid.connectTiles(start: .init(column: 1, row: 1), end: .init(column: 1, row: 0))
         let sut = SignpostGridPrinter(bufferWidth: 20, bufferHeight: 11)
         sut.target = target
         sut.printGrid(grid: gen.grid)
 
-        #expect(
-            target.buffer ==
+        assertStringsMatch(
+            target.buffer,
             """
             ╭─────┬─────┬─────╮
             │ 1   │ 3   │     │
@@ -138,14 +139,14 @@ struct SignpostGridPrinterTests {
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/signpost.html#3x3:1deecaaag9a
         let gen = SignpostGridGenerator(rows: 3, columns: 3)
         gen.loadFromGameID("1deecaaag9a")
-        gen.grid[column: 2, row: 0].connectedTo = .init(column: 2, row: 2)
-        gen.grid[column: 2, row: 1].connectedTo = .init(column: 2, row: 0)
+        gen.grid.connectTiles(start: .init(column: 2, row: 0), end: .init(column: 2, row: 2))
+        gen.grid.connectTiles(start: .init(column: 2, row: 1), end: .init(column: 2, row: 0))
         let sut = SignpostGridPrinter(bufferWidth: 20, bufferHeight: 11)
         sut.target = target
         sut.printGrid(grid: gen.grid)
 
-        #expect(
-            target.buffer ==
+        assertStringsMatch(
+            target.buffer,
             """
             ╭─────┬─────┬─────╮
             │ 1   │     │ 8   │
@@ -173,8 +174,8 @@ struct SignpostGridPrinterTests {
         sut.target = target
         sut.printGrid(grid: gen.grid)
 
-        #expect(
-            target.buffer ==
+        assertStringsMatch(
+            target.buffer,
             """
             ╭─────┬─────┬─────╮
             │ 1   │ 3   │ 8   │
