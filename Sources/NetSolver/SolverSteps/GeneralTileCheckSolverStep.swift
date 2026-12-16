@@ -37,7 +37,8 @@ struct GeneralTileCheckSolverStep: NetSolverStep, Sendable {
 
         // If unavailable incoming ports match all available orientations of a
         // tile, the grid is invalid.
-        if tile.orientations(excludingPorts: unavailableOutgoing).isEmpty {
+        let availableOrientations = tile.orientations(excludingPorts: unavailableOutgoing)
+        if availableOrientations.isEmpty {
             return [.markAsInvalid]
         }
 
@@ -45,10 +46,9 @@ struct GeneralTileCheckSolverStep: NetSolverStep, Sendable {
 
         // Report impossible orientations of the tile based on the required ports
         let remainingSet =
-            tile.orientations(includingPorts: required)
-            .intersection(
-                tile.orientations(excludingPorts: unavailableOutgoing)
-            )
+            tile
+            .orientations(includingPorts: required)
+            .intersection(availableOrientations)
 
         let reversedRemaining =
             possible

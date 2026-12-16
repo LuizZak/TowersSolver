@@ -33,12 +33,17 @@ extension Tile {
     /// - Returns: A list of orientations where the tile kind offers the provided
     /// ports
     static func orientationsForKind(kind: Kind, includingPorts includedPorts: Set<EdgePort>) -> Set<Orientation> {
-        return Set(
-            Orientation.allCases.filter { orientation -> Bool in
-                let tile = Tile(kind: kind, orientation: orientation)
-                return tile.ports.isSuperset(of: includedPorts)
+        var result: Set<Orientation> = []
+
+        for orientation in Orientation.allCases {
+            let tile = Tile(kind: kind, orientation: orientation)
+
+            if tile.ports.isSuperset(of: includedPorts) {
+                result.insert(orientation)
             }
-        )
+        }
+
+        return result
     }
 
     /// Returns a list of orientations where a specified kind of tile does not
@@ -51,12 +56,16 @@ extension Tile {
     /// - Returns: A list of orientations where the tile kind does not offer
     /// the provided ports
     static func orientationsForKind(kind: Kind, excludingPorts excludedPorts: Set<EdgePort>) -> Set<Orientation> {
-        return Set(
-            Orientation.allCases.filter { orientation -> Bool in
-                let tile = Tile(kind: kind, orientation: orientation)
-                return excludedPorts.isDisjoint(with: tile.ports)
+        var result: Set<Orientation> = []
+
+        for orientation in Orientation.allCases {
+            let tile = Tile(kind: kind, orientation: orientation)
+            if excludedPorts.isDisjoint(with: tile.ports) {
+                result.insert(orientation)
             }
-        )
+        }
+
+        return result
     }
 }
 
@@ -105,7 +114,7 @@ extension Set where Element == Tile.Orientation {
         var presentPortSets: Set<Set<EdgePort>> = []
 
         // Pair up orientations with their respective ports
-        var portsSetPair = self.map {
+        var portsSetPair = map {
             (orientation: $0, portSet: Tile.portsForTile(kind: kind, orientation: $0))
         }
         portsSetPair.sort(by: { $0.0.rawValue < $1.0.rawValue })
@@ -114,9 +123,9 @@ extension Set where Element == Tile.Orientation {
 
         // For each orientation -> port set, insert into the resulting set only
         // if no previous orientation provided the same set of ports.
-        for pair in portsSetPair where !presentPortSets.contains(pair.portSet) {
-            presentPortSets.insert(pair.portSet)
-            resultOrientations.insert(pair.orientation)
+        for (orientation, portSet) in portsSetPair where !presentPortSets.contains(portSet) {
+            resultOrientations.insert(orientation)
+            presentPortSets.insert(portSet)
         }
 
         return resultOrientations

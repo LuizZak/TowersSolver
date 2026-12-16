@@ -52,6 +52,10 @@ final class SolverInvocation {
         }
     }
 
+    func markIsInvalid() {
+        isValid = false
+    }
+
     /// Apply all currently enqueued solver steps
     func apply() -> SolverInvocationResult {
         performSolverSteps()
@@ -378,10 +382,6 @@ final class SolverInvocation {
 }
 
 extension SolverInvocation: NetSolverDelegate {
-    func markIsInvalid() {
-        isValid = false
-    }
-
     func enqueue(_ step: NetSolverStep) {
         steps.append(step)
     }
