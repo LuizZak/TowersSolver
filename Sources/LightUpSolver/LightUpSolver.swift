@@ -168,8 +168,7 @@ public final class LightUpSolver: GameSolverType {
                 }
 
             case .wall(1):
-                let lightCount = grid.lightsSurrounding(coords)?.count ?? 0
-                if lightCount == 1 {
+                if grid.countLightsSurrounding(coords) == 1 {
                     break
                 }
 
@@ -378,7 +377,7 @@ public final class LightUpSolver: GameSolverType {
         for coord in grid.tileCoordinates {
             switch grid[coord].state {
             case .wall(let hint?):
-                guard (grid.lightsSurrounding(coord)?.count ?? 0) < hint else {
+                guard grid.countLightsSurrounding(coord) < hint else {
                     continue
                 }
                 guard let available = grid.availableSpacesSurrounding(coord) else {

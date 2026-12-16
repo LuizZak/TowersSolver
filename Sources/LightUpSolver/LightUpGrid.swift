@@ -109,9 +109,11 @@ public struct LightUpGrid: GridType, Equatable, Sendable {
                 }
 
             case .wall(let hint?):
-                let lights = lightsSurrounding(coords)?.count ?? 0
+                guard let adjacent = tilesOrthogonallyAdjacentTo(coords) else {
+                    break
+                }
 
-                if lights != hint {
+                if adjacent.count(where: \.isLight) != hint {
                     return false
                 }
 
@@ -151,12 +153,8 @@ public struct LightUpGrid: GridType, Equatable, Sendable {
                 }
 
             case .space(.light):
-                if let coords = allCoordinatesVisible(from: coords) {
-                    for coords in coords {
-                        if self[coords].isLight {
-                            return false
-                        }
-                    }
+                if hasVisibleLights(coords) {
+                    return false
                 }
 
             case .wall(let hint?):
@@ -196,17 +194,37 @@ public struct LightUpGrid: GridType, Equatable, Sendable {
         return true
     }
 
-    /// Returns a view of light tiles that are currently orthogonally adjacent
+    /// Returns the number of light tiles that are currently orthogonally adjacent
     /// to a tile at a given coordinate.
-    func lightsSurrounding(_ coord: Coordinates) -> GridTileView<Self>? {
-        guard let coordinates = tilesOrthogonallyAdjacentTo(coord)?.coordinates.filter({ self[$0].isLight }) else {
-            return nil
-        }
-        guard !coordinates.isEmpty else {
-            return nil
+    func countLightsSurrounding(_ coord: Coordinates) -> Int {
+        tilesOrthogonallyAdjacentTo(coord)?.count { $0.isLight } ?? 0
+    }
+
+    /// Returns `true` if a given coordinate has orthogonally visible light tiles
+    /// with no walls in between.
+    ///
+    /// - note: Ignores tile at `coord` itself.
+    func hasVisibleLights(_ coord: Coordinates) -> Bool {
+        guard !self[coord].isWall else {
+            return false
         }
 
-        return viewForCoordinates(coordinateList: coordinates)
+        for direction in Direction.allCases {
+            var current = coord
+
+            while let next = direction.shifting(current, on: self) {
+                if self[next].isWall {
+                    break
+                }
+                if self[next].isLight {
+                    return true
+                }
+
+                current = next
+            }
+        }
+
+        return false
     }
 
     /// Returns a view of tiles orthogonally adjacent to `coord` where a light
@@ -238,6 +256,7 @@ public struct LightUpGrid: GridType, Equatable, Sendable {
     /// of the four cardinal directions.
     ///
     /// Also returns `true` if the tile is a light itself.
+    @inline(always)
     func isLit(_ coord: Coordinates) -> Bool {
         self[coord].isLit
     }
