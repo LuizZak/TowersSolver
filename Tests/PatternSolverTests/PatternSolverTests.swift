@@ -261,7 +261,7 @@ struct PatternSolverTests {
         printGrid(sut.grid)
     }
 
-    @Test(.enabled(if: isRelease()))
+    @Test//(.enabled(if: isRelease()))
     func solve_40x40() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/pattern.html#40x40:3.9.2.1.3.1/1.7.8.3.1/5.4.6.2/1.6.4.3.2/2.3.1.4.1.10/7.5.1.1.3.2/7.6.7.1.2/9.2.9.6.1.2/7.11.6.10/2.11.3.10/1.1.4.1.3.1.1.1.7/3.3.4.1.3.2/2.1.3.1.4.1.5.3.2/2.2.20.2.3/9.6.1.6/4.5.1.3.1.2/7.3.2.2/2.6.1.1.1.3/4.3.3.1.1.3.2.4/1.1.3.2.1.1.3.2.3/7.3.1.3.2.3.2/2.3.6.3.3.1.2/1.3.3.3.3.2/1.1.1.3.2.2.1.1/1.1.1.1.1.4.1.4.1/5.1.3.6.3.2/4.1.2.5.3.1/4.4.4.3.2/2.5.2.3.1/4.3.1.2.9/1.2.2.2.3.9/3.3.1.6.2.4.4/7.3.7.2.3.3/5.11.10.2/6.2.17.4/2.2.1.3.6.4.3/1.4.1.1.4.3/2.3.3.4.6.1/3.4.4.6.2/3.5.4.8/7.2.2.1.5/6.2.4.4.1.3/4.1.1.1.3.1.2/4.7.6.2.1/5.2.2.5.6/9.3.5.1.6/1.1.5.1.1.6.3.1.4.4/4.1.1.6.5.4/3.1.3.4.2/3.1.2.1.2/1.1.5.4.1.1.1/1.1.6.2.5.2.1/2.1.10.8.4.3/2.4.6.5.3/1.1.2.3.6.3.3/1.3.3.2.1.3.2.3/2.2.3.2.1.1.7/2.1.3.2.1.1.6.3/15.8.5/16.8.4/8.6.19/8.3.12.1/2.3.1.1.7.1/2.4.2.1.6.1/3.1.1.6/8.2.6/1.4.5.2.3/1.4.5.1.3.3/3.4.4.6.2/2.3.2.6/1.7.2.3.1.4/1.1.1.4.8.6.4/1.1.4.1.1.17.1/1.1.7.2.10.1/15.1.5/6.7.4.1/2.8.1.3.2.1.3.1/1.3.7.2.4.2/14.5.1.7/15.4.4.7
@@ -288,58 +288,50 @@ struct PatternSolverTests {
 
         #expect(sut.solve() == .solved)
 
-        assertStatesMatch(sut.grid, [
-            //
-            0b00001_11111_10110_00110_00000_10000_00000_11111,
-            0b00001_11111_00110_00111_10001_11100_00000_10111,
-            0b00000_11110_10000_00010_10000_11100_01000_00011,
-            0b00000_11110_00000_01111_11101_11111_01101_00000,
-            0b00001_11110_00000_01100_11000_11111_01111_11000,
-            //
-            0b11111_11110_01110_01111_10000_00001_00111_11100,
-            0b10101_11110_01010_11111_10001_11001_01111_01111,
-            0b11110_00100_01000_11111_10000_00000_11111_01111,
-            0b01110_00100_00000_11100_00000_00000_01111_00011,
-            0b01110_00010_00000_11000_00000_00000_00100_00011,
-            //
-            0b01010_00011_11100_00000_11110_00000_01000_00101,
-            0b01010_00011_11110_11011_11100_00001_10000_00100,
-            0b11010_00111_11111_11011_11111_10111_10000_11100,
-            0b11000_00111_10011_11110_00000_11111_00111_00000,
-            0b10001_00011_00011_10000_00011_11110_00111_00111,
-            //
-            0b10000_00011_10011_10011_01000_00111_00110_00111,
-            0b11000_00011_00111_00000_11000_00010_10011_11111,
-            0b11000_10111_00011_00000_01000_01000_11111_10111,
-            0b11111_11111_11111_00000_11111_11100_01111_10000,
-            0b11111_11111_11111_10000_11111_11100_01111_00000,
-            //
-            0b11111_11101_11111_00111_11111_11111_11111_10000,
-            0b01111_11110_01110_00000_00001_11111_11111_10001,
-            0b11000_01110_00010_00000_00000_10000_01111_11101,
-            0b11000_01111_00110_00000_00000_10000_00111_11101,
-            0b00000_00111_00010_00010_00000_00000_00001_11111,
-            //
-            0b00000_00111_11111_00011_00000_00000_00001_11111,
-            0b00000_00010_00111_10011_11100_00000_00011_00111,
-            0b00000_00000_10111_10001_11110_00000_10111_00111,
-            0b00001_11000_00111_10000_01111_00000_11111_10011,
-            0b00000_01100_00111_00000_00000_00000_11011_11110,
-            //
-            0b00101_11111_10011_00000_11101_00000_00011_11000,
-            0b10101_01111_00000_00111_11111_01111_11011_11000,
-            0b00101_01111_00001_01011_11111_11111_11111_00010,
-            0b00101_01111_11100_11000_00001_11111_11110_00010,
-            0b11111_11111_11111_00000_00000_10001_11110_00000,
-            //
-            0b11111_10011_11111_00000_00000_00111_10010_00000,
-            0b11011_11111_10001_01110_01100_00101_11001_00000,
-            0b00001_00011_10011_11111_00110_00001_11101_10000,
-            0b00111_11111_11111_10111_11000_10001_11111_10000,
-            0b11111_11111_11111_00011_11011_11001_11111_10000,
-        ])
-
-        printGrid(sut.grid)
+        // Use string matching since this grid is a bit too large to be legible
+        // as a binary integer
+        assertStatesStringMatch(sut.grid, """
+                ███████ ██   ██      █         █████
+                ██████  ██   ████   ████       █ ███
+                 ████ █       █ █    ███   █      ██
+                 ████       ███████ ██████ ██ █
+                █████       ██  ██   █████ ██████
+            █████████  ███  █████        █  ██████
+            █ █ █████  █ █ ██████   ███  █ ████ ████
+            ████   █   █   ██████         █████ ████
+             ███   █       ███             ████   ██
+             ███    █      ██               █     ██
+             █ █    █████       ████       █     █ █
+             █ █    ██████ ██ █████      ██      █
+            ██ █   ██████████ ████████ ████    ███
+            ██     ████  ██████      █████  ███
+            █   █   ██   ███       ██████   ███  ███
+            █       ███  ███  ██ █     ███  ██   ███
+            ██      ██  ███     ██      █ █  ███████
+            ██   █ ███   ██      █    █   ██████ ███
+            ███████████████     ████████   █████
+            ████████████████    ████████   ████
+            ████████ ██████  ███████████████████
+             ████████  ███          ████████████   █
+            ██    ███    █           █     ███████ █
+            ██    ████  ██           █      ██████ █
+                   ███   █    █               ██████
+                   ████████   ██              ██████
+                    █   ████  █████          ██  ███
+                      █ ████   █████      █ ███  ███
+                ███     ████     ████     ██████  ██
+                  ██    ███               ██ ██████
+              █ ███████  ██     ███ █        ████
+            █ █ █ ████       ████████ ██████ ████
+              █ █ ████    █ █ █████████████████   █
+              █ █ ███████  ██       ██████████    █
+            ███████████████          █   █████
+            ██████  ███████            ████  █
+            ██ ████████   █ ███  ██    █ ███  █
+                █   ███  ███████  ██     ████ ██
+              ██████████████ █████   █   ███████
+            ███████████████   ████ ████  ███████
+            """)
     }
 
     @Test(.enabled(if: isRelease()))
@@ -384,12 +376,90 @@ struct PatternSolverTests {
         #expect(sut.solve() == .solved)
         #expect(sut.state == .solved)
 
-        printGrid(sut.grid)
+        // Use string matching since this grid is a bit too large to be legible
+        // as a binary integer
+        assertStatesStringMatch(sut.grid, """
+            ███████████████████         ████████████ ████
+            ████████ ██████                ██████████████
+            █████████████     █      █       ████ ███████
+            ███████████                        ████████ █
+            █ ████████                          █████████
+            ████ ████                            ████ ███
+            ████████                          ██  ███████
+            ███████                ██████      ██  ████ █
+            ██████               ████   ████    ██  █████
+            █ ███             ████       █  █    ██ █████
+            █████       ████ ██  █  ███  █   ██   ██ ████
+            ████        █   ██      █  █  ███ █    █  ███
+            ████ █     ██   ███   ██    █ ██████   ██ ███
+            ███ █      █  █   █   ████ ████   ███   █  ██
+            ███ █      ██  █  █  ██  ███  ███  ██   █  ██
+            ██  █  █    ██ █  ██ ██  ██     █   █   █  ██
+            ██ █       █████   █ █   █████  ██   █   █  █
+            ██ █       ██ ██    ███    █ ███ █   ██  █  █
+            ██ █       █   ██   ███    █   █ █   ██  ██ █
+            ██ █        ██  ███  ████████ ██ █  ███  ██ █
+            █ █         █ ██ ██  █     ████  █  ███   █ █
+            █ █     █████  ███████       █████ ██ █   █ █
+            █ █  ████████       ██           ███   █  █ █
+            █  ███████████       ██    ███    █    ███ ██
+            █ ████    █████  ██   ██████      █   █████ █
+            █   ███    ██████      █     █  ██████████  █
+            ██ █  ██████████████████████████████████  █ █
+             █ ███    ████████████████████████████  ███ █
+             █ █████       ██████████████████     ████ █
+             ██ ████    ███            █       ███████ █
+              █ ███████  ███ ████      ███    ████████ █
+              █ █████████ ██ ████        ████████████ █
+               █ █████████ █  ████         ██████████ █
+               █ ████████  █ ███████   █████████████  █
+               ██ ███ █████  ███████████████████████ █
+                █ ██████████ ████████████ █████████  █
+                ██ ██████████ █ ████████████████ ██ █
+                 █ ██████████  ███████████████████ █
+                 ██ ██ ██   ██ █████ ████████ ████ █
+                  █ ███  █ █ █ ███████████    ███ █
+                   █ ███  ███    ██████    ██ ██  █
+                   █ ████    ███ █████ █ ██   ██ ██
+                   ██ █████████   ████ ███   ██  █
+                    █ ███████████ ███ ██  █  ██ █
+                    █  ███████████ ██ ███   ███ █
+                     █ ███████ ███ ██     ████ █
+                     █ ██ █████████ █ ████████ █
+                     █ ████████████ █ ███████ ██
+                     █ █████████████ ████████ █
+                     █  ████ ██ ████ ████████ █
+                      █ ███████████  ████████ █
+                      █ ██ █████████ ████ ██ █
+                      █ ██████ █████  ██████ █
+                      █ ████████████ ███████ █
+                       █  ████     █ █  ███  █
+                        █ █   █████  ████ █ █
+                        ███████  ██ █████  ██
+                        █    ██████████  █ █
+                        █ █               ██
+                        █████        ███████
+                         █      █████     ██
+                        █ ███████       ███
+                        ████         ████  █
+                        ██    ████████     █
+                        █ ███████        ██
+                         ████        ████ ██
+                        ███      █████   ███
+                         █ ███████      ███
+                         █████        ███ █
+                         ██ █      ███    █
+                          ██   █████   ███
+                           █████    █████
+                            ███   ███ ██
+                              ██ █   █
+                               ██████
+            """)
     }
 }
 
-extension PatternSolverTests {
-    fileprivate func printGrid(_ grid: PatternGrid) {
+private extension PatternSolverTests {
+    func printGrid(_ grid: PatternGrid) {
         let target = StringBufferConsolePrintTarget()
         let gridPrinter = PatternGridPrinter(bufferForGrid: grid)
         gridPrinter.target = target
@@ -398,12 +468,11 @@ extension PatternSolverTests {
         Swift.print(target.buffer)
     }
 
-    fileprivate func assertStatesMatch(
+    func assertStatesMatch(
         _ grid: PatternGrid,
         _ numbers: [UInt64],
         sourceLocation: SourceLocation = #_sourceLocation
     ) {
-
         let binaryRows = extractBinaryRows(grid)
 
         #expect(
@@ -413,7 +482,44 @@ extension PatternSolverTests {
         )
     }
 
-    fileprivate func generateBinaryRowStringList(_ grid: PatternGrid) -> String {
+    func assertStatesStringMatch(
+        _ grid: PatternGrid,
+        _ expected: String,
+        sourceLocation: SourceLocation = #_sourceLocation
+    ) {
+        let actual = extractString(grid)
+
+        if actual != expected {
+            let actualLines = actual.split(separator: "\n", omittingEmptySubsequences: false)
+            let expectedLines = expected.split(separator: "\n", omittingEmptySubsequences: false)
+
+            if actualLines.count != expectedLines.count {
+                Issue.record("""
+                    actualLines.count != expectedLines.count (\(actualLines.count) != \(expectedLines.count))
+                    actual:
+                    \(actual)
+                    """, sourceLocation: sourceLocation)
+            } else {
+                var lineIndex = 1
+                for (actualLine, expectedLine) in zip(actualLines, expectedLines) {
+                    if actualLine != expectedLine {
+                        Issue.record("""
+                            Line #\(lineIndex) does not match:
+                            actual:
+                            \(actualLine.debugDescription)
+                            expected:
+                            \(expectedLine.debugDescription)
+                            """, sourceLocation: sourceLocation)
+                        break
+                    }
+
+                    lineIndex += 1
+                }
+            }
+        }
+    }
+
+    func generateBinaryRowStringList(_ grid: PatternGrid) -> String {
         var result: String = "[\n"
 
         let rows = extractBinaryRowStrings(grid)
@@ -427,7 +533,7 @@ extension PatternSolverTests {
         return result + "]"
     }
 
-    fileprivate func extractBinaryRowStrings(_ grid: PatternGrid) -> [String] {
+    func extractBinaryRowStrings(_ grid: PatternGrid) -> [String] {
         let rowLength = grid.rows
 
         return extractBinaryRows(grid).map { binary in
@@ -448,7 +554,7 @@ extension PatternSolverTests {
         }
     }
 
-    fileprivate func extractBinaryRows(_ grid: PatternGrid) -> [UInt64] {
+    func extractBinaryRows(_ grid: PatternGrid) -> [UInt64] {
         assert(grid.columns <= 64)
 
         var result: [UInt64] = []
@@ -475,5 +581,55 @@ extension PatternSolverTests {
         }
 
         return result
+    }
+
+    func extractString(_ grid: PatternGrid) -> String {
+        var buffer = ""
+        buffer.reserveCapacity((grid.columns + 1) * grid.rows)
+
+        for row in 0..<grid.rows {
+            var line = ""
+
+            for column in 0..<grid.columns {
+                switch grid[column: column, row: row].state {
+                case .dark:
+                    line += "█"
+
+                case .light:
+                    line += " "
+
+                case .undecided:
+                    line += "?"
+                }
+            }
+
+            if row < grid.rows - 1 {
+                buffer += "\(line.trimmingTrailingWhitespace())\n"
+            } else {
+                buffer += line.trimmingTrailingWhitespace()
+            }
+        }
+
+        return buffer
+    }
+}
+
+private extension StringProtocol where SubSequence == Substring {
+    func trimmingTrailingWhitespace() -> Substring {
+        if isEmpty {
+            return ""
+        }
+
+        var trailing = index(before: endIndex)
+
+        while trailing >= startIndex && self[trailing].isWhitespace {
+            if trailing == startIndex {
+                return ""
+            }
+
+            formIndex(before: &trailing)
+        }
+
+        return self[...trailing]
     }
 }
