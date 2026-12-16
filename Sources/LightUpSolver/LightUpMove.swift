@@ -45,6 +45,8 @@ public enum LightUpMove: Sendable {
                 switch grid[coord].state {
                 case .space(.empty):
                     grid[coord].state = .space(.light)
+                    grid.onPlacedLight(coord)
+
                     changed = true
 
                 default:
@@ -69,47 +71,5 @@ public enum LightUpMove: Sendable {
         }
 
         return changed
-    }
-
-    /// Returns the result of applying this move to given grid.
-    public func applied(to grid: LightUpGrid) -> LightUpGrid {
-        var result = grid
-
-        switch self {
-        case .markAsMarker(let tiles):
-            for coord in tiles.coordinates {
-                switch result[coord].state {
-                case .space(.empty):
-                    result[coord].state = .space(.marker)
-
-                default:
-                    break
-                }
-            }
-
-        case .markAsLight(let tiles):
-            for coord in tiles.coordinates {
-                switch result[coord].state {
-                case .space(.empty):
-                    result[coord].state = .space(.light)
-
-                default:
-                    break
-                }
-            }
-
-        case .markAsEmpty(let tiles):
-            for coord in tiles.coordinates {
-                switch result[coord].state {
-                case .space:
-                    result[coord].state = .space(.empty)
-
-                default:
-                    break
-                }
-            }
-        }
-
-        return result
     }
 }

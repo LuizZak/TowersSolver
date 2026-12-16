@@ -7,6 +7,8 @@ public struct LightUpGrid: GridType, Equatable, Sendable {
     /// Matrix of tiles, stored as [columns][rows]
     private(set) public var tiles: [[TileType]] = []
 
+    private var _cachedIsLit: [[Bool]] = []
+
     public let rows: Int
     public let columns: Int
 
@@ -49,7 +51,7 @@ public struct LightUpGrid: GridType, Equatable, Sendable {
         self.rows = rows
         self.columns = columns
 
-        initGrid()
+        _initGrid()
     }
 
     internal init(tiles: [[LightUpTile]]) {
@@ -59,9 +61,7 @@ public struct LightUpGrid: GridType, Equatable, Sendable {
         self.tiles = tiles
     }
 
-    private mutating func initGrid() {
-        tiles.removeAll()
-
+    private mutating func _initGrid() {
         for _ in 0..<columns {
             let column = Array(repeating:
                 TileType(state: .space(.empty)),
@@ -69,6 +69,20 @@ public struct LightUpGrid: GridType, Equatable, Sendable {
             )
 
             tiles.append(column)
+
+            let columnIsLit = Array(repeating: false, count: rows)
+
+            _cachedIsLit.append(columnIsLit)
+        }
+    }
+
+    mutating func onPlacedLight(_ coord: Coordinates) {
+        guard let orthogonal = allCoordinatesVisible(from: coord) else {
+            return
+        }
+
+        for coords in orthogonal {
+            _cachedIsLit[coords.column][coords.row] = true
         }
     }
 
@@ -229,19 +243,7 @@ public struct LightUpGrid: GridType, Equatable, Sendable {
     ///
     /// Also returns `true` if the tile is a light itself.
     func isLit(_ coord: Coordinates) -> Bool {
-        if self[coord].isLight {
-            return true
-        }
-
-        if let coords = allCoordinatesVisible(from: coord) {
-            for coords in coords {
-                if self[coords].isLight {
-                    return true
-                }
-            }
-        }
-
-        return false
+        return _cachedIsLit[coord.column][coord.row]
     }
 
     /// Returns a view of all spaces orthogonally connected to a specified tile,
