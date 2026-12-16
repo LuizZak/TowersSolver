@@ -31,7 +31,7 @@ struct NetGridController_PerformanceTests {
             .build()
         let sut = NetGridController(grid: grid)
 
-        measure {
+        measure(releaseOnly: true) {
             _ = sut.isInvalid
         }
     }
@@ -77,7 +77,7 @@ struct NetGridController_PerformanceTests {
             .build()
         let sut = NetGridController(grid: grid)
 
-        measure {
+        measure(releaseOnly: true) {
             _ = sut.isInvalid
         }
     }
@@ -124,7 +124,7 @@ struct NetGridController_PerformanceTests {
             .build()
         let sut = NetGridController(grid: grid)
 
-        measure {
+        measure(releaseOnly: true) {
             _ = sut.isInvalid
         }
     }
@@ -155,7 +155,7 @@ struct NetGridController_PerformanceTests {
             .build()
         let sut = NetGridController(grid: grid)
 
-        measure {
+        measure(releaseOnly: true) {
             _ = sut.isInvalid
         }
     }
@@ -185,7 +185,7 @@ struct NetGridController_PerformanceTests {
             .build()
         let sut = NetGridController(grid: grid)
 
-        measure {
+        measure(releaseOnly: true) {
             _ = sut.isSolved
         }
     }
@@ -215,7 +215,7 @@ struct NetGridController_PerformanceTests {
             .build()
         let sut = NetGridController(grid: grid)
 
-        measure {
+        measure(releaseOnly: true) {
             _ = sut.isSolved
         }
     }

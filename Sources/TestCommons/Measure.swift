@@ -1,3 +1,11 @@
+/// Auxiliary performance test function, that optionally only executes if the
+/// current build mode is release (optimized).
+public func measure(releaseOnly: Bool, _ closure: () -> Void) {
+    if releaseOnly == isRelease() {
+        measure(closure)
+    }
+}
+
 /// Auxiliary performance test function
 public func measure(_ closure: () -> Void) {
     var runs: [Stopwatch.Seconds] = []

@@ -30,7 +30,7 @@ struct Network_PerformanceTests {
             .build()
         let sut = Network.fromGrid(grid)
 
-        measure {
+        measure(releaseOnly: true) {
             _ = sut.splitNetwork(onGrid: grid)
         }
     }
@@ -60,7 +60,7 @@ struct Network_PerformanceTests {
             .build()
         let sut = Network.fromGrid(grid)
 
-        measure {
+        measure(releaseOnly: true) {
             _ = sut.splitNetwork(onGrid: grid)
         }
     }
@@ -90,7 +90,7 @@ struct Network_PerformanceTests {
             .setAllTilesLocked(true)
             .build()
 
-        measure {
+        measure(releaseOnly: true) {
             _ = Network.fromLockedTiles(onGrid: grid)
         }
     }
@@ -120,7 +120,7 @@ struct Network_PerformanceTests {
             .build()
         let sut = Network.fromGrid(grid)
 
-        measure {
+        measure(releaseOnly: true) {
             _ = sut.hasLoops(onGrid: grid)
         }
     }
@@ -150,7 +150,7 @@ struct Network_PerformanceTests {
             .build()
         let sut = Network.fromGrid(grid)
 
-        measure {
+        measure(releaseOnly: true) {
             _ = sut.hasLoops(onGrid: grid)
         }
     }
@@ -196,7 +196,7 @@ struct Network_PerformanceTests {
             .build()
         let sut = Network.fromGrid(grid)
 
-        measure {
+        measure(releaseOnly: true) {
             _ = sut.hasLoops(onGrid: grid)
         }
     }

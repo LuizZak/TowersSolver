@@ -1362,7 +1362,7 @@ struct BitmaskTests {
             0xDEADBEEFBADF00D0,
         ])
 
-        measure {
+        measure(releaseOnly: true) {
             let iterations = 10_000
 
             for _ in 0..<iterations {
@@ -1384,7 +1384,7 @@ struct BitmaskTests {
             0xDE,
         ])
 
-        measure {
+        measure(releaseOnly: true) {
             let iterations = 10_000
 
             for _ in 0..<iterations {
@@ -1411,7 +1411,7 @@ struct BitmaskTests {
             0xBA,
         ])
 
-        measure {
+        measure(releaseOnly: true) {
             let iterations = 10_000
 
             for _ in 0..<iterations {
@@ -1422,7 +1422,7 @@ struct BitmaskTests {
 
     @Test
     func performance_setBitRange() {
-        measure {
+        measure(releaseOnly: true) {
             let iterations = 10_000
 
             for _ in 0..<iterations {
@@ -1456,7 +1456,7 @@ struct BitmaskTests {
             0x5544332211,
         ])
 
-        measure {
+        measure(releaseOnly: true) {
             let iterations = 100_000
 
             for _ in 0..<iterations {
@@ -1486,7 +1486,7 @@ struct BitmaskTests {
             0x1234567890,
         ])
 
-        measure {
+        measure(releaseOnly: true) {
             let iterations = 100_000
 
             for _ in 0..<iterations {
@@ -1517,7 +1517,7 @@ struct BitmaskTests {
             0x9876543210,
         ])
 
-        measure {
+        measure(releaseOnly: true) {
             let iterations = 100_000
 
             for _ in 0..<iterations {
@@ -1534,7 +1534,7 @@ struct BitmaskTests {
     func performance_bitwiseShiftLeftXOrOr_past64Bits() {
         let fixedMask: Bitmask64 = 0b10101
 
-        measure {
+        measure(releaseOnly: true) {
             var bitmask = Bitmask64()
 
             let iterations = 10_000

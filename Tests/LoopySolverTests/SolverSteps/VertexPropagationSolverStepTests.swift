@@ -398,7 +398,7 @@ struct VertexPropagationSolverStepTests {
             edgesForFace($0, $1).map(result.edgeState(forEdge:))
         }
         #expect(edgeStatesForFace(2, 3) == [.normal, .normal, .normal, .normal, .normal, .normal])
-        let printer = LoopyGridPrinter(honeycombGridColumns: 7 * 2, rows: 4 * 2, columnSize: 6.3, rowSize: 4.4)
+        let printer = LoopyGridPrinter(honeycombGridColumns: gen.width * 2, rows: gen.height * 2, columnSize: 6.3, rowSize: 4.4)
         printer.printFaceIndices = true
         printer.printVertexIndices = true
         printer.printEdgeIndices = true
