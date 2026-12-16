@@ -89,20 +89,18 @@ public final class LightUpSolver: GameSolverType {
         case .markAsLight(let tiles):
             // Mark tiles in path of lights as guaranteed non-lights
             for tile in tiles.coordinates where grid[tile].isLight {
-                for direction in LightUpGrid.Direction.allCases {
-                    guard let neighbors = grid.spaces(from: tile, direction: direction) else {
-                        continue
-                    }
+                guard let neighbors = grid.allSpacesVisible(from: tile) else {
+                    continue
+                }
 
-                    for coord in neighbors.coordinates {
-                        switch grid[coord].state {
-                        case .space(.marker):
-                            break
+                for coord in neighbors.coordinates {
+                    switch grid[coord].state {
+                    case .space(.marker):
+                        break
 
-                        default:
-                            grid[coord].state = .space(.marker)
-                            changed = true
-                        }
+                    default:
+                        grid[coord].state = .space(.marker)
+                        changed = true
                     }
                 }
             }

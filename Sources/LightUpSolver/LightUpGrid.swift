@@ -77,7 +77,7 @@ public struct LightUpGrid: GridType, Equatable, Sendable {
     /// The grid is solved when all of the following conditions are true:
     ///
     /// 1. All non-wall tiles are lit;
-    /// 2. No light is orthogonally connected to another light without a wall in
+    /// 2. No light is orthogonally visible to another light without a wall in
     ///    between;
     /// 3. All walls with numeric hints have the same number of lights surrounding
     ///    that wall.
@@ -90,10 +90,12 @@ public struct LightUpGrid: GridType, Equatable, Sendable {
                 }
 
             case .space(.light):
-                let spaces = allSpacesVisible(from: coords)
-
-                if spaces?.containsLight() == true {
-                    return false
+                if let coords = allCoordinatesVisible(from: coords) {
+                    for coords in coords {
+                        if self[coords].isLight {
+                            return false
+                        }
+                    }
                 }
 
             case .wall(let hint?):
@@ -116,7 +118,7 @@ public struct LightUpGrid: GridType, Equatable, Sendable {
     /// The grid is in a valid state when all of the following conditions are
     /// true:
     ///
-    /// 1. No light is orthogonally connected to another light without a wall in
+    /// 1. No light is orthogonally visible to another light without a wall in
     ///    between;
     /// 2. All walls with numeric hints have no more lights surrounding that wall
     ///    than its numeric hint;
@@ -129,36 +131,48 @@ public struct LightUpGrid: GridType, Equatable, Sendable {
         for coords in tileCoordinates {
             switch self[coords].state {
             case .space(.marker) where !isLit(coords):
-                guard let spaces = allSpacesVisible(from: coords) else {
+                guard let coords = allCoordinatesVisible(from: coords) else {
                     // Marker has no reachable neighbors that can light it
                     return false
                 }
 
-                if spaces.coordinates.count(where: canPlaceLight(on:)) == 0 {
+                if coords.noneSatisfy(canPlaceLight(on:)) {
                     return false
                 }
 
             case .space(.light):
-                let spaces = allSpacesVisible(from: coords)
-
-                if spaces?.containsLight() == true {
-                    return false
+                if let coords = allCoordinatesVisible(from: coords) {
+                    for coords in coords {
+                        if self[coords].isLight {
+                            return false
+                        }
+                    }
                 }
 
             case .wall(let hint?):
-                let lights = lightsSurrounding(coords)?.count ?? 0
+                let adjacent = tilesOrthogonallyAdjacentTo(coords)
 
-                if lights > hint {
+                var lightCount = 0
+                var availableCount = 0
+
+                for coords in adjacent.coordinates {
+                    if self[coords].isLight {
+                        lightCount += 1
+                    } else if canPlaceLight(on: coords) {
+                        availableCount += 1
+                    }
+                }
+
+                if lightCount > hint {
                     return false
                 }
-                if lights == hint {
+                if lightCount == hint {
                     continue
                 }
 
-                let remainingRequired = hint - lights
-                let available = availableSpacesSurrounding(coords)?.count ?? 0
+                let remainingRequired = hint - lightCount
 
-                if available < remainingRequired {
+                if availableCount < remainingRequired {
                     return false
                 }
 
@@ -178,9 +192,7 @@ public struct LightUpGrid: GridType, Equatable, Sendable {
             return nil
         }
 
-        return viewForCoordinates(coordinateList:
-            coordinates
-        )
+        return viewForCoordinates(coordinateList: coordinates)
     }
 
     /// Returns a view of tiles orthogonally adjacent to `coord` where a light
@@ -191,9 +203,7 @@ public struct LightUpGrid: GridType, Equatable, Sendable {
             return nil
         }
 
-        return viewForCoordinates(coordinateList:
-            coordinates
-        )
+        return viewForCoordinates(coordinateList: coordinates)
     }
 
     /// Returns `true` if a tile at a given coordinate can be made a light, i.e.
@@ -202,6 +212,7 @@ public struct LightUpGrid: GridType, Equatable, Sendable {
         switch self[coord].state {
         case .space(.empty):
             return !isLit(coord)
+
         default:
             return false
         }
@@ -216,21 +227,24 @@ public struct LightUpGrid: GridType, Equatable, Sendable {
             return true
         }
 
-        func search(_ tiles: GridTileView<Self>) -> Bool {
-            tiles.contains(where: { $0.isLight })
+        guard let tiles = allSpacesVisible(from: coord) else {
+            return false
         }
 
-        for direction in Direction.allCases {
-            guard let tiles = spaces(from: coord, direction: direction) else {
-                continue
-            }
+        return tiles.contains(where: \.isLight)
+    }
 
-            if search(tiles) {
-                return true
-            }
+    /// Returns a view of all spaces orthogonally connected to a specified tile,
+    /// except for `coord` itself.
+    ///
+    /// Returns `nil` if `coord` points to a wall, or has walls or grid edges
+    /// immediately in all directions.
+    func allSpacesVisible(from coord: Coordinates) -> GridTileView<Self>? {
+        guard let coords: [Coordinates] = allCoordinatesVisible(from: coord) else {
+            return nil
         }
 
-        return false
+        return viewForCoordinates(coordinateList: coords)
     }
 
     /// Returns a list of all spaces orthogonally connected to a specified tile,
@@ -238,51 +252,31 @@ public struct LightUpGrid: GridType, Equatable, Sendable {
     ///
     /// Returns `nil` if `coord` points to a wall, or has walls or grid edges
     /// immediately in all directions.
-    func allSpacesVisible(from coord: Coordinates) -> GridTileView<Self>? {
+    func allCoordinatesVisible(from coord: Coordinates) -> [Coordinates]? {
+        guard !self[coord].isWall else {
+            return nil
+        }
+
         var coords: [Coordinates] = []
 
         for direction in Direction.allCases {
-            guard let spaces = spaces(from: coord, direction: direction) else {
-                continue
-            }
+            var current = coord
 
-            coords.append(contentsOf: spaces.coordinates)
+            while let next = direction.shifting(current, on: self) {
+                if self[next].isWall {
+                    break
+                }
+
+                coords.append(next)
+                current = next
+            }
         }
 
         guard !coords.isEmpty else {
             return nil
         }
 
-        return viewForCoordinates(coordinateList: coords)
-    }
-
-    /// Returns a list of sequential tiles from `coord` that are spaces until
-    /// either the first wall or the edge of the grid is reached.
-    ///
-    /// Returns `nil` if `coord` points to a wall, or has a wall or grid edge
-    /// immediately in `direction`.
-    func spaces(from coord: Coordinates, direction: Direction) -> GridTileView<Self>? {
-        if self[coord].isWall {
-            return nil
-        }
-
-        var coords: [Coordinates] = []
-
-        var current = coord
-        while let next = direction.shifting(current, on: self) {
-            if self[next].isWall {
-                break
-            }
-
-            coords.append(next)
-            current = next
-        }
-
-        guard !coords.isEmpty else {
-            return nil
-        }
-
-        return viewForCoordinates(coordinateList: coords)
+        return coords
     }
 
     /// One of the four cardinal directions.
@@ -295,13 +289,16 @@ public struct LightUpGrid: GridType, Equatable, Sendable {
         func shifting(_ coord: Coordinates, on grid: LightUpGrid) -> Coordinates? {
             switch self {
             case .left:
-                return grid.shift(coords: coord, byColumn: -1, row: 0)
+                return grid.shifting(coords: coord, byColumn: -1, row: 0)
+
             case .top:
-                return grid.shift(coords: coord, byColumn: 0, row: -1)
+                return grid.shifting(coords: coord, byColumn: 0, row: -1)
+
             case .right:
-                return grid.shift(coords: coord, byColumn: 1, row: 0)
+                return grid.shifting(coords: coord, byColumn: 1, row: 0)
+
             case .bottom:
-                return grid.shift(coords: coord, byColumn: 0, row: 1)
+                return grid.shifting(coords: coord, byColumn: 0, row: 1)
             }
         }
     }

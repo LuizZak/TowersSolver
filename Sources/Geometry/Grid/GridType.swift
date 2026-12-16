@@ -133,6 +133,7 @@ public protocol GridType {
 
     /// Returns a grid tile view that represent the given list of grid coordinates.
     ///
+    /// - precondition: `coordinateList` has at least one element.
     /// - precondition: for all `coord` in `coordinateList`, `self.isWithinBounds(coord) == true`.
     func viewForCoordinates(coordinateList: some Sequence<CoordinateType>) -> GridTileView<Self>
 
@@ -159,7 +160,7 @@ public protocol GridType {
     ///
     /// If the resulting coordinates are out-of-bounds in this grid, `nil` is
     /// returned, instead.
-    func shift(coords: CoordinateType, byColumn column: Int, row: Int) -> CoordinateType?
+    func shifting(coords: CoordinateType, byColumn column: Int, row: Int) -> CoordinateType?
 }
 
 public extension GridType {
@@ -230,25 +231,25 @@ public extension GridType {
 
         // Left
         current = makeCoordinates(column: column, row: row)
-        while let next = shift(coords: current, byColumn: -1, row: 0) {
+        while let next = shifting(coords: current, byColumn: -1, row: 0) {
             result.append(next)
             current = next
         }
         // Top
         current = makeCoordinates(column: column, row: row)
-        while let next = shift(coords: current, byColumn: 0, row: -1) {
+        while let next = shifting(coords: current, byColumn: 0, row: -1) {
             result.append(next)
             current = next
         }
         // Right
         current = makeCoordinates(column: column, row: row)
-        while let next = shift(coords: current, byColumn: 1, row: 0) {
+        while let next = shifting(coords: current, byColumn: 1, row: 0) {
             result.append(next)
             current = next
         }
         // Bottom
         current = makeCoordinates(column: column, row: row)
-        while let next = shift(coords: current, byColumn: 0, row: 1) {
+        while let next = shifting(coords: current, byColumn: 0, row: 1) {
             result.append(next)
             current = next
         }
@@ -265,25 +266,25 @@ public extension GridType {
 
         // Top left
         current = makeCoordinates(column: column, row: row)
-        while let next = shift(coords: current, byColumn: -1, row: -1) {
+        while let next = shifting(coords: current, byColumn: -1, row: -1) {
             result.append(next)
             current = next
         }
         // Top right
         current = makeCoordinates(column: column, row: row)
-        while let next = shift(coords: current, byColumn: -1, row: 1) {
+        while let next = shifting(coords: current, byColumn: -1, row: 1) {
             result.append(next)
             current = next
         }
         // Bottom left
         current = makeCoordinates(column: column, row: row)
-        while let next = shift(coords: current, byColumn: -1, row: 1) {
+        while let next = shifting(coords: current, byColumn: -1, row: 1) {
             result.append(next)
             current = next
         }
         // Bottom right
         current = makeCoordinates(column: column, row: row)
-        while let next = shift(coords: current, byColumn: 1, row: 1) {
+        while let next = shifting(coords: current, byColumn: 1, row: 1) {
             result.append(next)
             current = next
         }
@@ -296,10 +297,10 @@ public extension GridType {
         precondition(self.isWithinBounds(column: column, row: row), "self.isWithinBounds(coords)")
 
         let center = makeCoordinates(column: column, row: row)
-        let left = shift(coords: center, byColumn: -1, row: 0)
-        let top = shift(coords: center, byColumn: 0, row: -1)
-        let right = shift(coords: center, byColumn: 1, row: 0)
-        let bottom = shift(coords: center, byColumn: 0, row: 1)
+        let left = shifting(coords: center, byColumn: -1, row: 0)
+        let top = shifting(coords: center, byColumn: 0, row: -1)
+        let right = shifting(coords: center, byColumn: 1, row: 0)
+        let bottom = shifting(coords: center, byColumn: 0, row: 1)
 
         let coords = [left, top, right, bottom].compactMap({$0})
 
@@ -311,10 +312,10 @@ public extension GridType {
         precondition(self.isWithinBounds(column: column, row: row), "self.isWithinBounds(coords)")
 
         let center = makeCoordinates(column: column, row: row)
-        let topLeft = shift(coords: center, byColumn: -1, row: -1)
-        let topRight = shift(coords: center, byColumn: 1, row: -1)
-        let bottomLeft = shift(coords: center, byColumn: -1, row: 1)
-        let bottomRight = shift(coords: center, byColumn: 1, row: 1)
+        let topLeft = shifting(coords: center, byColumn: -1, row: -1)
+        let topRight = shifting(coords: center, byColumn: 1, row: -1)
+        let bottomLeft = shifting(coords: center, byColumn: -1, row: 1)
+        let bottomRight = shifting(coords: center, byColumn: 1, row: 1)
 
         let coords = [topLeft, topRight, bottomLeft, bottomRight].compactMap({$0})
 
@@ -414,7 +415,7 @@ public extension GridType where CoordinateType == Coordinates {
     }
 
     @inlinable
-    func shift(coords: CoordinateType, byColumn column: Int, row: Int) -> CoordinateType? {
+    func shifting(coords: CoordinateType, byColumn column: Int, row: Int) -> CoordinateType? {
         let newCoords = makeCoordinates(column: coords.column + column, row: coords.row + row)
 
         if !isWithinBounds(newCoords) {

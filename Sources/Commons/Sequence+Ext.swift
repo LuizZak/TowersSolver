@@ -1,4 +1,19 @@
 extension Sequence {
+    /// Returns `true` if none of the elements within this sequence satisfy a
+    /// given predicate.
+    ///
+    /// In case this sequence has no elements, `true` is returned.
+    @inlinable
+    public func noneSatisfy<E>(_ predicate: (Element) throws(E) -> Bool) throws(E) -> Bool {
+        for item in self {
+            if try predicate(item) {
+                return false
+            }
+        }
+
+        return true
+    }
+
     /// Traverses the sequence, testing with a predicate and returning the only
     /// two elements which returned true for the sequence.
     ///
@@ -6,7 +21,7 @@ extension Sequence {
     /// fulfil it, nil is returned, instead.
     @inlinable
     public func onlyTwo<E>(
-        where predicate: (Iterator.Element) throws(E) -> Bool
+        where predicate: (Element) throws(E) -> Bool
     ) throws(E) -> (first: Element, second: Element)? {
         var first: Element?
         var second: Element?
@@ -36,7 +51,7 @@ extension Sequence {
     /// In case no elements fulfils the predicate, or more than one element fulfils
     /// it, nil is returned, instead.
     @inlinable
-    public func only<E>(where predicate: (Iterator.Element) throws(E) -> Bool) throws(E) -> Element? {
+    public func only<E>(where predicate: (Element) throws(E) -> Bool) throws(E) -> Element? {
         var element: Element? = nil
 
         for item in self where try predicate(item) {
@@ -55,7 +70,7 @@ extension Sequence {
     @inlinable
     public func isCount<E>(
         _ count: Int,
-        where predicate: (Iterator.Element) throws(E) -> Bool
+        where predicate: (Element) throws(E) -> Bool
     ) throws(E) -> Bool {
         var _count = 0
 
@@ -71,7 +86,7 @@ extension Sequence {
     }
 }
 
-extension Sequence where Iterator.Element: Equatable {
+extension Sequence where Element: Equatable {
     /// Returns the largest common subsequence of initial elements that are
     /// shared between `self` and `other`.
     @inlinable
