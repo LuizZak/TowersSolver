@@ -1,3 +1,4 @@
+import Commons
 import Geometry
 
 /// A grid for a light up game.
@@ -7,7 +8,7 @@ public struct LightUpGrid: GridType, Equatable, Sendable {
     /// Matrix of tiles, stored as [columns][rows]
     private(set) public var tiles: [[TileType]] = []
 
-    private var _cachedIsLit: [[Bool]] = []
+    private var _cachedIsLit: Bitmask64 = 0
 
     public let rows: Int
     public let columns: Int
@@ -62,6 +63,8 @@ public struct LightUpGrid: GridType, Equatable, Sendable {
     }
 
     private mutating func _initGrid() {
+        _cachedIsLit.ensureCapacity(columns * rows + 1)
+
         for _ in 0..<columns {
             let column = Array(repeating:
                 TileType(state: .space(.empty)),
@@ -69,10 +72,6 @@ public struct LightUpGrid: GridType, Equatable, Sendable {
             )
 
             tiles.append(column)
-
-            let columnIsLit = Array(repeating: false, count: rows)
-
-            _cachedIsLit.append(columnIsLit)
         }
     }
 
@@ -82,7 +81,8 @@ public struct LightUpGrid: GridType, Equatable, Sendable {
         }
 
         for coords in orthogonal {
-            _cachedIsLit[coords.column][coords.row] = true
+            let index = coordinatesToIndex(coords)
+            _cachedIsLit.setBitOn(index)
         }
     }
 
@@ -243,7 +243,9 @@ public struct LightUpGrid: GridType, Equatable, Sendable {
     ///
     /// Also returns `true` if the tile is a light itself.
     func isLit(_ coord: Coordinates) -> Bool {
-        return _cachedIsLit[coord.column][coord.row]
+        let index = coordinatesToIndex(coord)
+
+        return _cachedIsLit.isBitSet(index)
     }
 
     /// Returns a view of all spaces orthogonally connected to a specified tile,
