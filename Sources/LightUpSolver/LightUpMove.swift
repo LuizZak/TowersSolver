@@ -33,6 +33,7 @@ public enum LightUpMove: Sendable {
                 switch grid[coord].state {
                 case .space(.empty):
                     grid[coord].state = .space(.marker)
+
                     changed = true
 
                 default:
@@ -45,7 +46,7 @@ public enum LightUpMove: Sendable {
                 switch grid[coord].state {
                 case .space(.empty):
                     grid[coord].state = .space(.light)
-                    grid.onPlacedLight(coord)
+                    grid.updateLitStatus(coord)
 
                     changed = true
 
@@ -60,8 +61,15 @@ public enum LightUpMove: Sendable {
                 case .space(.empty):
                     break
 
+                case .space(.light):
+                    grid[coord].state = .space(.empty)
+                    grid.updateLitStatus(coord)
+
+                    changed = true
+
                 case .space:
                     grid[coord].state = .space(.empty)
+
                     changed = true
 
                 default:

@@ -77,7 +77,7 @@ public struct LightUpGrid: GridType, Equatable, Sendable {
         }
     }
 
-    mutating func onPlacedLight(_ coord: Coordinates) {
+    mutating func updateLitStatus(_ coord: Coordinates) {
         guard let orthogonal = allCoordinatesVisible(from: coord) else {
             return
         }
@@ -253,8 +253,9 @@ public struct LightUpGrid: GridType, Equatable, Sendable {
         return _cachedIsLit.isBitSet(index)
     }
 
-    /// Returns a view of all spaces orthogonally connected to a specified tile,
-    /// except for `coord` itself.
+    /// Returns a view of all spaces orthogonally visible to a specified tile.
+    ///
+    /// Does not include `coord` itself.
     ///
     /// Returns `nil` if `coord` points to a wall, or has walls or grid edges
     /// immediately in all directions.
@@ -266,8 +267,9 @@ public struct LightUpGrid: GridType, Equatable, Sendable {
         return viewForCoordinates(coordinateList: coords)
     }
 
-    /// Returns a list of all spaces orthogonally connected to a specified tile,
-    /// except for `coord` itself.
+    /// Returns a list of all spaces orthogonally visible to a specified tile.
+    ///
+    /// Does not include `coord` itself.
     ///
     /// Returns `nil` if `coord` points to a wall, or has walls or grid edges
     /// immediately in all directions.
