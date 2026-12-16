@@ -49,7 +49,9 @@ public final class LightUpSolver: GameSolverType {
             changed = applyMoves(moves_soleLightTiles()) || changed
             changed = applyMoves(moves_preventUnlitMarkers()) || changed
 
-            updateState()
+            if changed {
+                updateState()
+            }
 
             // Guess only when state is unchanged from simple solver steps
             if !changed {

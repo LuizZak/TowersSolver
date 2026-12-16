@@ -60,6 +60,8 @@ public struct LightUpGrid: GridType, Equatable, Sendable {
         self.columns = tiles.count
 
         self.tiles = tiles
+
+        _cachedIsLit.ensureCapacity(columns * rows + 1)
     }
 
     private mutating func _initGrid() {
@@ -79,6 +81,9 @@ public struct LightUpGrid: GridType, Equatable, Sendable {
         guard let orthogonal = allCoordinatesVisible(from: coord) else {
             return
         }
+
+        let index = coordinatesToIndex(coord)
+        _cachedIsLit.setBitOn(index)
 
         for coords in orthogonal {
             let index = coordinatesToIndex(coords)
