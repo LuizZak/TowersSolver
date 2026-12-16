@@ -123,8 +123,8 @@ extension TowerVisibilityNode {
             return
         }
 
-        switch next {
-        case .solved(let height):
+        @inline(always)
+        func propagate(_ height: Int) {
             var newNode = TowerVisibilityNode(height: height)
 
             if cells.count > 1 {
@@ -133,17 +133,15 @@ extension TowerVisibilityNode {
             }
 
             node.addChild(node: newNode)
+        }
+
+        switch next {
+        case .solved(let h1):
+            propagate(h1)
 
         case .hint(let hints):
             for height in hints {
-                var newNode = TowerVisibilityNode(height: height)
-
-                if cells.count > 1 {
-                    let rem = _strippingHeight(height, from: cells[1...])
-                    _permute(onto: &newNode, cells: rem)
-                }
-
-                node.addChild(node: newNode)
+                propagate(height)
             }
 
         case .empty:

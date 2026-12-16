@@ -518,7 +518,7 @@ public class Solver: GameSolverType {
                 }
         }
 
-        for (i, possibleSet) in possibleSets.enumerated() {
+        for (i, var possibleSet) in possibleSets.enumerated() {
             guard !towers[i].hasSolution else {
                 continue
             }
@@ -536,15 +536,16 @@ public class Solver: GameSolverType {
             // show up on the possible heights permutations for that cell, meaning
             // no combination of solution features these heights, and they can be
             // safely discarded.
-            if let hints = towers[i].hints {
-                let diff = possibleSet.symmetricDifference(hints)
-                if diff.count > 0 {
-                    for h in diff {
+            if towers[i].hasHints {
+                towers[i].symmetricDifference(&possibleSet)
+
+                if possibleSet.count > 0 {
+                    for h in possibleSet {
                         markNot(i, h)
                     }
 
                     _onInteractive(descriptiveOnly: true) {
-                        let list = Array(diff).sorted().map { h in h.description }.joined(separator: ", ")
+                        let list = Array(possibleSet).sorted().map { h in h.description }.joined(separator: ", ")
 
                         _printInteractive(
                             "[\(visible)] At \(_coord): Cell \(i + 1) cannot feature height(s) \(list) since that would result in empty cells elsewhere!"

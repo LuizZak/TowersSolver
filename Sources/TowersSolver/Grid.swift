@@ -245,6 +245,17 @@ public enum Cell: Equatable, Sendable {
         }
     }
 
+    /// Returns `true` if this cell is not solved, but has a hint.
+    public var hasHints: Bool {
+        switch self {
+        case .hint:
+            return true
+
+        default:
+            return false
+        }
+    }
+
     /// Returns `true` if this cell has a solution number set in (either correct
     /// or incorrect), i.e. `self` is an instance of `Cell.solved`
     public var hasSolution: Bool {
@@ -261,6 +272,24 @@ public enum Cell: Equatable, Sendable {
         }
 
         return nil
+    }
+
+    @inlinable
+    func symmetricDifference(_ value: inout Set<Int>) {
+        switch self {
+        case .empty:
+            break
+
+        case .solved(let h1):
+            if value.contains(h1) {
+                value.remove(h1)
+            } else {
+                value.insert(h1)
+            }
+
+        case .hint(let hints):
+            value.formSymmetricDifference(hints)
+        }
     }
 
     /// Returns a cell for a specified set of heights, with a different case
