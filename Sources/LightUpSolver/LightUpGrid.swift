@@ -150,7 +150,9 @@ public struct LightUpGrid: GridType, Equatable, Sendable {
                 }
 
             case .wall(let hint?):
-                let adjacent = tilesOrthogonallyAdjacentTo(coords)
+                guard let adjacent = tilesOrthogonallyAdjacentTo(coords) else {
+                    break
+                }
 
                 var lightCount = 0
                 var availableCount = 0
@@ -187,7 +189,9 @@ public struct LightUpGrid: GridType, Equatable, Sendable {
     /// Returns a view of light tiles that are currently orthogonally adjacent
     /// to a tile at a given coordinate.
     func lightsSurrounding(_ coord: Coordinates) -> GridTileView<Self>? {
-        let coordinates = tilesOrthogonallyAdjacentTo(coord).coordinates.filter({ self[$0].isLight })
+        guard let coordinates = tilesOrthogonallyAdjacentTo(coord)?.coordinates.filter({ self[$0].isLight }) else {
+            return nil
+        }
         guard !coordinates.isEmpty else {
             return nil
         }
@@ -198,7 +202,9 @@ public struct LightUpGrid: GridType, Equatable, Sendable {
     /// Returns a view of tiles orthogonally adjacent to `coord` where a light
     /// can be placed.
     func availableSpacesSurrounding(_ coord: Coordinates) -> GridTileView<Self>? {
-        let coordinates = tilesOrthogonallyAdjacentTo(coord).coordinates.filter(canPlaceLight(on:))
+        guard let coordinates = tilesOrthogonallyAdjacentTo(coord)?.coordinates.filter(canPlaceLight(on:)) else {
+            return nil
+        }
         guard !coordinates.isEmpty else {
             return nil
         }

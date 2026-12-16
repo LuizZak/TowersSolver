@@ -161,7 +161,9 @@ public final class LightUpSolver: GameSolverType {
             switch grid[coords].state {
             case .wall(0):
                 // 0 hint: orthogonal tiles cannot be lights
-                result.append(.markAsMarker(grid.tilesOrthogonallyAdjacentTo(coords)))
+                if let orthogonal = grid.tilesOrthogonallyAdjacentTo(coords) {
+                    result.append(.markAsMarker(orthogonal))
+                }
 
             case .wall(1):
                 let lightCount = grid.lightsSurrounding(coords)?.count ?? 0
@@ -191,16 +193,16 @@ public final class LightUpSolver: GameSolverType {
                 }
 
             case .wall(2):
-                let orthogonal = grid.tilesOrthogonallyAdjacentTo(coords)
+                guard let orthogonal = grid.tilesOrthogonallyAdjacentTo(coords) else {
+                    break
+                }
 
                 // 2 hint: If the cell is at the edge of the grid, none of its
                 // available diagonals can be lights
                 if orthogonal.count < 4 {
-                    result.append(
-                        .markAsMarker(
-                            grid.tilesDiagonallyAdjacentTo(coords)
-                        )
-                    )
+                    if let diagonal = grid.tilesDiagonallyAdjacentTo(coords) {
+                        result.append(.markAsMarker(diagonal))
+                    }
 
                     break
                 }
@@ -211,8 +213,12 @@ public final class LightUpSolver: GameSolverType {
                 let walls = orthogonal.coordinates.filter { grid[$0].isWall || (grid.isLit($0) && !grid[$0].isLight) }
                 if walls.count == 1 {
                     let wall = walls[0]
-                    let diagonals = grid.tilesDiagonallyAdjacentTo(coords).coordinates.filter {
-                        !grid.areOrthogonallyAdjacent($0, wall)
+                    guard
+                        let diagonals = grid.tilesDiagonallyAdjacentTo(coords)?.coordinates.filter({
+                            !grid.areOrthogonallyAdjacent($0, wall)
+                        })
+                    else {
+                        break
                     }
 
                     guard !diagonals.isEmpty else {
@@ -228,7 +234,9 @@ public final class LightUpSolver: GameSolverType {
 
             case .wall(3), .wall(4):
                 // 3/4 hint: diagonal tiles cannot be lights
-                result.append(.markAsMarker(grid.tilesDiagonallyAdjacentTo(coords)))
+                if let diagonal = grid.tilesDiagonallyAdjacentTo(coords) {
+                    result.append(.markAsMarker(diagonal))
+                }
 
             default:
                 break
@@ -259,9 +267,13 @@ public final class LightUpSolver: GameSolverType {
         var result: [LightUpMove] = []
 
         for coords in grid.tileCoordinates where grid[coords].isMarker && !grid.isLit(coords) {
-            let available = grid
-                .tilesOrthogonallyAdjacentTo(coords)
-                .coordinates.filter({ !grid.isLit($0) && grid[$0].isEmpty })
+            guard
+                let available = grid
+                    .tilesOrthogonallyAdjacentTo(coords)?
+                    .coordinates.filter({ !grid.isLit($0) && grid[$0].isEmpty })
+            else {
+                continue
+            }
 
             // Must have exactly two empty adjacent spaces
             guard available.count == 2 else {
@@ -298,7 +310,10 @@ public final class LightUpSolver: GameSolverType {
         for coords in grid.tileCoordinates {
             switch grid[coords].state {
             case .wall(let hint?) where hint > 0:
-                let adjacent = grid.tilesOrthogonallyAdjacentTo(coords)
+                guard let adjacent = grid.tilesOrthogonallyAdjacentTo(coords) else {
+                    continue
+                }
+
                 let lights = adjacent.count(where: \.isLight)
 
                 // Mark surrounding spaces of solved hints with markers

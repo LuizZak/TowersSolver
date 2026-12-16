@@ -19,7 +19,7 @@ public protocol GridType {
     /// each tile maps as column + row * (columns)
     var tilesSequential: [TileType] { get }
 
-    /// Returns a list of coordinates for each tile in `self.tiles`.
+    /// Returns a list of coordinates for each tile in `self.tilesSequential`.
     var tileCoordinates: [CoordinateType] { get }
 
     /// Indexes into the list of tiles sequentially, where each tile maps as
@@ -72,8 +72,10 @@ public protocol GridType {
     /// The resulting tile view has the tiles sorted from nearest to furthest on
     /// the left, top, right, and bottom sides, respectively.
     ///
+    /// Returns `nil` if there are no tiles orthogonal to the input coordinates.
+    ///
     /// - precondition: `self.isWithinBounds(column: column, row: row) == true`.
-    func tilesOrthogonalTo(column: Int, row: Int) -> GridTileView<Self>
+    func tilesOrthogonalTo(column: Int, row: Int) -> GridTileView<Self>?
 
     /// Returns a grid tile view that lists all the tiles that are orthogonal to
     /// a given tile coordinate, i.e. all other tiles that share a column or row
@@ -82,44 +84,58 @@ public protocol GridType {
     /// The resulting tile view has the tiles sorted from nearest to furthest on
     /// the left, top, right, and bottom sides, respectively.
     ///
+    /// Returns `nil` if there are no tiles orthogonal to the input coordinates.
+    ///
     /// - precondition: `self.isWithinBounds(coords) == true`.
-    func tilesOrthogonalTo(_ coords: CoordinateType) -> GridTileView<Self>
+    func tilesOrthogonalTo(_ coords: CoordinateType) -> GridTileView<Self>?
 
     /// Returns a grid tile view that lists the tiles that are orthogonally
     /// adjacent to a given tile coordinate.
     ///
+    /// Returns `nil` if there are no tiles orthogonal to the input coordinates.
+    ///
     /// - precondition: `self.isWithinBounds(column: column, row: row) == true`.
-    func tilesOrthogonallyAdjacentTo(column: Int, row: Int) -> GridTileView<Self>
+    func tilesOrthogonallyAdjacentTo(column: Int, row: Int) -> GridTileView<Self>?
 
     /// Returns a grid tile view that lists the tiles that are orthogonally
     /// adjacent to a given tile coordinate.
     ///
+    /// Returns `nil` if there are no tiles orthogonal to the input coordinates.
+    ///
     /// - precondition: `self.isWithinBounds(coords) == true`.
-    func tilesOrthogonallyAdjacentTo(_ coords: CoordinateType) -> GridTileView<Self>
+    func tilesOrthogonallyAdjacentTo(_ coords: CoordinateType) -> GridTileView<Self>?
 
     /// Returns a grid tile view that lists the tiles that are diagonally
     /// adjacent to a given tile coordinate.
     ///
+    /// Returns `nil` if there are no tiles diagonal to the input coordinates.
+    ///
     /// - precondition: `self.isWithinBounds(column: column, row: row) == true`.
-    func tilesDiagonallyAdjacentTo(column: Int, row: Int) -> GridTileView<Self>
+    func tilesDiagonallyAdjacentTo(column: Int, row: Int) -> GridTileView<Self>?
 
     /// Returns a grid tile view that lists the tiles that are diagonally
     /// adjacent to a given tile coordinate.
     ///
+    /// Returns `nil` if there are no tiles diagonal to the input coordinates.
+    ///
     /// - precondition: `self.isWithinBounds(coords) == true`.
-    func tilesDiagonallyAdjacentTo(_ coords: CoordinateType) -> GridTileView<Self>
+    func tilesDiagonallyAdjacentTo(_ coords: CoordinateType) -> GridTileView<Self>?
 
     /// Returns a grid tile view that lists all the tiles that are diagonal to a
     /// given tile coordinate.
+    ///
+    /// Returns `nil` if there are no tiles diagonal to the input coordinates.
     ///
     /// - precondition: `self.isWithinBounds(column: column, row: row) == true`.
-    func tilesDiagonalTo(column: Int, row: Int) -> GridTileView<Self>
+    func tilesDiagonalTo(column: Int, row: Int) -> GridTileView<Self>?
 
     /// Returns a grid tile view that lists all the tiles that are diagonal to a
     /// given tile coordinate.
     ///
+    /// Returns `nil` if there are no tiles diagonal to the input coordinates.
+    ///
     /// - precondition: `self.isWithinBounds(coords) == true`.
-    func tilesDiagonalTo(_ coords: CoordinateType) -> GridTileView<Self>
+    func tilesDiagonalTo(_ coords: CoordinateType) -> GridTileView<Self>?
 
     /// Returns a grid tile view that exposes a single tile at a given coordinate.
     ///
@@ -223,7 +239,7 @@ public extension GridType {
     }
 
     @inlinable
-    func tilesOrthogonalTo(column: Int, row: Int) -> GridTileView<Self> {
+    func tilesOrthogonalTo(column: Int, row: Int) -> GridTileView<Self>? {
         precondition(self.isWithinBounds(column: column, row: row), "self.isWithinBounds(coords)")
 
         var result: [CoordinateType] = []
@@ -254,11 +270,15 @@ public extension GridType {
             current = next
         }
 
+        if result.isEmpty {
+            return nil
+        }
+
         return .init(grid: self, source: .arbitrary(result))
     }
 
     @inlinable
-    func tilesDiagonalTo(column: Int, row: Int) -> GridTileView<Self> {
+    func tilesDiagonalTo(column: Int, row: Int) -> GridTileView<Self>? {
         precondition(self.isWithinBounds(column: column, row: row), "self.isWithinBounds(coords)")
 
         var result: [CoordinateType] = []
@@ -289,11 +309,15 @@ public extension GridType {
             current = next
         }
 
+        if result.isEmpty {
+            return nil
+        }
+
         return .init(grid: self, source: .arbitrary(result))
     }
 
     @inlinable
-    func tilesOrthogonallyAdjacentTo(column: Int, row: Int) -> GridTileView<Self> {
+    func tilesOrthogonallyAdjacentTo(column: Int, row: Int) -> GridTileView<Self>? {
         precondition(self.isWithinBounds(column: column, row: row), "self.isWithinBounds(coords)")
 
         let center = makeCoordinates(column: column, row: row)
@@ -304,11 +328,15 @@ public extension GridType {
 
         let coords = [left, top, right, bottom].compactMap({$0})
 
+        if coords.isEmpty {
+            return nil
+        }
+
         return .init(grid: self, source: .arbitrary(coords))
     }
 
     @inlinable
-    func tilesDiagonallyAdjacentTo(column: Int, row: Int) -> GridTileView<Self> {
+    func tilesDiagonallyAdjacentTo(column: Int, row: Int) -> GridTileView<Self>? {
         precondition(self.isWithinBounds(column: column, row: row), "self.isWithinBounds(coords)")
 
         let center = makeCoordinates(column: column, row: row)
@@ -318,6 +346,10 @@ public extension GridType {
         let bottomRight = shifting(coords: center, byColumn: 1, row: 1)
 
         let coords = [topLeft, topRight, bottomLeft, bottomRight].compactMap({$0})
+
+        if coords.isEmpty {
+            return nil
+        }
 
         return .init(grid: self, source: .arbitrary(coords))
     }
@@ -380,22 +412,22 @@ public extension GridType where CoordinateType == Coordinates {
     }
 
     @inlinable
-    func tilesOrthogonalTo(_ coords: CoordinateType) -> GridTileView<Self> {
+    func tilesOrthogonalTo(_ coords: CoordinateType) -> GridTileView<Self>? {
         tilesOrthogonalTo(column: coords.column, row: coords.row)
     }
 
     @inlinable
-    func tilesOrthogonallyAdjacentTo(_ coords: CoordinateType) -> GridTileView<Self> {
+    func tilesOrthogonallyAdjacentTo(_ coords: CoordinateType) -> GridTileView<Self>? {
         tilesOrthogonallyAdjacentTo(column: coords.column, row: coords.row)
     }
 
     @inlinable
-    func tilesDiagonalTo(_ coords: CoordinateType) -> GridTileView<Self> {
+    func tilesDiagonalTo(_ coords: CoordinateType) -> GridTileView<Self>? {
         tilesDiagonalTo(column: coords.column, row: coords.row)
     }
 
     @inlinable
-    func tilesDiagonallyAdjacentTo(_ coords: CoordinateType) -> GridTileView<Self> {
+    func tilesDiagonallyAdjacentTo(_ coords: CoordinateType) -> GridTileView<Self>? {
         tilesDiagonallyAdjacentTo(column: coords.column, row: coords.row)
     }
 
