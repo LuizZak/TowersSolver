@@ -16,6 +16,7 @@ public struct Grid: Sendable {
             switch cell {
             case .solved:
                 continue
+
             default:
                 return false
             }

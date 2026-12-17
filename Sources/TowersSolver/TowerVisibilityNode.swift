@@ -20,8 +20,9 @@ struct TowerVisibilityNode: Sendable {
     /// results in the requested visibility, an empty array is returned.
     func permutations(ofVisibleTowers visible: Int, ignoreRoot: Bool = true) -> [[Int]] {
         var all: [[Int]] = []
+        var scratch: [Int] = []
 
-        _traverse(heightBudget: visible, highest: 0, ignoreRoot: ignoreRoot, [], &all)
+        _traverse(heightBudget: visible, highest: 0, ignoreRoot: ignoreRoot, &scratch, &all)
 
         return all
     }
@@ -30,7 +31,7 @@ struct TowerVisibilityNode: Sendable {
         heightBudget: Int,
         highest: Int,
         ignoreRoot: Bool = true,
-        _ heights: [Int],
+        _ heights: inout [Int],
         _ dumpTo: inout [[Int]]
     ) {
         var heightBudget = heightBudget
@@ -46,19 +47,20 @@ struct TowerVisibilityNode: Sendable {
             }
         }
 
-        let newH: [Int]
-        if ignoreRoot && height == -1 {
-            newH = heights
-        } else {
-            newH = heights + [height]
+        if !(ignoreRoot && height == -1) {
+            heights.append(height)
         }
 
         if children.count == 0 && heightBudget == 0 {
-            dumpTo.append(newH)
+            dumpTo.append(heights)
         } else {
             for child in children.sorted(by: { $0.height < $1.height }) {
-                child._traverse(heightBudget: heightBudget, highest: highest, newH, &dumpTo)
+                child._traverse(heightBudget: heightBudget, highest: highest, &heights, &dumpTo)
             }
+        }
+
+        if !heights.isEmpty {
+            heights.removeLast()
         }
     }
 

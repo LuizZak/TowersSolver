@@ -495,7 +495,7 @@ public class Solver: GameSolverType {
         // Construct all possible solution permutations for the array of towers
         let root = TowerVisibilityNode.visibilities(from: towers)
 
-        let possibleSets: [Set<Int>]
+        var possibleSets: [Set<Int>]
 
         // 0 means no restriction for visible tower count, all permutations are
         // possible.
@@ -518,17 +518,17 @@ public class Solver: GameSolverType {
                 }
         }
 
-        for (i, var possibleSet) in possibleSets.enumerated() {
+        for i in 0..<possibleSets.count {
             guard !towers[i].hasSolution else {
                 continue
             }
 
             // Only one possible solution for this cell!
-            if possibleSet.count == 1 {
-                solve(i, possibleSet.first!)
+            if possibleSets[i].count == 1 {
+                solve(i, possibleSets[i].first!)
 
                 _printInteractive(
-                    "[\(visible)] At \(_coord): Cell \(i + 1) only has \(possibleSet.first!) in common across possible options"
+                    "[\(visible)] At \(_coord): Cell \(i + 1) only has \(possibleSets[i].first!) in common across possible options"
                 )
             }
 
@@ -537,15 +537,15 @@ public class Solver: GameSolverType {
             // no combination of solution features these heights, and they can be
             // safely discarded.
             if towers[i].hasHints {
-                towers[i].symmetricDifference(&possibleSet)
+                towers[i].symmetricDifference(&possibleSets[i])
 
-                if possibleSet.count > 0 {
-                    for h in possibleSet {
+                if possibleSets[i].count > 0 {
+                    for h in possibleSets[i] {
                         markNot(i, h)
                     }
 
                     _onInteractive(descriptiveOnly: true) {
-                        let list = Array(possibleSet).sorted().map { h in h.description }.joined(separator: ", ")
+                        let list = Array(possibleSets[i]).sorted().map { h in h.description }.joined(separator: ", ")
 
                         _printInteractive(
                             "[\(visible)] At \(_coord): Cell \(i + 1) cannot feature height(s) \(list) since that would result in empty cells elsewhere!"
