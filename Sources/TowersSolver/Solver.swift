@@ -524,11 +524,11 @@ public class Solver: GameSolverType {
             }
 
             // Only one possible solution for this cell!
-            if possibleSets[i].count == 1 {
-                solve(i, possibleSets[i].first!)
+            if possibleSets[i].count == 1, let first = possibleSets[i].first {
+                solve(i, first)
 
                 _printInteractive(
-                    "[\(visible)] At \(_coord): Cell \(i + 1) only has \(possibleSets[i].first!) in common across possible options"
+                    "[\(visible)] At \(_coord): Cell \(i + 1) only has \(first) in common across possible options"
                 )
             }
 
@@ -609,13 +609,12 @@ extension Solver {
         // cells starting from the ones with the smallest number of hints to
         // attempt one value or the other to solve. Each backtracking attempt
         // counts as 1 attempt on the max guesses var.
-        var subGrid = grid
 
         // Find possible branches to take from here. Simply look at the grid and
         // list every non-solved cell's hints. Those are all possible branching
         // paths to take from here.
-        let possible =
-            subGrid.cells
+        let possible: [(offset: Int, hint: Int)] =
+            grid.cells
             .enumerated()
             .filter {
                 ($0.element.hints?.count ?? 0) > 0
@@ -635,8 +634,7 @@ extension Solver {
                 }
 
                 return false
-            }.flatMap { tup -> [(offset: Int, hint: Int)] in
-                let (offset, element) = tup
+            }.flatMap { offset, element -> [(offset: Int, hint: Int)] in
                 return element.hints!.map { (offset, $0) }
             }
 
@@ -644,11 +642,9 @@ extension Solver {
         while guesses < maxGuessAttempts && guesses < possible.count {
             totalGuesses += 1
 
-            subGrid = grid
-
             let least = possible[guesses]
 
-            let subSolver = Solver(grid: subGrid, maxGuessAttempts: maxGuessAttempts - guesses)
+            let subSolver = Solver(grid: grid, maxGuessAttempts: maxGuessAttempts - guesses)
             subSolver.resetGrid = false
             subSolver.gridPrinter = gridPrinter
             subSolver.interactive = interactive
@@ -660,8 +656,8 @@ extension Solver {
 
             // Flip a single unit of the grid that features the smallest branches
             subSolver.markSolvedCell(
-                x: least.offset % subGrid.size,
-                y: least.offset / subGrid.size,
+                x: least.offset % grid.size,
+                y: least.offset / grid.size,
                 height: least.hint
             )
 
