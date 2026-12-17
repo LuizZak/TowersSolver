@@ -335,9 +335,7 @@ public class Solver: GameSolverType {
         if visible == 1 {
             set(0, towers.count)
 
-            _onInteractive(descriptiveOnly: true) {
-                _printInteractive("[\(visible)] At \(_coord): Blocking whole view with \(towers.count) tower")
-            }
+            _printInteractive("[\(visible)] At \(_coord): Blocking whole view with \(towers.count) tower")
 
             return
         }
