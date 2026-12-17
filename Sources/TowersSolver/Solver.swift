@@ -310,7 +310,7 @@ public class Solver: GameSolverType {
             complexStep(
                 visible: v,
                 towers: towers,
-                visibilities: visibilities(),
+                visibilities: visibilities,
                 markNot: { i, not in
                     let (x, y) = coord(i)
 
@@ -515,7 +515,7 @@ public class Solver: GameSolverType {
     private func complexStep<C: Collection>(
         visible: Int,
         towers: C,
-        visibilities: TowerVisibilityNode,
+        visibilities: () -> TowerVisibilityNode,
         markNot: (_ index: Int, _ height: Int) -> Void,
         solve: (_ index: Int, _ height: Int) -> Void
     ) where C.Element == Cell, C.Index == Int {
@@ -523,6 +523,8 @@ public class Solver: GameSolverType {
         if towers.areSolved() {
             return
         }
+
+        let visibilities = visibilities()
 
         var possibleSets: [Set<Int>]
 
