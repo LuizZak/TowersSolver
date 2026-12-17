@@ -531,9 +531,7 @@ public class Solver: GameSolverType {
         // 0 means no restriction for visible tower count, all permutations are
         // possible.
         if visible == 0 {
-            possibleSets = (0..<towers.count).map {
-                visibilities.possibleSolutionHeights(at: $0)
-            }
+            possibleSets = visibilities.allPossibleSolutionHeights()
         } else {
             // Create an array containing sets where each index represents the
             // tower that is 'that-index' distance away from the edge, and each

@@ -95,6 +95,16 @@ struct TowerVisibilityNode: Equatable, Sendable {
         return set
     }
 
+    /// Returns all possible solution heights that can be represented by this
+    /// tower visibility node instance, indexed by order.
+    func allPossibleSolutionHeights() -> [Set<Int>] {
+        var result: [Set<Int>] = .init(repeating: [], count: _depth() - 1)
+
+        _possibleSolutionHeights(depth: 0, result: &result)
+
+        return result
+    }
+
     private func _possibleSolutionHeights(at index: Int, set: inout Set<Int>) {
         if isRoot || index > 0 {
             for child in children {
@@ -102,6 +112,19 @@ struct TowerVisibilityNode: Equatable, Sendable {
             }
         } else if index == 0 {
             set.insert(height)
+        }
+    }
+
+    private func _possibleSolutionHeights(depth: Int, result: inout [Set<Int>]) {
+        for child in children {
+            child._possibleSolutionHeights(
+                depth: isRoot ? depth : depth + 1,
+                result: &result
+            )
+        }
+
+        if !isRoot {
+            result[depth].insert(height)
         }
     }
 
@@ -192,6 +215,16 @@ struct TowerVisibilityNode: Equatable, Sendable {
         }
 
         return selfDepth
+    }
+
+    private func _depth() -> Int {
+        var result = 1
+
+        for child in children {
+            result = max(result, child._depth() + 1)
+        }
+
+        return result
     }
 }
 
