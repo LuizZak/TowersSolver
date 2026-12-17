@@ -591,6 +591,9 @@ extension Solver {
             }
         }
 
+        if !isConsistent() {
+            return .invalid
+        }
         if grid.isSolved {
             state = .solved
             return state
@@ -654,10 +657,12 @@ extension Solver {
                 totalGuesses += subSolver.totalGuesses
             }
 
+            let (y, x) = least.offset.quotientAndRemainder(dividingBy: grid.size)
+
             // Flip a single unit of the grid that features the smallest branches
             subSolver.markSolvedCell(
-                x: least.offset % grid.size,
-                y: least.offset / grid.size,
+                x: x,
+                y: y,
                 height: least.hint
             )
 
@@ -671,6 +676,8 @@ extension Solver {
                     _printInteractive("Skipping guess that created invalid state...")
                 }
 
+                grid.markNot(x: x, y: y, height: least.hint)
+
                 continue
             }
 
@@ -683,20 +690,22 @@ extension Solver {
                 _ = readLine()
             }
 
-            if subSolver.solve() == .solved {
+            let subSolverResult = subSolver.solve()
+
+            if subSolverResult == .solved {
                 // We solved this guy!
-                if subSolver.isConsistent() {
-                    grid = subSolver.grid
+                grid = subSolver.grid
 
-                    state = .solved
-                    return state
-                }
-
+                state = .solved
+                return state
+            } else if subSolverResult == .unsolvable || subSolverResult == .invalid {
                 _onInteractive {
                     _printInteractive(
                         "A Guess attempt resulted in invalid solution. Backtracking (or quitting)..."
                     )
                 }
+
+                grid.markNot(x: x, y: y, height: least.hint)
             }
 
             _onInteractive {
@@ -708,7 +717,9 @@ extension Solver {
             guesses += 1
         }
 
-        if grid.isSolved {
+        if !isConsistent() {
+            state = .invalid
+        } else if grid.isSolved {
             state = .solved
         }
         return state
@@ -773,38 +784,32 @@ extension Solver {
             // Detect earlier inconsistency by checking current solution rows
             try runStepAcrossLines { v, towers, coord in
                 let heights = towers.solutionHeights()
-                let nonZeroHeights = heights.filter { $0 != 0 }
 
                 // Quick check for duplicates (except 0, which represents a
                 // non-solved cell)
-                let dict =
-                    Dictionary(grouping: nonZeroHeights, by: { $0 })
-                    .mapValues({ $0.count })
+                var seen: Set<Int> = []
 
-                if dict.values.contains(where: { $0 > 1 }) {
-                    throw Inconsistent()
+                for height in heights where height != 0 {
+                    if !seen.insert(height).inserted {
+                        throw Inconsistent()
+                    }
                 }
 
-                if !towers.areSolved() {
+                if seen.count != grid.size {
                     // We can already check for invalid solutions when the current
                     // set results in higher number of possible visible towers
                     // than the visibility hint, even if solutions are still
                     // missing (any other solution would be able to at least keep
                     // the visible tower count, and at most increase it by only
                     // one)
+                    let nonZeroHeights = heights.filter { $0 != 0 }
                     if v > 0 && countIncreases(in: nonZeroHeights) > v {
                         throw Inconsistent()
                     }
-
-                    return
-                }
-
-                // Mismatch tower heights count - they should all be present!
-                if Set(heights) != allHeights {
+                } else if seen != allHeights {
+                    // Mismatch tower heights count - they should all be present!
                     throw Inconsistent()
-                }
-
-                if v != 0 && v != countIncreases(in: heights) {
+                } else if v != 0 && v != countIncreases(in: heights) {
                     throw Inconsistent()
                 }
             }
