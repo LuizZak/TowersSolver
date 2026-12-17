@@ -129,7 +129,9 @@ public class Solver: GameSolverType {
 
         repeat {
             _hasChangedGrid = false
+
             try closure()
+
             if _hasChangedGrid {
                 hasChanged = true
             }
@@ -548,9 +550,6 @@ public class Solver: GameSolverType {
         }
 
         for i in 0..<possibleSets.count {
-            guard !towers[i].hasSolution else {
-                continue
-            }
             guard let hints = towers[i].hints else {
                 continue
             }

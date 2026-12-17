@@ -37,13 +37,23 @@ struct TowerVisibilityNode: Equatable, Sendable {
 
     /// Returns permutations of heights found on this node and all children nodes
     /// that amount to a given final visible tower count.
+    ///
+    /// Each entry in the outer array is the possible tower heights, ordered
+    /// depth wise.
+    ///
     /// All other permutations are not included, and if no combinations of nodes
     /// results in the requested visibility, an empty array is returned.
-    func permutations(ofVisibleTowers visible: Int, ignoreRoot: Bool = true) -> [[Int]] {
-        var all: [[Int]] = []
-        var scratch: [Int] = []
+    func permutations(ofVisibleTowers visible: Int) -> [[Int]] {
+        if isEmpty {
+            return []
+        }
 
-        _traverse(heightBudget: visible, highest: 0, ignoreRoot: ignoreRoot, &scratch, &all)
+        var all: [[Int]] = []
+        var scratch: [Int] = .init(repeating: 0, count: _depth() - 1)
+
+        for child in children {
+            child._traverse(heightBudget: visible, highest: 0, index: 0, &scratch, &all)
+        }
 
         return all
     }
@@ -51,7 +61,7 @@ struct TowerVisibilityNode: Equatable, Sendable {
     private func _traverse(
         heightBudget: Int,
         highest: Int,
-        ignoreRoot: Bool = true,
+        index: Int,
         _ heights: inout [Int],
         _ dumpTo: inout [[Int]]
     ) {
@@ -60,28 +70,22 @@ struct TowerVisibilityNode: Equatable, Sendable {
 
         // Bump to visible towers count and check if we exceeded maximum height
         if highest < height {
-            highest = height
-            heightBudget -= 1
-
-            if heightBudget < 0 {
+            if heightBudget < 1 {
                 return
             }
+
+            highest = height
+            heightBudget -= 1
         }
 
-        if !(ignoreRoot && isRoot) {
-            heights.append(height)
-        }
+        heights[index] = height
 
         if children.count == 0 && heightBudget == 0 {
             dumpTo.append(heights)
         } else {
-            for child in children.sorted(by: { $0.height < $1.height }) {
-                child._traverse(heightBudget: heightBudget, highest: highest, &heights, &dumpTo)
+            for child in children {
+                child._traverse(heightBudget: heightBudget, highest: highest, index: index + 1, &heights, &dumpTo)
             }
-        }
-
-        if !heights.isEmpty {
-            heights.removeLast()
         }
     }
 

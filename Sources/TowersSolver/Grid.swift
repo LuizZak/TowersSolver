@@ -365,6 +365,10 @@ public enum Cell: Equatable, Sendable {
     /// Cell is solved with a given height.
     case solved(Int)
 
+    /// Gets the hints associated with this cell.
+    ///
+    /// Only available when it's a value of `Cell.hints` with a non-empty hint
+    /// set.
     public var hints: Set<Int>? {
         switch self {
         case .hint(let hints) where !hints.isEmpty:
