@@ -1,4 +1,6 @@
 public struct Grid: Sendable {
+    private var _visibilityCache: _VisibilityCache
+
     private(set) public var cells: [Cell]
 
     /// Values of visibility hints around the grid.
@@ -40,6 +42,8 @@ public struct Grid: Sendable {
         // towers are visible from that corner of the grid looking past to the
         // opposite side.
         visibilities = Visibilities(size: size)
+
+        _visibilityCache = _VisibilityCache(sideLength: size)
     }
 
     /// Restores all cell hints to either empty or to all possible values (if
@@ -53,59 +57,56 @@ public struct Grid: Sendable {
             switch cell {
             case .empty, .hint:
                 return toAllPossible ? .hint(set) : .empty
+
             default:
                 return cell
             }
         }
+
+        _visibilityCache.clearCache()
     }
 
     /// Removes a height from the hint of a cell at a given coordinate.
     ///
     /// Solved cells are left untouched.
     public mutating func markNot(x: Int, y: Int, height: Int) {
-        modifyingCellAt(x: x, y: y) { cell in
+        let modified = modifyingCellAt(x: x, y: y) { cell in
             switch cell {
-            case .hint(let hints):
-                cell = .hint(hints.subtracting([height]))
+            case .hint(let hints) where hints.contains(height):
+                cell = Cell.fromHeights(hints.subtracting([height]))
+                return true
+
             default:
-                break
+                return false
             }
         }
-    }
 
-    /// Marks a cell at a given x, y coordinate as solved with a given height
-    public mutating func markSolved(x: Int, y: Int, height: Int) {
-        modifyingCellAt(x: x, y: y) { cell in
-            cell = .solved(height)
+        if modified {
+            _visibilityCache.removeHeight(x: x, y: y, height: height)
         }
     }
 
-    /// Returns an array of cells that represents the cells at a vertical column
+    /// Marks a cell at a given x, y coordinate as solved with a given height.
+    public mutating func markSolved(x: Int, y: Int, height: Int) {
+        let modified = modifyingCellAt(x: x, y: y) { cell in
+            if cell != .solved(height) {
+                cell = .solved(height)
+                return true
+            }
+
+            return false
+        }
+
+        if modified {
+            _visibilityCache.markSolved(x: x, y: y, height: height)
+        }
+    }
+
+    /// Returns a view of cells that represents the cells at a vertical column
     /// when looking at a given direction.
     ///
     /// If `orientation == .lookingDown` the array goes from `y = 0` to y = size - 1,
     /// otherwise it goes from `y = size - 1` to `y = 0`.
-    public func column(x: Int, orientation: ColumnOrientation) -> [Cell] {
-        let cells = (0..<size).map { y in
-            cellAt(x: x, y: y)
-        }
-
-        return orientation == .lookingDown ? cells : cells.reversed()
-    }
-
-    /// Returns an array of cells that represents the cells at a horizontal line
-    /// when looking at a given direction.
-    ///
-    /// If `orientation == .lookingFromLeft` the array goes from `x = 0` to x = size - 1,
-    /// otherwise it goes from `x = size - 1` to `x = 0`.
-    public func row(y: Int, orientation: RowOrientation) -> [Cell] {
-        let cells = (0..<size).map { x in
-            cellAt(x: x, y: y)
-        }
-
-        return orientation == .lookingFromLeft ? cells : cells.reversed()
-    }
-
     func columnView(x: Int, orientation: ColumnOrientation) -> CellView {
         switch orientation {
         case .lookingDown:
@@ -116,6 +117,11 @@ public struct Grid: Sendable {
         }
     }
 
+    /// Returns a view of cells that represents the cells at a horizontal line
+    /// when looking at a given direction.
+    ///
+    /// If `orientation == .lookingFromLeft` the array goes from `x = 0` to x = size - 1,
+    /// otherwise it goes from `x = size - 1` to `x = 0`.
     func rowView(y: Int, orientation: RowOrientation) -> CellView {
         switch orientation {
         case .lookingFromLeft:
@@ -126,22 +132,85 @@ public struct Grid: Sendable {
         }
     }
 
+    mutating func columnVisibilityNode(x: Int, orientation: ColumnOrientation) -> TowerVisibilityNode {
+        switch orientation {
+        case .lookingDown:
+            if !_visibilityCache[bottom: x].isEmpty && _visibilityCache[top: x].stripShallower(than: size) != size + 1 {
+                _visibilityCache[top: x] = .root
+            }
+            if !_visibilityCache[top: x].isEmpty {
+                return _visibilityCache[top: x]
+            }
+
+            let view = columnView(x: x, orientation: orientation)
+            let node = TowerVisibilityNode.visibilities(from: view)
+
+            _visibilityCache[top: x] = node
+
+            return node
+
+        case .lookingUp:
+            if !_visibilityCache[bottom: x].isEmpty && _visibilityCache[bottom: x].stripShallower(than: size) != size + 1 {
+                _visibilityCache[bottom: x] = .root
+            }
+            if !_visibilityCache[bottom: x].isEmpty {
+                return _visibilityCache[bottom: x]
+            }
+
+            let view = columnView(x: x, orientation: orientation)
+            let node = TowerVisibilityNode.visibilities(from: view)
+
+            _visibilityCache[bottom: x] = node
+
+            return node
+        }
+    }
+
+    mutating func rowVisibilityNode(y: Int, orientation: RowOrientation) -> TowerVisibilityNode {
+        switch orientation {
+        case .lookingFromLeft:
+            if !_visibilityCache[left: y].isEmpty && _visibilityCache[left: y].stripShallower(than: size) != size + 1 {
+                _visibilityCache[left: y] = .root
+            }
+            if !_visibilityCache[left: y].isEmpty {
+                return _visibilityCache[left: y]
+            }
+
+            let view = rowView(y: y, orientation: orientation)
+            let node = TowerVisibilityNode.visibilities(from: view)
+
+            _visibilityCache[left: y] = node
+
+            return node
+
+        case .lookingFromRight:
+            if !_visibilityCache[right: y].isEmpty && _visibilityCache[right: y].stripShallower(than: size) != size + 1 {
+                _visibilityCache[right: y] = .root
+            }
+            if !_visibilityCache[right: y].isEmpty {
+                return _visibilityCache[right: y]
+            }
+
+            let view = rowView(y: y, orientation: orientation)
+            let node = TowerVisibilityNode.visibilities(from: view)
+
+            _visibilityCache[right: y] = node
+
+            return node
+        }
+    }
+
     /// Gets a cell at a given coordinate.
     public func cellAt(x: Int, y: Int) -> Cell {
-        return cells[_index(forX: x, y: y)]
+        cells[_index(forX: x, y: y)]
     }
 
-    /// Changes the cell at a given coordinate to a specified cell value.
-    public mutating func setCellAt(x: Int, y: Int, to cell: Cell) {
-        cells[_index(forX: x, y: y)] = cell
-    }
-
-    public mutating func modifyingCellAt(x: Int, y: Int, _ closure: (inout Cell) -> Void) {
+    private mutating func modifyingCellAt<R>(x: Int, y: Int, _ closure: (inout Cell) -> R) -> R {
         closure(&cells[_index(forX: x, y: y)])
     }
 
     func _index(forX x: Int, y: Int) -> Int {
-        return x + y * size
+        x + y * size
     }
 
     /// Stores the rows of visibility hints around the grid.
@@ -223,6 +292,66 @@ public struct Grid: Sendable {
         /// Looking from the right side of the grid out to the left side
         case lookingFromRight
     }
+
+    private struct _VisibilityCache {
+        var sideLength: Int
+        var cache: [TowerVisibilityNode] = []
+
+        subscript(index: Int) -> TowerVisibilityNode {
+            get { cache[index] }
+            set { cache[index] = newValue }
+        }
+
+        subscript(top index: Int) -> TowerVisibilityNode {
+            get { cache[index] }
+            set { cache[index] = newValue }
+        }
+
+        subscript(right index: Int) -> TowerVisibilityNode {
+            get { cache[index + sideLength] }
+            set { cache[index + sideLength] = newValue }
+        }
+
+        subscript(bottom index: Int) -> TowerVisibilityNode {
+            get { cache[index + sideLength * 2] }
+            set { cache[index + sideLength * 2] = newValue }
+        }
+
+        subscript(left index: Int) -> TowerVisibilityNode {
+            get { cache[index + sideLength * 3] }
+            set { cache[index + sideLength * 3] = newValue }
+        }
+
+        init(sideLength: Int) {
+            self.sideLength = sideLength
+
+            cache = .init(repeating: .root, count: sideLength * 4)
+        }
+
+        mutating func clearCache() {
+            cache = []
+
+            cache = .init(repeating: .root, count: sideLength * 4)
+        }
+
+        mutating func markSolved(x: Int, y: Int, height: Int) {
+            let sideLength = sideLength
+
+            self[top: x].setHeight(height, atIndex: y)
+            self[right: y].setHeight(height, atIndex: (sideLength - 1) - x)
+            self[bottom: x].setHeight(height, atIndex: (sideLength - 1) - y)
+            self[left: y].setHeight(height, atIndex: x)
+        }
+
+        mutating func removeHeight(x: Int, y: Int, height: Int) {
+            let sideLength = sideLength
+
+            self[top: x].removeHeight(height, atIndex: y)
+            self[right: y].removeHeight(height, atIndex: (sideLength - 1) - x)
+            self[bottom: x].removeHeight(height, atIndex: (sideLength - 1) - y)
+            self[left: y].removeHeight(height, atIndex: x)
+        }
+    }
 }
 
 /// Represents a grid cell, w/ either a solved or unsolved state.
@@ -238,7 +367,7 @@ public enum Cell: Equatable, Sendable {
 
     public var hints: Set<Int>? {
         switch self {
-        case .hint(let hints):
+        case .hint(let hints) where !hints.isEmpty:
             return hints
 
         default:
@@ -249,8 +378,8 @@ public enum Cell: Equatable, Sendable {
     /// Returns `true` if this cell is not solved, but has a hint.
     public var hasHints: Bool {
         switch self {
-        case .hint:
-            return true
+        case .hint(let hints):
+            return !hints.isEmpty
 
         default:
             return false
@@ -312,19 +441,6 @@ public enum Cell: Equatable, Sendable {
     }
 }
 
-extension Sequence where Iterator.Element == Cell {
-    /// Returns `true` if all towers in this sequence have a solution assigned.
-    public func areSolved() -> Bool {
-        return !contains(where: { !$0.hasSolution })
-    }
-
-    /// For each cell in this sequence, returns the height associated with its
-    /// solution. Places 0 on indexes of cells that where not solved yet.
-    public func solutionHeights() -> [Int] {
-        return map { cell in cell.solution ?? 0 }
-    }
-}
-
 public struct CellView {
     public var grid: Grid
     public var source: Source
@@ -376,5 +492,18 @@ extension CellView: BidirectionalCollection {
     @inlinable
     public func index(before i: Int) -> Int {
         i - 1
+    }
+}
+
+extension Sequence where Iterator.Element == Cell {
+    /// Returns `true` if all towers in this sequence have a solution assigned.
+    public func areSolved() -> Bool {
+        allSatisfy(\.hasSolution)
+    }
+
+    /// For each cell in this sequence, returns the height associated with its
+    /// solution. Places 0 on indexes of cells that where not solved yet.
+    public func solutionHeights() -> [Int] {
+        map { cell in cell.solution ?? 0 }
     }
 }

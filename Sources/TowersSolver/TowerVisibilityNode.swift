@@ -1,9 +1,30 @@
 /// Holds all possible permutations of tower sequences in a recursive tree structure.
-struct TowerVisibilityNode: Sendable {
-    private var _depth: Int = 0
+struct TowerVisibilityNode: Equatable, Sendable {
+    static var root: Self {
+        .init(height: -1)
+    }
 
-    var children: [TowerVisibilityNode]
+    /// Current height of this node. Is -1 if this is a root node.
     var height: Int
+
+    /// Children of this node.
+    var children: [TowerVisibilityNode]
+
+    var isRoot: Bool {
+        height == -1
+    }
+
+    var isEmpty: Bool {
+        children.isEmpty
+    }
+
+    var debugDescription: String {
+        if children.isEmpty {
+            "\(height)"
+        } else {
+            "\(height) [\(children.map(\.debugDescription).joined(separator: ", "))]"
+        }
+    }
 
     init(height: Int) {
         children = []
@@ -47,7 +68,7 @@ struct TowerVisibilityNode: Sendable {
             }
         }
 
-        if !(ignoreRoot && height == -1) {
+        if !(ignoreRoot && isRoot) {
             heights.append(height)
         }
 
@@ -75,12 +96,82 @@ struct TowerVisibilityNode: Sendable {
     }
 
     private func _possibleSolutionHeights(at index: Int, set: inout Set<Int>) {
-        if height == -1 || index > 0 {
+        if isRoot || index > 0 {
             for child in children {
-                child._possibleSolutionHeights(at: height == -1 ? index : index - 1, set: &set)
+                child._possibleSolutionHeights(at: isRoot ? index : index - 1, set: &set)
             }
         } else if index == 0 {
             set.insert(height)
+        }
+    }
+
+    mutating func removeHeight(_ height: Int, atIndex index: Int) {
+        if isRoot {
+            if index == 0 {
+                for i in (0..<children.count).reversed() {
+                    if children[i].height == height {
+                        children.remove(at: i)
+                    }
+                }
+            } else {
+                for i in 0..<children.count {
+                    children[i].removeHeight(height, atIndex: index)
+                }
+            }
+        } else {
+            if index == 1 {
+                for i in (0..<children.count).reversed() {
+                    if children[i].height == height {
+                        children.remove(at: i)
+                    }
+                }
+            } else if index > 1 {
+                for i in 0..<children.count {
+                    children[i].removeHeight(height, atIndex: index - 1)
+                }
+            }
+        }
+    }
+
+    mutating func setHeight(_ height: Int, atIndex index: Int) {
+        if isRoot {
+            for i in (0..<children.count).reversed() {
+                if index == 0 {
+                    if children[i].height != height {
+                        children.remove(at: i)
+                    }
+                } else {
+                    if children[i].height == height {
+                        children.remove(at: i)
+                    } else {
+                        children[i].setHeight(height, atIndex: index)
+                    }
+                }
+            }
+        } else if index > 0 {
+            for i in (0..<children.count).reversed() {
+                if index == 1 {
+                    if children[i].height != height {
+                        children.remove(at: i)
+                    }
+                } else if index > 1 {
+                    if children[i].height == height {
+                        children.remove(at: i)
+                    } else {
+                        children[i].setHeight(height, atIndex: index - 1)
+                    }
+                }
+            }
+        }
+    }
+
+    private mutating func removeHeight(_ height: Int) {
+        for i in (0..<children.count).reversed() {
+            children[i].removeHeight(height)
+
+            if children[i].height == height {
+                children.remove(at: i)
+            }
         }
     }
 
@@ -111,7 +202,7 @@ extension TowerVisibilityNode {
     ///
     /// Non-solvable permutations (when e.g. a combination leaves a cell that
     /// cannot be filled with any valid value) are stripped away before returning.
-    public static func visibilities<C: Collection>(from cells: C) -> TowerVisibilityNode where C.Element == Cell, C.Index == Int {
+    static func visibilities<C: Collection>(from cells: C) -> TowerVisibilityNode where C.Element == Cell, C.Index == Int {
         var root = TowerVisibilityNode(height: -1)
         _permute(onto: &root, cells: cells)
 
@@ -163,11 +254,11 @@ extension TowerVisibilityNode {
                 return Cell.fromHeights(heights)
 
             case .solved(let h):
-                if h != height {
-                    return cell
+                if h == height {
+                    return .empty
                 }
 
-                return .empty
+                return cell
             }
         }
     }
