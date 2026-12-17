@@ -325,6 +325,38 @@ public class Solver: GameSolverType {
         }
     }
 
+    private func fillInitial<C: BidirectionalCollection>(
+        visible: Int,
+        towers: C,
+        set: (Int, Int) -> Void
+    ) where C.Element == Cell, C.Index == Int {
+        // Case 1: For visible = 1, the very first tower is always the maximum
+        // height
+        if visible == 1 {
+            set(0, towers.count)
+
+            _onInteractive(descriptiveOnly: true) {
+                _printInteractive("[\(visible)] At \(_coord): Blocking whole view with \(towers.count) tower")
+            }
+
+            return
+        }
+
+        // Case 2: For visible = tower count, all towers are visible, in ascending
+        // order
+        if visible == towers.count {
+            for i in 0..<towers.count {
+                set(i, i + 1)
+            }
+
+            _printInteractive(
+                "[\(visible)] At \(_coord): Only solution is sequential tower heights from 1 - \(towers.count)"
+            )
+
+            return
+        }
+    }
+
     private func fillTrivial<C: BidirectionalCollection>(
         visible: Int,
         towers: C,
@@ -335,27 +367,8 @@ public class Solver: GameSolverType {
             return
         }
 
-        // Scan the list in search of cells that have single hints and solve them
-        for (i, cell) in towers.enumerated() {
-            if let hints = cell.hints, hints.count == 1 {
-                set(i, hints[hints.startIndex])
-            }
-        }
-
-        // Case 1: For visible = 1, the very first tower is always the maximum
-        // height
-        if !towers[0].hasSolution && visible == 1 {
-            set(0, towers.count)
-
-            _onInteractive(descriptiveOnly: true) {
-                _printInteractive("[\(visible)] At \(_coord): Blocking whole view with \(towers.count) tower")
-            }
-
-            return
-        }
-
         if visible == 2 {
-            // Case 2: For visible = 2, if the highest tower is the last in the
+            // Case 1: For visible = 2, if the highest tower is the last in the
             // sequence, then the first tower must be the second to largest one.
             if towers.last?.solution == towers.count {
                 set(0, towers.count - 1)
@@ -371,7 +384,7 @@ public class Solver: GameSolverType {
                 return
             }
 
-            // Case 3: For visible = 2, if the very first tower is the smallest
+            // Case 2: For visible = 2, if the very first tower is the smallest
             // one, the second tower must be the tallest one.
             // This is generalized in Case 5, but we put this simpler case here
             // because it's more common.
@@ -390,7 +403,7 @@ public class Solver: GameSolverType {
             }
         }
 
-        // Case 4: if the tallest tower is at the N position of an N-visibility
+        // Case 3: if the tallest tower is at the N position of an N-visibility
         // solution, and all positions occluded by the tall tower contain the
         // sequence of towers from Tallest to N-th tallest (in any order), then
         // the positions before the tallest tower must be a sequence of shortest
@@ -421,7 +434,7 @@ public class Solver: GameSolverType {
             }
         }
 
-        // Case 5: If the sequence of towers from the first position go from
+        // Case 4: If the sequence of towers from the first position go from
         // 1 to visible - 1 (in order), then the next tower must be the tallest
         // possible tower occluding all others, otherwise the solution will be
         // visible + 1 (and thus invalid):
@@ -446,33 +459,15 @@ public class Solver: GameSolverType {
             }
         }
 
-        // Case 5: For visible = tower count, all towers are visible, in ascending
-        // order
-        if visible == towers.count {
-            for i in 0..<towers.count {
-                set(i, i + 1)
-            }
-
-            _printInteractive(
-                "[\(visible)] At \(_coord): Only solution is sequential tower heights from 1 - \(towers.count)"
-            )
-
-            return
-        }
-
-        // Case 6: A cell is marked with only one possible hint value. That hint
+        // Case 5: A cell is marked with only one possible hint value. That hint
         // value must be the solution for that cell
         for (i, cell) in towers.enumerated() {
-            switch cell {
-            case .hint(let hints) where hints.count == 1:
-                set(i, hints.first!)
+            if let hints = cell.hints, hints.count == 1 {
+                set(i, hints[hints.startIndex])
 
                 _printInteractive(
                     "[\(visible)] At \(_coord): Sole hint \(hints.first!) is the only solution for cell at \(i + 1)!"
                 )
-
-            default:
-                break
             }
         }
 
@@ -619,6 +614,15 @@ extension Solver {
             // Fill in hints- these are required and are the basis for solving the
             // cells of the grid.
             fillHints()
+
+            // Fill initial solutions
+            runStepAcrossLines { visible, towers, coord, _ in
+                fillInitial(visible: visible, towers: towers) { i, n in
+                    let (x, y) = coord(i)
+
+                    markSolvedCell(x: x, y: y, height: n)
+                }
+            }
         }
 
         // Run until we can't anymore
