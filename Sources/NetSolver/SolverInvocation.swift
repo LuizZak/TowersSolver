@@ -1,17 +1,28 @@
 import Commons
+import Geometry
 
 final class SolverInvocation {
     private typealias GuessMove = (column: Int, row: Int, orientation: Tile.Orientation)
 
     var steps: [NetSolverStep] = []
     var grid: Grid
+    var lockedNetwork: NetworkGroup
     var metadata: GridMetadata
     var isValid = true
     var maxGuesses: Int = 5
+    var isSubSolver = false
 
     init(grid: Grid) {
         self.grid = grid
         self.metadata = GridMetadata(forGrid: grid)
+
+        lockedNetwork = NetworkGroup.fromLockedGrid(onGrid: grid)
+    }
+
+    init(grid: Grid, metadata: GridMetadata, lockedNetwork: NetworkGroup) {
+        self.grid = grid
+        self.metadata = metadata
+        self.lockedNetwork = lockedNetwork
     }
 
     /// Resets the possible orientations set for each tile of the grid to their
@@ -37,8 +48,8 @@ final class SolverInvocation {
         let state: SolverState
         let controller = NetGridController(grid: grid)
 
-        if isValid && !controller.isInvalid {
-            state = controller.isSolved ? .solved : .unsolved
+        if isValid && !lockedNetwork.isInvalid(onGrid: grid) {
+            state = controller.isSolved() ? .solved : .unsolved
         } else {
             state = .unsolvable
         }
@@ -58,12 +69,26 @@ final class SolverInvocation {
     func performGridActions(_ actions: [GridAction]) {
         for action in actions {
             performGridAction(action)
+
+            if !isValid {
+                break
+            }
         }
     }
 
     func lockOrientation(column: Int, row: Int, orientation: Tile.Orientation) {
         grid[column: column, row: row].isLocked = true
         grid[column: column, row: row].orientation = orientation
+
+        let ports = grid[column: column, row: row].ports
+
+        let coordinate = Coordinates(column: column, row: row)
+        let coordinateAndPorts = Network.CoordinateAndPorts(coordinates: coordinate, ports: ports)
+        lockedNetwork.insertCoordinate(coordinateAndPorts, fromGrid: grid)
+
+        if !lockedNetwork.isValid {
+            markIsInvalid()
+        }
 
         propagateTileCheck(column: column, row: row)
     }
@@ -162,10 +187,10 @@ final class SolverInvocation {
     }
 
     func makeSubSolver(grid: Grid) -> SolverInvocation {
-        let solver = SolverInvocation(grid: grid)
+        let solver = SolverInvocation(grid: grid, metadata: metadata, lockedNetwork: lockedNetwork)
         solver.maxGuesses = maxGuesses - 1
         solver.isValid = isValid
-        solver.metadata = metadata
+        solver.isSubSolver = true
 
         return solver
     }
@@ -253,7 +278,11 @@ extension SolverInvocation: NetSolverDelegate {
     }
 
     func lockedTileNetworks() -> [Network] {
-        return Network.fromLockedTiles(onGrid: grid)
+        Network.fromLockedTiles(onGrid: grid)
+    }
+
+    func lockedNetworkGroup() -> NetworkGroup {
+        lockedNetwork
     }
 
     func possibleOrientationsForTile(atColumn column: Int, row: Int) -> Set<Tile.Orientation> {

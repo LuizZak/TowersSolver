@@ -12,19 +12,6 @@ public class NetGridController {
         return grid.rows
     }
 
-    /// Returns `true` if the current grid state is invalid.
-    ///
-    /// Grid states are invalid if locked tiles form closed networks that do not
-    /// include the full grid and/or they form loops.
-    public var isInvalid: Bool {
-        return checkIsInvalid()
-    }
-
-    /// Returns whether the current grid is solved in a valid state.
-    public var isSolved: Bool {
-        return checkIsSolved()
-    }
-
     public init(grid: Grid) {
         self.grid = grid
 
@@ -33,6 +20,19 @@ public class NetGridController {
                 Coordinates(column: column, row: row)
             }
         })
+    }
+
+    /// Returns `true` if the current grid state is invalid.
+    ///
+    /// Grid states are invalid if locked tiles form closed networks that do not
+    /// include the full grid and/or they form loops.
+    public func isInvalid() -> Bool {
+        return checkIsInvalid()
+    }
+
+    /// Returns whether the current grid is solved in a valid state.
+    public func isSolved() -> Bool {
+        return checkIsSolved()
     }
 
     /// Returns whether a tile at a given column/row can be rotated.
@@ -57,7 +57,6 @@ public class NetGridController {
         direction: RotationDirection,
         ignoreIfLocked: Bool = true
     ) {
-
         if ignoreIfLocked && grid[column: column, row: row].isLocked {
             return
         }

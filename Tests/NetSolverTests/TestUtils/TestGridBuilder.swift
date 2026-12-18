@@ -8,8 +8,8 @@ class TestGridBuilder {
         self.generator = NetGridGenerator(columns: columns, rows: rows)
     }
 
-    func fromGameID(_ gameId: String) -> TestGridBuilder {
-        generator.loadFromGameID(gameId)
+    func fromGameID(_ gameId: String) throws -> TestGridBuilder {
+        try generator.loadFromGameID(gameId)
         return self
     }
 
@@ -34,7 +34,6 @@ class TestGridBuilder {
         orientation: Tile.Orientation,
         locked: Bool = false
     ) -> TestGridBuilder {
-
         self.setTileKind(column, row, kind: kind)
             .setTileOrientation(column, row, orientation: orientation)
             .setTileLocked(column, row, locked)
@@ -46,9 +45,7 @@ class TestGridBuilder {
         return self
     }
 
-    func setTileOrientation(_ column: Int, _ row: Int, orientation: Tile.Orientation)
-        -> TestGridBuilder
-    {
+    func setTileOrientation(_ column: Int, _ row: Int, orientation: Tile.Orientation) -> TestGridBuilder {
         generator.grid[column: column, row: row].orientation = orientation
 
         return self

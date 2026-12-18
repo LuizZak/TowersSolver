@@ -183,6 +183,23 @@ public struct Grid: GridType, Equatable, Sendable {
         return (column, row)
     }
 
+    /// Returns the column/row that results from moving from a given column/row
+    /// at a specified edge port.
+    ///
+    /// If querying tiles at the edge of the grid with a direction that points to
+    /// out-of-bounds, the resulting column/row are wrapped around to the
+    /// opposite side of the grid, unless the grid is non-wrapping, in which case
+    /// `nil` is returned, instead.
+    ///
+    /// `nil` is also returned if the move is blocked by barriers.
+    public func unblockedColumnRowByMoving(column: Int, row: Int, direction: EdgePort) -> (column: Int, row: Int)? {
+        if hasBarrier(fromColumn: column, row: row, direction: direction) {
+            return nil
+        }
+
+        return columnRowByMoving(column: column, row: row, direction: direction)
+    }
+
     /// Returns a set of edges that are barred for a tile at a given column/row
     /// combination.
     ///
@@ -208,6 +225,34 @@ public struct Grid: GridType, Equatable, Sendable {
         }
 
         return result
+    }
+
+    /// Returns whether moving from a given coordinate in a given direction
+    /// represented by an edge port hits a barrier.
+    public func hasBarrier(fromColumn column: Int, row: Int, direction: EdgePort) -> Bool {
+        switch direction {
+        case .top:
+            if row <= 0 {
+                return !wrapping
+            }
+
+        case .left:
+            if column <= 0 {
+                return !wrapping
+            }
+
+        case .bottom:
+            if row >= rows - 1 {
+                return !wrapping
+            }
+
+        case .right:
+            if column >= columns - 1 {
+                return !wrapping
+            }
+        }
+
+        return false
     }
 
     /// Returns the edge port that connects the first tile to the second.

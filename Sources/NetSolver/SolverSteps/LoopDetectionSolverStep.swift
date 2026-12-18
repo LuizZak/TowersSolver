@@ -64,7 +64,6 @@ struct LoopDetectionSolverStep: NetSolverStep, Sendable {
                     column2: tile2.column,
                     row2: tile2.row
                 ) {
-
                     let actions =
                         analyzeNeighbors(tile1, tile2, onGrid: grid, delegate: delegate)
 
