@@ -27,10 +27,8 @@ struct NetSolverCommand: ParsableCommand {
         printer.colorized = colorized
         solver.maxGuesses = maxGuesses
 
-        var isSolved = false
-
-        let timer = Stopwatch.timing {
-            isSolved = solver.solve() == .solved
+        let (isSolved, timer) = Stopwatch.timing {
+            solver.solve() == .solved
         }
 
         if isSolved {

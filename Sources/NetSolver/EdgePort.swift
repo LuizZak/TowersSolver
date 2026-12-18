@@ -4,6 +4,15 @@ public enum EdgePort: Int, CaseIterable, Sendable, BitwiseCopyable {
     case right
     case bottom
     case left
+
+    public var description: String {
+        switch self {
+        case .top: "top"
+        case .right: "right"
+        case .bottom: "bottom"
+        case .left: "left"
+        }
+    }
 }
 
 extension EdgePort: Comparable {
@@ -56,17 +65,10 @@ extension EdgePort {
     @inlinable
     public var asOrientation: Tile.Orientation {
         switch self {
-        case .top:
-            return .north
-
-        case .right:
-            return .east
-
-        case .bottom:
-            return .south
-
-        case .left:
-            return .west
+        case .top: return .north
+        case .right: return .east
+        case .bottom: return .south
+        case .left: return .west
         }
     }
 }
@@ -76,17 +78,10 @@ extension Tile.Orientation {
     @inlinable
     public var asEdgePort: EdgePort {
         switch self {
-        case .north:
-            return .top
-
-        case .east:
-            return .right
-
-        case .south:
-            return .bottom
-
-        case .west:
-            return .left
+        case .north: return .top
+        case .east: return .right
+        case .south: return .bottom
+        case .west: return .left
         }
     }
 }

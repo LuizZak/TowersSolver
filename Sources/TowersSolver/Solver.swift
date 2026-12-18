@@ -3,6 +3,9 @@ import Commons
 public class Solver: GameSolverType {
     public var grid: Grid
 
+    /// Internal marker used to detect changes in the grid.
+    private var _hasChangedGrid: Bool = false
+
     /// Maximum number of times the solver can try making a guess on a cell and
     /// try to continue solving the grid before giving up completely.
     public var maxGuessAttempts: Int = 3
@@ -53,9 +56,14 @@ public class Solver: GameSolverType {
     /// Removes a height from the possibility set of a cell.
     /// Does nothing, if cell is not a `.hint`.
     private func markCellNot(x: Int, y: Int, height: Int) {
-        grid.markNot(x: x, y: y, height: height)
+        if grid.cellAt(x: x, y: y).hints?.contains(height) == true {
+            grid.markNot(x: x, y: y, height: height)
+            _hasChangedGrid = true
+        }
     }
 
+    /// Marks a given cell as solved, and in the process also marks orthogonally
+    /// adjacent cells as not having that height.
     private func markSolvedCell(x: Int, y: Int, height: Int) {
         guard grid.cellAt(x: x, y: y).solution != height else {
             return
@@ -71,19 +79,31 @@ public class Solver: GameSolverType {
         for y in 0..<grid.size {
             markCellNot(x: x, y: y, height: height)
         }
+
+        _hasChangedGrid = true
+    }
+
+    /// When in interactive mode, executes a given closure, optionally only when
+    /// descriptive matches the input value.
+    @inline(always)
+    private final func _onInteractive(descriptiveOnly: Bool = false, _ closure: () -> Void) {
+        if interactive && descriptive == descriptiveOnly {
+            closure()
+        }
     }
 
     /// When in interactive mode, sets the value of the _coord variable
     private func _setCoord(_ coord: @autoclosure () -> String) {
-        if interactive {
+        _onInteractive {
             _coord = coord()
         }
     }
 
     /// When in descriptive interactive mode, accumulates the string for printing
     /// later.
-    private func _print(_ desc: @autoclosure () -> String) {
-        if interactive && descriptive {
+    @inline(always)
+    private final func _printInteractive(_ desc: @autoclosure () -> String) {
+        _onInteractive(descriptiveOnly: true) {
             if !_description.isEmpty {
                 _description += "\n"
             }
@@ -95,20 +115,29 @@ public class Solver: GameSolverType {
     /// When in descriptive interactive mode, prints contents of `_description`
     /// string to stdout.
     private func _flushDescriptiveText() {
-        if interactive && descriptive {
+        _onInteractive(descriptiveOnly: true) {
             print(_description)
+
             _description = ""
         }
     }
 
     /// Runs a while loop that runs the given closure for as long as running it
     /// modifies the grid in any way.
-    private func runWhileChangingGrid<E>(_ closure: () throws(E) -> Void) throws(E) {
-        var beforeGrid: [Cell]
+    private func runWhileChangingGrid<E>(_ closure: () throws(E) -> Void) throws(E) -> Bool {
+        var hasChanged = false
+
         repeat {
-            beforeGrid = grid.cells
+            _hasChangedGrid = false
+
             try closure()
-        } while beforeGrid != grid.cells
+
+            if _hasChangedGrid {
+                hasChanged = true
+            }
+        } while _hasChangedGrid
+
+        return hasChanged
     }
 
     /// Runs a given closure for each solution direction (up, down, left, right)
@@ -117,16 +146,25 @@ public class Solver: GameSolverType {
     ///
     /// Also provides a closure that when fed an index, returns a proper (x, y)
     /// coordinates pair for the cell at the given index on the column/row that
-    /// it belongs.
+    /// it belongs, and another that computes the visibility nodes for the current
+    /// run of towers.
     private func runStepAcrossLines<E>(
         _ step: (
-            _ visible: Int, _ towers: [Cell], _ convertCoord: (_ index: Int) -> (x: Int, y: Int)
+            _ visible: Int,
+            _ towers: CellView,
+            _ convertCoord: (_ index: Int) -> (x: Int, y: Int),
+            _ getVisibilities: () -> TowerVisibilityNode
         ) throws(E) -> Void
     ) throws(E) {
         for (x, v) in grid.visibilities.top.enumerated() {
             _setCoord("column \(x + 1) (top)")
 
-            try step(v, grid.column(x: x, orientation: .lookingDown), { (x: x, y: $0) })
+            try step(
+                v,
+                grid.columnView(x: x, orientation: .lookingDown),
+                { (x: x, y: $0) },
+                { grid.columnVisibilityNode(x: x, orientation: .lookingDown) }
+            )
         }
 
         for (x, v) in grid.visibilities.bottom.enumerated() {
@@ -134,15 +172,21 @@ public class Solver: GameSolverType {
 
             try step(
                 v,
-                grid.column(x: x, orientation: .lookingUp),
-                { (x: x, y: grid.size - 1 - $0) }
+                grid.columnView(x: x, orientation: .lookingUp),
+                { (x: x, y: grid.size - 1 - $0) },
+                { grid.columnVisibilityNode(x: x, orientation: .lookingUp) }
             )
         }
 
         for (y, v) in grid.visibilities.left.enumerated() {
             _setCoord("row \(y + 1) (left)")
 
-            try step(v, grid.row(y: y, orientation: .lookingFromLeft), { (x: $0, y: y) })
+            try step(
+                v,
+                grid.rowView(y: y, orientation: .lookingFromLeft),
+                { (x: $0, y: y) },
+                { grid.rowVisibilityNode(y: y, orientation: .lookingFromLeft) }
+            )
         }
 
         for (y, v) in grid.visibilities.right.enumerated() {
@@ -150,8 +194,9 @@ public class Solver: GameSolverType {
 
             try step(
                 v,
-                grid.row(y: y, orientation: .lookingFromRight),
-                { (x: grid.size - 1 - $0, y: y) }
+                grid.rowView(y: y, orientation: .lookingFromRight),
+                { (x: grid.size - 1 - $0, y: y) },
+                { grid.rowVisibilityNode(y: y, orientation: .lookingFromRight) }
             )
         }
     }
@@ -159,9 +204,7 @@ public class Solver: GameSolverType {
     /// Fills in each cell of the grid w/ solve hints based on the visibility set
     /// on the outer edges of the grid.
     public func fillHints() {
-        if interactive {
-            _print("Resetting grid hints and excluding obvious nots...")
-        }
+        _printInteractive("Resetting grid hints and excluding obvious nots...")
 
         // Reset hints
         grid.resetHints(toAllPossible: true)
@@ -171,7 +214,7 @@ public class Solver: GameSolverType {
         // sequence. See `excludeHints()` method for more info.)
         // This helps prune search space when working with visibility trees.
 
-        runStepAcrossLines { v, towers, coord in
+        runStepAcrossLines { v, towers, coord, _ in
             excludeHints(visible: v, towers: towers) { i, not in
                 let (x, y) = coord(i)
 
@@ -196,7 +239,7 @@ public class Solver: GameSolverType {
             }
         }
 
-        if interactive {
+        _onInteractive {
             // Re-print grid
             gridPrinter.printGrid(grid: grid)
             _flushDescriptiveText()
@@ -206,7 +249,11 @@ public class Solver: GameSolverType {
         }
     }
 
-    private func excludeHints(visible: Int, towers: [Cell], setNot: (Int, Int) -> Void) {
+    private func excludeHints<C: Collection>(
+        visible: Int,
+        towers: C,
+        setNot: (Int, Int) -> Void
+    ) where C.Element == Cell, C.Index == Int {
         // Case 1: For 1 < v < towers, the largest possible tower height will always
         // be at least 'v' distance from the corner.
         // E.g.:
@@ -228,8 +275,12 @@ public class Solver: GameSolverType {
                     }
                 }
 
-                if interactive && descriptive && _set {
-                    _print(
+                _onInteractive(descriptiveOnly: true) {
+                    guard _set else {
+                        return
+                    }
+
+                    _printInteractive(
                         "[\(visible)] At \(_coord): Removing impossible \(r) tower heights for visibility \(visible)"
                     )
                 }
@@ -247,7 +298,7 @@ public class Solver: GameSolverType {
     }
 
     public func runTrivialStep() {
-        runStepAcrossLines { visible, towers, coord in
+        runStepAcrossLines { visible, towers, coord, _ in
             fillTrivial(visible: visible, towers: towers) { i, n in
                 let (x, y) = coord(i)
 
@@ -257,10 +308,11 @@ public class Solver: GameSolverType {
     }
 
     public func runComplexStep() {
-        runStepAcrossLines { v, towers, coord in
+        runStepAcrossLines { v, towers, coord, visibilities in
             complexStep(
                 visible: v,
                 towers: towers,
+                visibilities: visibilities,
                 markNot: { i, not in
                     let (x, y) = coord(i)
 
@@ -275,33 +327,55 @@ public class Solver: GameSolverType {
         }
     }
 
-    private func fillTrivial(visible: Int, towers: [Cell], set: (Int, Int) -> Void) {
+    private func fillInitial<C: BidirectionalCollection>(
+        visible: Int,
+        towers: C,
+        set: (Int, Int) -> Void
+    ) where C.Element == Cell, C.Index == Int {
+        // Case 1: For visible = 1, the very first tower is always the maximum
+        // height
+        if visible == 1 {
+            set(0, towers.count)
+
+            _printInteractive("[\(visible)] At \(_coord): Blocking whole view with \(towers.count) tower")
+
+            return
+        }
+
+        // Case 2: For visible = tower count, all towers are visible, in ascending
+        // order
+        if visible == towers.count {
+            for i in 0..<towers.count {
+                set(i, i + 1)
+            }
+
+            _printInteractive(
+                "[\(visible)] At \(_coord): Only solution is sequential tower heights from 1 - \(towers.count)"
+            )
+
+            return
+        }
+    }
+
+    private func fillTrivial<C: BidirectionalCollection>(
+        visible: Int,
+        towers: C,
+        set: (Int, Int) -> Void
+    ) where C.Element == Cell, C.Index == Int {
         // Ignore already-solved rows
         if towers.areSolved() {
             return
         }
 
-        // Case 1: For visible = 1, the very first tower is always the maximum
-        // height
-        if !towers[0].hasSolution && visible == 1 {
-            set(0, towers.count)
-
-            if interactive && descriptive {
-                _print("[\(visible)] At \(_coord): Blocking whole view with \(towers.count) tower")
-            }
-
-            return
-        }
-
         if visible == 2 {
-            // Case 2: For visible = 2, if the highest tower is the last in the
+            // Case 1: For visible = 2, if the highest tower is the last in the
             // sequence, then the first tower must be the second to largest one.
             if towers.last?.solution == towers.count {
                 set(0, towers.count - 1)
 
-                if interactive && descriptive {
+                _onInteractive(descriptiveOnly: true) {
                     if towers[0].solution != towers.count - 1 {
-                        _print(
+                        _printInteractive(
                             "[\(visible)] At \(_coord): Blocking view of towers up to \(towers.count) with \(towers.count - 1) tower"
                         )
                     }
@@ -310,16 +384,16 @@ public class Solver: GameSolverType {
                 return
             }
 
-            // Case 3: For visible = 2, if the very first tower is the smallest
+            // Case 2: For visible = 2, if the very first tower is the smallest
             // one, the second tower must be the tallest one.
             // This is generalized in Case 5, but we put this simpler case here
             // because it's more common.
             if towers.first?.solution == 1 {
                 set(1, towers.count)
 
-                if interactive && descriptive {
+                _onInteractive(descriptiveOnly: true) {
                     if towers[1].solution != towers.count {
-                        _print(
+                        _printInteractive(
                             "[\(visible)] At \(_coord): Smallest tower must be followed by largest tower"
                         )
                     }
@@ -329,7 +403,7 @@ public class Solver: GameSolverType {
             }
         }
 
-        // Case 4: if the tallest tower is at the N position of an N-visibility
+        // Case 3: if the tallest tower is at the N position of an N-visibility
         // solution, and all positions occluded by the tall tower contain the
         // sequence of towers from Tallest to N-th tallest (in any order), then
         // the positions before the tallest tower must be a sequence of shortest
@@ -352,17 +426,15 @@ public class Solver: GameSolverType {
                     set(h - 1, h)
                 }
 
-                if interactive && descriptive {
-                    _print(
-                        "[\(visible)] At \(_coord): Adding sequential tower heights (due to being only solution possible)"
-                    )
-                }
+                _printInteractive(
+                    "[\(visible)] At \(_coord): Adding sequential tower heights (due to being only solution possible)"
+                )
 
                 return
             }
         }
 
-        // Case 5: If the sequence of towers from the first position go from
+        // Case 4: If the sequence of towers from the first position go from
         // 1 to visible - 1 (in order), then the next tower must be the tallest
         // possible tower occluding all others, otherwise the solution will be
         // visible + 1 (and thus invalid):
@@ -379,47 +451,23 @@ public class Solver: GameSolverType {
             if towers[0..<visible - 1].solutionHeights() == Array(1..<visible) {
                 set(visible - 1, towers.count)
 
-                if interactive && descriptive {
-                    _print(
-                        "[\(visible)] At \(_coord): Adding tallest tower after sequential tower heights (due to being only solution possible)"
-                    )
-                }
+                _printInteractive(
+                    "[\(visible)] At \(_coord): Adding tallest tower after sequential tower heights (due to being only solution possible)"
+                )
 
                 return
             }
         }
 
-        // Case 5: For visible = tower count, all towers are visible, in ascending
-        // order
-        if visible == towers.count {
-            for i in 0..<towers.count {
-                set(i, i + 1)
-            }
-
-            if interactive && descriptive {
-                _print(
-                    "[\(visible)] At \(_coord): Only solution is sequential tower heights from 1 - \(towers.count)"
-                )
-            }
-
-            return
-        }
-
-        // Case 6: A cell is marked with only one possible hint value. That hint
+        // Case 5: A cell is marked with only one possible hint value. That hint
         // value must be the solution for that cell
         for (i, cell) in towers.enumerated() {
-            switch cell {
-            case .hint(let hints) where hints.count == 1:
-                set(i, hints.first!)
+            if let hints = cell.hints, hints.count == 1 {
+                set(i, hints[hints.startIndex])
 
-                if interactive && descriptive {
-                    _print(
-                        "[\(visible)] At \(_coord): Sole hint \(hints.first!) is the only solution for cell at \(i + 1)!"
-                    )
-                }
-
-            default:
-                break
+                _printInteractive(
+                    "[\(visible)] At \(_coord): Sole hint \(hints.first!) is the only solution for cell at \(i + 1)!"
+                )
             }
         }
 
@@ -457,46 +505,42 @@ public class Solver: GameSolverType {
             if c.count == 1 {
                 set(c[0].0, h)
 
-                if interactive && descriptive {
-                    _print(
-                        "[\(visible)] At \(_coord): Cell \(c[0].0 + 1) is the only cell on its row featuring height hint \(h): That's its solution."
-                    )
-                }
+                _printInteractive(
+                    "[\(visible)] At \(_coord): Cell \(c[0].0 + 1) is the only cell on its row featuring height hint \(h): That's its solution."
+                )
             }
         }
     }
 
     /// A more complex solving round that uses visibility trees to make deeper
     /// analysis of possible (and impossible) tower heights.
-    private func complexStep(
+    private func complexStep<C: Collection>(
         visible: Int,
-        towers: [Cell],
+        towers: C,
+        visibilities: () -> TowerVisibilityNode,
         markNot: (_ index: Int, _ height: Int) -> Void,
         solve: (_ index: Int, _ height: Int) -> Void
-    ) {
+    ) where C.Element == Cell, C.Index == Int {
         // Ignore already-solved rows
         if towers.areSolved() {
             return
         }
 
-        // Construct all possible solution permutations for the array of towers
-        let root = TowerVisibilityNode.visibilities(from: towers)
+        let visibilities = visibilities()
 
-        let possibleSets: [Set<Int>]
+        var possibleSets: [Set<Int>]
 
         // 0 means no restriction for visible tower count, all permutations are
         // possible.
         if visible == 0 {
-            possibleSets = (0..<towers.count).map {
-                root.possibleSolutionHeights(at: $0)
-            }
+            possibleSets = visibilities.allPossibleSolutionHeights()
         } else {
             // Create an array containing sets where each index represents the
             // tower that is 'that-index' distance away from the edge, and each
             // set within is a set of all distinct cell hints found at that index
             // from all input solution permutations.
             possibleSets =
-                root
+                visibilities
                 .permutations(ofVisibleTowers: visible)
                 .reduce(into: (0..<towers.count).map(Set<Int>.init)) { res, heights in
                     for (i, h) in heights.enumerated() {
@@ -505,36 +549,49 @@ public class Solver: GameSolverType {
                 }
         }
 
-        for (i, possibleSet) in possibleSets.enumerated() {
-            guard !towers[i].hasSolution else {
+        for i in 0..<possibleSets.count {
+            guard let hints = towers[i].hints else {
                 continue
             }
 
             // Only one possible solution for this cell!
-            if possibleSet.count == 1 {
-                solve(i, possibleSet.first!)
+            if possibleSets[i].count == 1, let first = possibleSets[i].first {
+                solve(i, first)
 
-                if interactive && descriptive {
-                    _print(
-                        "[\(visible)] At \(_coord): Cell \(i + 1) only has \(possibleSet.first!) in common across possible options"
-                    )
-                }
+                _printInteractive(
+                    "[\(visible)] At \(_coord): Cell \(i + 1) only has \(first) in common across possible options"
+                )
+                continue
+            }
+
+            // If removing the impossible hints leaves us with only one hint, then
+            // the cell is also solved!
+            let remaining = hints.intersection(possibleSets[i])
+            if remaining.count == 1, let first = remaining.first {
+                solve(i, first)
+
+                _printInteractive(
+                    "[\(visible)] At \(_coord): Cell \(i + 1) only has \(first) in common across possible options"
+                )
+                continue
             }
 
             // Remove from the current hints set of the cell all heights that don't
             // show up on the possible heights permutations for that cell, meaning
             // no combination of solution features these heights, and they can be
             // safely discarded.
-            if let hints = towers[i].hints {
-                let diff = possibleSet.symmetricDifference(hints)
-                if diff.count > 0 {
-                    for h in diff {
-                        markNot(i, h)
-                    }
+            if towers[i].hasHints {
+                towers[i].symmetricDifference(&possibleSets[i])
 
-                    if interactive && descriptive {
-                        let list = Array(diff).sorted().map { h in h.description }.joined(separator: ", ")
-                        _print(
+                for h in possibleSets[i] {
+                    markNot(i, h)
+                }
+
+                _onInteractive(descriptiveOnly: true) {
+                    if possibleSets[i].count > 0 {
+                        let list = Array(possibleSets[i]).sorted().map { h in h.description }.joined(separator: ", ")
+
+                        _printInteractive(
                             "[\(visible)] At \(_coord): Cell \(i + 1) cannot feature height(s) \(list) since that would result in empty cells elsewhere!"
                         )
                     }
@@ -554,13 +611,26 @@ extension Solver {
             // Fill in hints- these are required and are the basis for solving the
             // cells of the grid.
             fillHints()
+
+            // Fill initial solutions
+            runStepAcrossLines { visible, towers, coord, _ in
+                fillInitial(visible: visible, towers: towers) { i, n in
+                    let (x, y) = coord(i)
+
+                    markSolvedCell(x: x, y: y, height: n)
+                }
+            }
         }
 
         // Run until we can't anymore
         while true {
             let didWork = step()
 
-            if interactive && didWork {
+            _onInteractive {
+                guard didWork else {
+                    return
+                }
+
                 // Re-print grid
                 gridPrinter.printGrid(grid: grid)
                 _flushDescriptiveText()
@@ -574,34 +644,36 @@ extension Solver {
             }
         }
 
+        if !isConsistent() {
+            return .invalid
+        }
         if grid.isSolved {
             state = .solved
             return state
         }
 
-        if interactive {
+        _onInteractive {
             // Re-print grid
             gridPrinter.printGrid(grid: grid)
             _flushDescriptiveText()
 
             print("^ After last trivial + complex step cycle.")
-            _print("Ran out of possible tries!")
+            _printInteractive("Ran out of possible tries!")
         }
 
         // Ran out of attempts and got stuck. Now make leaps of faith: Pick the
         // cells starting from the ones with the smallest number of hints to
         // attempt one value or the other to solve. Each backtracking attempt
         // counts as 1 attempt on the max guesses var.
-        var subGrid = grid
 
         // Find possible branches to take from here. Simply look at the grid and
         // list every non-solved cell's hints. Those are all possible branching
         // paths to take from here.
-        let possible =
-            subGrid.cells
+        let possible: [(offset: Int, hint: Int)] =
+            grid.cells
             .enumerated()
             .filter {
-                ($0.element.hints?.count ?? 0) > 0
+                $0.element.hasHints
             }.sorted { pair1, pair2 in
                 let h1 = pair1.element.hints
                 let h2 = pair2.element.hints
@@ -618,20 +690,17 @@ extension Solver {
                 }
 
                 return false
-            }.flatMap { tup -> [(offset: Int, hint: Int)] in
-                let (offset, element) = tup
-                return element.hints!.map { (offset, $0) }
+            }.flatMap { offset, element -> [(offset: Int, hint: Int)] in
+                return element.hints!.sorted().map { (offset, $0) }
             }
 
         var guesses = 0
         while guesses < maxGuessAttempts && guesses < possible.count {
             totalGuesses += 1
 
-            subGrid = grid
-
             let least = possible[guesses]
 
-            let subSolver = Solver(grid: subGrid, maxGuessAttempts: maxGuessAttempts - guesses)
+            let subSolver = Solver(grid: grid, maxGuessAttempts: maxGuessAttempts - guesses)
             subSolver.resetGrid = false
             subSolver.gridPrinter = gridPrinter
             subSolver.interactive = interactive
@@ -641,10 +710,12 @@ extension Solver {
                 totalGuesses += subSolver.totalGuesses
             }
 
+            let (y, x) = least.offset.quotientAndRemainder(dividingBy: grid.size)
+
             // Flip a single unit of the grid that features the smallest branches
             subSolver.markSolvedCell(
-                x: least.offset % subGrid.size,
-                y: least.offset / subGrid.size,
+                x: x,
+                y: y,
                 height: least.hint
             )
 
@@ -653,15 +724,17 @@ extension Solver {
             if !subSolver.isConsistent() || subSolver.hasEmptySolutionCells() {
                 guesses += 1
 
-                if interactive {
+                _onInteractive {
                     // Re-print grid
-                    _print("Skipping guess that created invalid state...")
+                    _printInteractive("Skipping guess that created invalid state...")
                 }
+
+                markCellNot(x: x, y: y, height: least.hint)
 
                 continue
             }
 
-            if interactive {
+            _onInteractive {
                 // Re-print grid
                 gridPrinter.printGrid(grid: subSolver.grid)
                 _flushDescriptiveText()
@@ -670,30 +743,36 @@ extension Solver {
                 _ = readLine()
             }
 
-            if subSolver.solve() == .solved {
+            let subSolverResult = subSolver.solve()
+
+            if subSolverResult == .solved {
                 // We solved this guy!
-                if subSolver.isConsistent() {
-                    grid = subSolver.grid
+                grid = subSolver.grid
 
-                    state = .solved
-                    return state
-                }
-
-                if interactive {
-                    _print(
+                state = .solved
+                return state
+            } else if subSolverResult == .unsolvable || subSolverResult == .invalid {
+                _onInteractive {
+                    _printInteractive(
                         "A Guess attempt resulted in invalid solution. Backtracking (or quitting)..."
                     )
                 }
+
+                markCellNot(x: x, y: y, height: least.hint)
             }
 
-            gridPrinter.storingDiff {
-                gridPrinter.printGrid(grid: grid)
+            _onInteractive {
+                gridPrinter.storingDiff {
+                    gridPrinter.printGrid(grid: grid)
+                }
             }
 
             guesses += 1
         }
 
-        if grid.isSolved {
+        if !isConsistent() {
+            state = .invalid
+        } else if grid.isSolved {
             state = .solved
         }
         return state
@@ -706,33 +785,29 @@ extension Solver {
         // Check if any cell features empty cells (this means we ran out of
         // possibilities for one or more cells)
         if hasEmptySolutionCells() {
-            if interactive {
-                _print("Avoiding solving a grid with no more guesses available")
+            _onInteractive {
+                _printInteractive("Avoiding solving a grid with no more guesses available")
             }
             return false
         }
 
-        let before = grid.cells
-
         // Do nested trivial and complex runs
-        runWhileChangingGrid {
+        let hasChanged = runWhileChangingGrid {
             // Fill out trivial changes first. These don't need to construct
             // visibility trees, and so are much faster to perform, as well as
             // trim out many easy cases.
-            runWhileChangingGrid {
+            _=runWhileChangingGrid {
                 runTrivialStep()
-                _print("End of trivial cycle.")
+                _printInteractive("End of trivial cycle.")
             }
 
             // Run a complex step that uses visibility trees as an aid for a more
             // complete solving attempt with solution combinations checking
             runComplexStep()
-            _print("End of complex + trivial cycle.")
+            _printInteractive("End of complex + trivial cycle.")
         }
 
-        let after = grid.cells
-
-        return before != after
+        return hasChanged
     }
 }
 
@@ -756,40 +831,34 @@ extension Solver {
 
         do {
             // Detect earlier inconsistency by checking current solution rows
-            try runStepAcrossLines { v, towers, coord in
+            try runStepAcrossLines { v, towers, coord, _ in
                 let heights = towers.solutionHeights()
-                let nonZeroHeights = heights.filter { $0 != 0 }
 
                 // Quick check for duplicates (except 0, which represents a
                 // non-solved cell)
-                let dict =
-                    Dictionary(grouping: nonZeroHeights, by: { $0 })
-                    .mapValues({ $0.count })
+                var seen: Set<Int> = []
 
-                if dict.values.contains(where: { $0 > 1 }) {
-                    throw Inconsistent()
+                for height in heights where height != 0 {
+                    if !seen.insert(height).inserted {
+                        throw Inconsistent()
+                    }
                 }
 
-                if !towers.areSolved() {
+                if seen.count != grid.size {
                     // We can already check for invalid solutions when the current
                     // set results in higher number of possible visible towers
                     // than the visibility hint, even if solutions are still
                     // missing (any other solution would be able to at least keep
                     // the visible tower count, and at most increase it by only
                     // one)
+                    let nonZeroHeights = heights.filter { $0 != 0 }
                     if v > 0 && countIncreases(in: nonZeroHeights) > v {
                         throw Inconsistent()
                     }
-
-                    return
-                }
-
-                // Mismatch tower heights count - they should all be present!
-                if Set(heights) != allHeights {
+                } else if seen != allHeights {
+                    // Mismatch tower heights count - they should all be present!
                     throw Inconsistent()
-                }
-
-                if v != 0 && v != countIncreases(in: heights) {
+                } else if v != 0 && v != countIncreases(in: heights) {
                     throw Inconsistent()
                 }
             }
@@ -829,13 +898,13 @@ extension Solver {
 ///
 /// Always returns `>= 1`, as the first index is counted as an increase as well
 /// (increase from -infinity)
-func countIncreases<T: Comparable>(in list: [T]) -> Int {
+func countIncreases<T: Comparable, C: Collection>(in list: C) -> Int where C.Element == T {
     guard var smallest = list.first else {
         return 1
     }
 
     var bumps = 1
-    for item in list {
+    for item in list.dropFirst() {
         if item > smallest {
             smallest = item
             bumps += 1

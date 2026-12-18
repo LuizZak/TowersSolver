@@ -79,17 +79,10 @@ extension Tile {
 
         public var description: String {
             switch self {
-            case .north:
-                return "north"
-
-            case .east:
-                return "east"
-
-            case .south:
-                return "south"
-
-            case .west:
-                return "west"
+            case .north: return "north"
+            case .east: return "east"
+            case .south: return "south"
+            case .west: return "west"
             }
         }
     }

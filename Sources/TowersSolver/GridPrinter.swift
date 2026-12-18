@@ -64,17 +64,10 @@ extension GridPrinter {
                 putRect(x: x, y: y, w: w, h: h)
 
                 // Fill cell contents
-                switch grid.cellAt(x: gx, y: gy) {
+                let cell = grid.cellAt(x: gx, y: gy)
+                switch cell {
                 case .empty:
                     break
-
-                case .hint(let set):
-                    for (i, h) in set.sorted().enumerated() {
-                        let _cx = x + 1 + (i * 2) % (w - 1)
-                        let _cy = y + 1 + (i * 2) / (w - 1)
-
-                        putString(h.description, x: _cx, y: _cy)
-                    }
 
                 case .solved(let value):
                     // Draw a small visual representation of the (relative) height
@@ -85,6 +78,18 @@ extension GridPrinter {
                     fillRect(char: hGlyph, x: x + 1, y: y + h - 1, w: w - 1, h: 1)
 
                     putString(value.description, x: x + w / 2, y: y + h / 2)
+
+                default:
+                    guard let hints = cell.hints else {
+                        break
+                    }
+
+                    for (i, h) in hints.sorted().enumerated() {
+                        let _cx = x + 1 + (i * 2) % (w - 1)
+                        let _cy = y + 1 + (i * 2) / (w - 1)
+
+                        putString(h.description, x: _cx, y: _cy)
+                    }
                 }
 
                 if gy == 0 {

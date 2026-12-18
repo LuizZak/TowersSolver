@@ -9,7 +9,6 @@ extension String {
      by the UInt8 terminal color code.
      */
     public func terminalColorize(_ color: ConsoleColor) -> String {
-
         #if !Xcode
             return color.terminalForeground.ansi + self + UInt8(0).ansi
         #else
@@ -48,18 +47,25 @@ extension ConsoleColor {
         switch self {
         case .black:
             return 30
+
         case .red:
             return 31
+
         case .green:
             return 32
+
         case .yellow:
             return 33
+
         case .blue:
             return 34
+
         case .magenta:
             return 35
+
         case .cyan:
             return 36
+
         case .white:
             return 37
         }
@@ -73,18 +79,25 @@ extension ConsoleColor {
         switch self {
         case .black:
             return 40
+
         case .red:
             return 41
+
         case .green:
             return 42
+
         case .yellow:
             return 43
+
         case .blue:
             return 44
+
         case .magenta:
             return 45
+
         case .cyan:
             return 46
+
         case .white:
             return 47
         }

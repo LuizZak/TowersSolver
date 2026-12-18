@@ -130,22 +130,22 @@ struct NetGridControllerTests {
     }
 
     @Test
-    func gameId() {
+    func gameId() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/net.html#4x4:48225b3556d73a64
         let gridGen = NetGridGenerator(columns: 4, rows: 4)
-        gridGen.loadFromGameID("48225b3556d73a64")
+        try gridGen.loadFromGameID("48225b3556d73a64")
         let sut = NetGridController(grid: gridGen.grid)
 
         #expect(sut.gameId() == "4x4:48225b3556d73a64")
     }
 
     @Test
-    func gameId_wrappingTrue() {
+    func gameId_wrappingTrue() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/net.html#4x4:48225b3556d73a64
         let gridGen = NetGridGenerator(columns: 4, rows: 4)
-        gridGen.loadFromGameID("48225b3556d73a64")
+        try gridGen.loadFromGameID("48225b3556d73a64")
         var grid = gridGen.grid
         grid.wrapping = true
         let sut = NetGridController(grid: grid)
@@ -154,25 +154,25 @@ struct NetGridControllerTests {
     }
 
     @Test
-    func isSolved_4x4_unsolved() {
+    func isSolved_4x4_unsolved() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/net.html#4x4:48225b3556d73a64
         let gridGen = NetGridGenerator(columns: 4, rows: 4)
-        gridGen.loadFromGameID("48225b3556d73a64")
+        try gridGen.loadFromGameID("48225b3556d73a64")
         let sut = NetGridController(grid: gridGen.grid)
 
-        #expect(!sut.isSolved)
+        #expect(!sut.isSolved())
     }
 
     @Test
-    func isSolved_4x4_solved() {
+    func isSolved_4x4_solved() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/net.html#4x4:8888ab6aa3de3562
         let gridGen = NetGridGenerator(columns: 4, rows: 4)
-        gridGen.loadFromGameID("8888ab6aa3de3562")
+        try gridGen.loadFromGameID("8888ab6aa3de3562")
         let sut = NetGridController(grid: gridGen.grid)
 
-        #expect(sut.isSolved)
+        #expect(sut.isSolved())
     }
 
     @Test
@@ -186,7 +186,7 @@ struct NetGridControllerTests {
             .build()
         let sut = NetGridController(grid: grid)
 
-        #expect(!sut.isSolved)
+        #expect(!sut.isSolved())
     }
 
     @Test
@@ -200,7 +200,7 @@ struct NetGridControllerTests {
             .build()
         let sut = NetGridController(grid: grid)
 
-        #expect(sut.isSolved)
+        #expect(sut.isSolved())
     }
 
     @Test
@@ -213,20 +213,20 @@ struct NetGridControllerTests {
             .build()
         let sut = NetGridController(grid: grid)
 
-        #expect(!sut.isSolved)
+        #expect(!sut.isSolved())
     }
 
     @Test
-    func isInvalid_4x4_solved_returnsFalse() {
+    func isInvalid_4x4_solved_returnsFalse() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/net.html#4x4:8888ab6aa3de3562
-        let grid = TestGridBuilder(columns: 4, rows: 4)
+        let grid = try TestGridBuilder(columns: 4, rows: 4)
             .fromGameID("8888ab6aa3de3562")
             .setAllTilesLocked(true)
             .build()
         let sut = NetGridController(grid: grid)
 
-        #expect(!sut.isInvalid)
+        #expect(!sut.isInvalid())
     }
 
     @Test
@@ -235,7 +235,7 @@ struct NetGridControllerTests {
             .build()
         let sut = NetGridController(grid: grid)
 
-        #expect(!sut.isInvalid)
+        #expect(!sut.isInvalid())
     }
 
     @Test
@@ -246,7 +246,7 @@ struct NetGridControllerTests {
             .build()
         let sut = NetGridController(grid: grid)
 
-        #expect(sut.isInvalid)
+        #expect(sut.isInvalid())
     }
 
     @Test
@@ -259,7 +259,7 @@ struct NetGridControllerTests {
             .build()
         let sut = NetGridController(grid: grid)
 
-        #expect(!sut.isInvalid)
+        #expect(!sut.isInvalid())
     }
 
     @Test
@@ -270,7 +270,7 @@ struct NetGridControllerTests {
             .build()
         let sut = NetGridController(grid: grid)
 
-        #expect(!sut.isInvalid)
+        #expect(!sut.isInvalid())
     }
 
     @Test
@@ -283,7 +283,7 @@ struct NetGridControllerTests {
             .build()
         let sut = NetGridController(grid: grid)
 
-        #expect(sut.isInvalid)
+        #expect(sut.isInvalid())
     }
 
     @Test
@@ -293,7 +293,7 @@ struct NetGridControllerTests {
             .build()
         let sut = NetGridController(grid: grid)
 
-        #expect(sut.isInvalid)
+        #expect(sut.isInvalid())
     }
 
     @Test
@@ -304,6 +304,6 @@ struct NetGridControllerTests {
             .build()
         let sut = NetGridController(grid: grid)
 
-        #expect(sut.isInvalid)
+        #expect(sut.isInvalid())
     }
 }

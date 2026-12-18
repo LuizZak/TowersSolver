@@ -25,6 +25,25 @@ struct TowersSolverCommand: ParsableCommand {
     var interactive: Bool = false
     var descriptive: Bool = false
 
+    init() {
+    }
+
+    init(
+        gameId: String,
+        maxGuesses: Int = 10,
+        colorized: Bool = false,
+        printGridValues: Bool = false,
+        interactive: Bool = false,
+        descriptive: Bool = false
+    ) {
+        self.gameId = gameId
+        self.maxGuesses = maxGuesses
+        self.colorized = colorized
+        self.printGridValues = printGridValues
+        self.interactive = interactive
+        self.descriptive = descriptive
+    }
+
     func run() throws {
         let game = TowersGame()
 
@@ -35,7 +54,7 @@ struct TowersSolverCommand: ParsableCommand {
         solver.descriptive = descriptive && !printGridValues
 
         let timer = Stopwatch.timing {
-            solver.solve()
+            _=solver.solve()
         }
 
         if printGridValues {
@@ -61,5 +80,13 @@ struct TowersSolverCommand: ParsableCommand {
 
         print("Total time: \(timer.intervalString)")
         print("Total backtracked guess(es): \(solver.totalGuesses)")
+
+        if solver.state != .solved {
+            Self.exit(withError: Error.unsolved)
+        }
+    }
+
+    enum Error: Swift.Error {
+        case unsolved
     }
 }

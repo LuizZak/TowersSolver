@@ -52,6 +52,10 @@ class MockNetSolverDelegate: NetSolverDelegate {
         return baseSolverDelegate.lockedTileNetworks()
     }
 
+    func lockedNetworkGroup() -> NetworkGroup {
+        return baseSolverDelegate.lockedNetworkGroup()
+    }
+
     func possibleOrientationsForTile(atColumn column: Int, row: Int) -> Set<Tile.Orientation> {
         if let mocked = mock_possibleOrientationsForTile {
             return mocked(column, row)

@@ -6,8 +6,8 @@ import TestCommons
 @Suite(.serialized)
 struct Network_PerformanceTests {
     @Test
-    func splitNetwork_unsolvedGrid_performance() {
-        let grid = TestGridBuilder(columns: 30, rows: 30)
+    func splitNetwork_unsolvedGrid_performance() throws {
+        let grid = try TestGridBuilder(columns: 30, rows: 30)
             .fromGameID(
                 """
                 97695a6389249552211241c8cc551418db85b747dbb411a5555476c39c8a4c\
@@ -36,8 +36,8 @@ struct Network_PerformanceTests {
     }
 
     @Test
-    func splitNetwork_solvedGrid_performance() {
-        let grid = TestGridBuilder(columns: 30, rows: 30)
+    func splitNetwork_solvedGrid_performance() throws {
+        let grid = try TestGridBuilder(columns: 30, rows: 30)
             .fromGameID(
                 """
                 88888155c815c15c1d55555ddd54883eab6888a3d43d56975548822288aa1e\
@@ -66,8 +66,8 @@ struct Network_PerformanceTests {
     }
 
     @Test
-    func fromLockedTiles_performance() {
-        let grid = TestGridBuilder(columns: 30, rows: 30)
+    func fromLockedTiles_performance() throws {
+        let grid = try TestGridBuilder(columns: 30, rows: 30)
             .fromGameID(
                 """
                 97695a6389249552211241c8cc551418db85b747dbb411a5555476c39c8a4c\
@@ -96,8 +96,8 @@ struct Network_PerformanceTests {
     }
 
     @Test
-    func hasLoops_unsolvedGrid_performance() {
-        let grid = TestGridBuilder(columns: 30, rows: 30)
+    func hasLoops_unsolvedGrid_performance() throws {
+        let grid = try TestGridBuilder(columns: 30, rows: 30)
             .fromGameID(
                 """
                 2821145ac84ac2538ba55aaee7512467ae3424a37437a337a524418211a517\
@@ -126,8 +126,8 @@ struct Network_PerformanceTests {
     }
 
     @Test
-    func hasLoops_solvedGrid_performance() {
-        let grid = TestGridBuilder(columns: 30, rows: 30)
+    func hasLoops_solvedGrid_performance() throws {
+        let grid = try TestGridBuilder(columns: 30, rows: 30)
             .fromGameID(
                 """
                 88888155c815c15c1d55555ddd54883eab6888a3d43d56975548822288aa1e\
@@ -156,8 +156,8 @@ struct Network_PerformanceTests {
     }
 
     @Test
-    func hasLoops_largeLoop_performance() {
-        let grid = TestGridBuilder(columns: 30, rows: 30)
+    func hasLoops_largeLoop_performance() throws {
+        let grid = try TestGridBuilder(columns: 30, rows: 30)
             .fromGameID(
                 """
                 c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9\

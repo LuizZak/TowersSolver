@@ -1,9 +1,30 @@
 /// Holds all possible permutations of tower sequences in a recursive tree structure.
-struct TowerVisibilityNode: Sendable {
-    private var _depth: Int = 0
+struct TowerVisibilityNode: Equatable, Sendable {
+    static var root: Self {
+        .init(height: -1)
+    }
 
-    var children: [TowerVisibilityNode]
+    /// Current height of this node. Is -1 if this is a root node.
     var height: Int
+
+    /// Children of this node.
+    var children: [TowerVisibilityNode]
+
+    var isRoot: Bool {
+        height == -1
+    }
+
+    var isEmpty: Bool {
+        children.isEmpty
+    }
+
+    var debugDescription: String {
+        if children.isEmpty {
+            "\(height)"
+        } else {
+            "\(height) [\(children.map(\.debugDescription).joined(separator: ", "))]"
+        }
+    }
 
     init(height: Int) {
         children = []
@@ -16,12 +37,23 @@ struct TowerVisibilityNode: Sendable {
 
     /// Returns permutations of heights found on this node and all children nodes
     /// that amount to a given final visible tower count.
+    ///
+    /// Each entry in the outer array is the possible tower heights, ordered
+    /// depth wise.
+    ///
     /// All other permutations are not included, and if no combinations of nodes
     /// results in the requested visibility, an empty array is returned.
-    func permutations(ofVisibleTowers visible: Int, ignoreRoot: Bool = true) -> [[Int]] {
-        var all: [[Int]] = []
+    func permutations(ofVisibleTowers visible: Int) -> [[Int]] {
+        if isEmpty {
+            return []
+        }
 
-        _traverse(heightBudget: visible, highest: 0, ignoreRoot: ignoreRoot, [], &all)
+        var all: [[Int]] = []
+        var scratch: [Int] = .init(repeating: 0, count: _depth() - 1)
+
+        for child in children {
+            child._traverse(heightBudget: visible, highest: 0, index: 0, &scratch, &all)
+        }
 
         return all
     }
@@ -29,8 +61,8 @@ struct TowerVisibilityNode: Sendable {
     private func _traverse(
         heightBudget: Int,
         highest: Int,
-        ignoreRoot: Bool = true,
-        _ heights: [Int],
+        index: Int,
+        _ heights: inout [Int],
         _ dumpTo: inout [[Int]]
     ) {
         var heightBudget = heightBudget
@@ -38,26 +70,21 @@ struct TowerVisibilityNode: Sendable {
 
         // Bump to visible towers count and check if we exceeded maximum height
         if highest < height {
-            highest = height
-            heightBudget -= 1
-
-            if heightBudget < 0 {
+            if heightBudget < 1 {
                 return
             }
+
+            highest = height
+            heightBudget -= 1
         }
 
-        let newH: [Int]
-        if ignoreRoot && height == -1 {
-            newH = heights
-        } else {
-            newH = heights + [height]
-        }
+        heights[index] = height
 
         if children.count == 0 && heightBudget == 0 {
-            dumpTo.append(newH)
+            dumpTo.append(heights)
         } else {
-            for child in children.sorted(by: { $0.height < $1.height }) {
-                child._traverse(heightBudget: heightBudget, highest: highest, newH, &dumpTo)
+            for child in children {
+                child._traverse(heightBudget: heightBudget, highest: highest, index: index + 1, &heights, &dumpTo)
             }
         }
     }
@@ -72,13 +99,106 @@ struct TowerVisibilityNode: Sendable {
         return set
     }
 
+    /// Returns all possible solution heights that can be represented by this
+    /// tower visibility node instance, indexed by order.
+    func allPossibleSolutionHeights() -> [Set<Int>] {
+        var result: [Set<Int>] = .init(repeating: [], count: _depth() - 1)
+
+        _possibleSolutionHeights(depth: 0, result: &result)
+
+        return result
+    }
+
     private func _possibleSolutionHeights(at index: Int, set: inout Set<Int>) {
-        if height == -1 || index > 0 {
+        if isRoot || index > 0 {
             for child in children {
-                child._possibleSolutionHeights(at: height == -1 ? index : index - 1, set: &set)
+                child._possibleSolutionHeights(at: isRoot ? index : index - 1, set: &set)
             }
         } else if index == 0 {
             set.insert(height)
+        }
+    }
+
+    private func _possibleSolutionHeights(depth: Int, result: inout [Set<Int>]) {
+        for child in children {
+            child._possibleSolutionHeights(
+                depth: isRoot ? depth : depth + 1,
+                result: &result
+            )
+        }
+
+        if !isRoot {
+            result[depth].insert(height)
+        }
+    }
+
+    mutating func removeHeight(_ height: Int, atIndex index: Int) {
+        if isRoot {
+            if index == 0 {
+                for i in (0..<children.count).reversed() {
+                    if children[i].height == height {
+                        children.remove(at: i)
+                    }
+                }
+            } else {
+                for i in 0..<children.count {
+                    children[i].removeHeight(height, atIndex: index)
+                }
+            }
+        } else {
+            if index == 1 {
+                for i in (0..<children.count).reversed() {
+                    if children[i].height == height {
+                        children.remove(at: i)
+                    }
+                }
+            } else if index > 1 {
+                for i in 0..<children.count {
+                    children[i].removeHeight(height, atIndex: index - 1)
+                }
+            }
+        }
+    }
+
+    mutating func setHeight(_ height: Int, atIndex index: Int) {
+        if isRoot {
+            for i in (0..<children.count).reversed() {
+                if index == 0 {
+                    if children[i].height != height {
+                        children.remove(at: i)
+                    }
+                } else {
+                    if children[i].height == height {
+                        children.remove(at: i)
+                    } else {
+                        children[i].setHeight(height, atIndex: index)
+                    }
+                }
+            }
+        } else if index > 0 {
+            for i in (0..<children.count).reversed() {
+                if index == 1 {
+                    if children[i].height != height {
+                        children.remove(at: i)
+                    }
+                } else if index > 1 {
+                    if children[i].height == height {
+                        children.remove(at: i)
+                    } else {
+                        children[i].setHeight(height, atIndex: index - 1)
+                    }
+                }
+            }
+        }
+    }
+
+    private mutating func removeHeight(_ height: Int) {
+        for i in (0..<children.count).reversed() {
+            children[i].removeHeight(height)
+
+            if children[i].height == height {
+                children.remove(at: i)
+            }
         }
     }
 
@@ -100,6 +220,16 @@ struct TowerVisibilityNode: Sendable {
 
         return selfDepth
     }
+
+    private func _depth() -> Int {
+        var result = 1
+
+        for child in children {
+            result = max(result, child._depth() + 1)
+        }
+
+        return result
+    }
 }
 
 extension TowerVisibilityNode {
@@ -109,7 +239,7 @@ extension TowerVisibilityNode {
     ///
     /// Non-solvable permutations (when e.g. a combination leaves a cell that
     /// cannot be filled with any valid value) are stripped away before returning.
-    public static func visibilities(from cells: [Cell]) -> TowerVisibilityNode {
+    static func visibilities<C: Collection>(from cells: C) -> TowerVisibilityNode where C.Element == Cell, C.Index == Int {
         var root = TowerVisibilityNode(height: -1)
         _permute(onto: &root, cells: cells)
 
@@ -118,13 +248,13 @@ extension TowerVisibilityNode {
         return root
     }
 
-    private static func _permute(onto node: inout TowerVisibilityNode, cells: [Cell]) {
+    private static func _permute<C: Collection>(onto node: inout TowerVisibilityNode, cells: C) where C.Element == Cell, C.Index == Int {
         guard let next = cells.first else {
             return
         }
 
-        switch next {
-        case .solved(let height):
+        @inline(always)
+        func propagate(_ height: Int) {
             var newNode = TowerVisibilityNode(height: height)
 
             if cells.count > 1 {
@@ -133,17 +263,15 @@ extension TowerVisibilityNode {
             }
 
             node.addChild(node: newNode)
+        }
+
+        switch next {
+        case .solved(let h1):
+            propagate(h1)
 
         case .hint(let hints):
             for height in hints {
-                var newNode = TowerVisibilityNode(height: height)
-
-                if cells.count > 1 {
-                    let rem = _strippingHeight(height, from: cells[1...])
-                    _permute(onto: &newNode, cells: rem)
-                }
-
-                node.addChild(node: newNode)
+                propagate(height)
             }
 
         case .empty:
@@ -151,25 +279,23 @@ extension TowerVisibilityNode {
         }
     }
 
-    private static func _strippingHeight(_ height: Int, from cells: some Sequence<Cell>) -> [Cell] {
-        let heightTest: (Int) -> Bool = { h in h != height }
-
+    private static func _strippingHeight<C: Collection>(_ height: Int, from cells: C) -> [Cell] where C.Element == Cell {
         return cells.map { cell in
             switch cell {
             case .empty:
                 return cell
 
-            case .hint(let heights):
-                let newHeights = heights.filter(heightTest)
+            case .hint(var heights):
+                heights.remove(height)
 
-                return Cell.fromHeights(newHeights)
+                return Cell.fromHeights(heights)
 
-            case .solved(let height):
-                if heightTest(height) {
-                    return cell
+            case .solved(let h):
+                if h == height {
+                    return .empty
                 }
 
-                return .empty
+                return cell
             }
         }
     }

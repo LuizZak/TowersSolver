@@ -4,9 +4,9 @@ import Testing
 
 struct NetGridGeneratorTests {
     @Test
-    func loadFromGameID() {
+    func loadFromGameID() throws {
         let sut = NetGridGenerator(columns: 5, rows: 5)
-        sut.loadFromGameID("91424547aadcaec8ded14c8e3")
+        try sut.loadFromGameID("91424547aadcaec8ded14c8e3")
         let controller = NetGridController(grid: sut.grid)
 
         // Row 0
@@ -58,9 +58,9 @@ struct NetGridGeneratorTests {
 
     // TODO: Add support for barriers
     @Test
-    func loadFromGameID_skipsBarriers() {
+    func loadFromGameID_skipsBarriers() throws {
         let sut = NetGridGenerator(columns: 5, rows: 5)
-        sut.loadFromGameID("91424h547aavdcahevc8ded1h4c8e3")
+        try sut.loadFromGameID("91424h547aavdcahevc8ded1h4c8e3")
         let controller = NetGridController(grid: sut.grid)
 
         // Row 0

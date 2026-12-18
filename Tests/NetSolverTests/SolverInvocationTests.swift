@@ -2,7 +2,7 @@ import Testing
 
 @testable import NetSolver
 
-struct SolverInvcationTests {
+struct SolverInvocationTests {
     @Test
     func lockedTileNetworks() {
         let grid = TestGridBuilder(columns: 3, rows: 3)

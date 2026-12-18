@@ -1,6 +1,6 @@
 # TowersSolver
 
-A sample solver for [Towers] (aka Skyscrapers) game, featured in [Simon Tatham's Puzzle Collection]. Written in [Swift 5.0](https://swift.org). The project also features experimental [Loopy] (or 'Slitherlink'), [Net], [Pattern], [Signpost], and [Light Up] solvers.
+A sample solver for [Towers] (aka Skyscrapers) game, featured in [Simon Tatham's Puzzle Collection]. Written in [Swift 6.0](https://swift.org). The project also features experimental [Loopy] (or 'Slitherlink'), [Net], [Pattern], [Signpost], and [Light Up] solvers.
 
 Towers is a logic game where a _at most_ half-filled grid is presented and is to be filled with towers of height 1 through N _(N = length of square grid's side)_, such that all lines and columns have all possible tower heights, but no line or column has repeated tower heights.
 
@@ -81,7 +81,7 @@ Each solver takes in as argument a game ID for the appropriate game, and optiona
 
 ## Building and Running
 
-Requires: Xcode 10.2 & Swift 5.0
+Requires: 6.0
 
 - Clone the project and run `$ swift build`
 - Run the resulting App that was built
@@ -92,7 +92,7 @@ Requires: Xcode 10.2 & Swift 5.0
 
 This solver uses trivial solution deductions (like solving for ones or W (size of grid)'s) and other more complex solving steps that use a tree for deducting possible combinations of values for each node (some ideas taken from http://www.conceptispuzzles.com/index.aspx?uri=puzzle/skyscrapers/techniques), and in the last case does backtracking guess attempts.
 
-It's pretty simple, but fancy stuff. It's able to solve a pretty complex puzzle (the one above) in only ~0.25s with three guesses total.
+It's pretty simple, but fancy stuff. It's able to solve a pretty complex puzzle (the one above) in only ~0.04s with one guess total.
 
 ## License
 

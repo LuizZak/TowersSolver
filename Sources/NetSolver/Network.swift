@@ -26,6 +26,35 @@ struct Network: Equatable, Sendable {
         tileMap[Coordinates(column: column, row: row)] != nil
     }
 
+    /// Returns tile information for a given column/row in this network, if one
+    /// is present.
+    func tile(forColumn column: Int, row: Int) -> CoordinateAndPorts? {
+        let coordinates = Coordinates(column: column, row: row)
+
+        if let ports = tileMap[coordinates] {
+            return CoordinateAndPorts(column: column, row: row, ports: ports)
+        }
+
+        return nil
+    }
+
+    /// Attempts to merge this network with a given network, returning the result
+    /// of the merge, in case no conflicting ports were found in any tiles that
+    /// may overlap between the two networks.
+    func tryMerging(with other: Network) -> Network? {
+        var copy = self
+
+        for (coordinate, edgePorts) in other.tileMap {
+            if let existing = copy.tileMap[coordinate], existing != edgePorts {
+                return nil
+            }
+
+            copy.tileMap[coordinate] = edgePorts
+        }
+
+        return copy
+    }
+
     /// Returns `true` if this network contains a tile that neighbors a tile at
     /// the given column/row, with the given port available pointing towards it.
     ///
@@ -79,7 +108,7 @@ struct Network: Equatable, Sendable {
     }
 
     /// Returns `true` if the tiles in this network form any loops.
-    /// The provided grid is used to perform grid wrapping.
+    /// The provided grid is used to perform grid wrapping and barrier checking.
     func hasLoops(onGrid grid: Grid, splitNetworks: Bool = true) -> Bool {
         if !splitNetworks {
             return _internalHasLoops(onGrid: grid)
@@ -141,19 +170,14 @@ struct Network: Equatable, Sendable {
                 return true
             }
 
-            let barriers = grid.barriersForTile(atColumn: coordinates.column, row: coordinates.row)
-
             // Check in all four directions if a tile with a matching port
             // is connected with an available port on the tile
-            for port in coordinates.ports
-            where port != incomingPort && !barriers.contains(port) {
-                let next = grid.columnRowByMoving(
-                    column: coordinates.column,
-                    row: coordinates.row,
-                    direction: port
-                )
+            for port in coordinates.ports where port != incomingPort {
+                guard let (nextColumn, nextRow) = grid.unblockedColumnRowByMoving(column: coordinates.column, row: coordinates.row, direction: port) else {
+                    continue
+                }
 
-                queueTile(next.column, next.row, port: port.opposite)
+                queueTile(nextColumn, nextRow, port: port.opposite)
             }
         }
 
@@ -272,20 +296,14 @@ struct Network: Equatable, Sendable {
         return nil
     }
 
-    private func tile(forColumn column: Int, row: Int) -> CoordinateAndPorts? {
-        let coordinates = Coordinates(column: column, row: row)
-
-        if let ports = tileMap[coordinates] {
-            return CoordinateAndPorts(column: column, row: row, ports: ports)
-        }
-
-        return nil
-    }
-
     struct CoordinateAndPorts: Hashable, Sendable {
         var column: Int
         var row: Int
         var ports: Set<EdgePort>
+
+        var asGridCoordinate: Coordinates {
+            .init(column: column, row: row)
+        }
 
         init(column: Int, row: Int, ports: Set<EdgePort>) {
             self.column = column
@@ -299,8 +317,22 @@ struct Network: Equatable, Sendable {
             self.ports = ports
         }
 
-        var asGridCoordinate: Coordinates {
-            return .init(column: column, row: row)
+        func hasOpenPort(_ port: EdgePort) -> Bool {
+            ports.contains(port)
+        }
+
+        func withUnblockedNeighborTiles(
+            in grid: Grid,
+            _ closure: (_ column: Int, _ row: Int, _ port: EdgePort) -> Void
+        ) {
+            for port in ports {
+                guard !grid.hasBarrier(fromColumn: column, row: row, direction: port) else {
+                    continue
+                }
+
+                let (column, row) = grid.columnRowByMoving(column: column, row: row, direction: port)
+                closure(column, row, port)
+            }
         }
 
         func hash(into hasher: inout Hasher) {

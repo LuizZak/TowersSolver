@@ -6,11 +6,11 @@ import NetSolver
 
 struct SolverTests {
     @Test
-    func solve_4x4_trivial() {
+    func solve_4x4_trivial() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/net.html#4x4:48225b3556d73a64
         let gridGen = NetGridGenerator(columns: 4, rows: 4)
-        gridGen.loadFromGameID("48225b3556d73a64")
+        try gridGen.loadFromGameID("48225b3556d73a64")
         let sut = Solver(grid: gridGen.grid)
 
         #expect(sut.solve() == .solved)
@@ -57,11 +57,11 @@ struct SolverTests {
     }
 
     @Test
-    func solve_5x5_trivial() {
+    func solve_5x5_trivial() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/net.html#5x5:85b2225e8bc17be6be5546284
         let gridGen = NetGridGenerator(columns: 5, rows: 5)
-        gridGen.loadFromGameID("85b2225e8bc17be6be5546284")
+        try gridGen.loadFromGameID("85b2225e8bc17be6be5546284")
         let sut = Solver(grid: gridGen.grid)
 
         #expect(sut.solve() == .solved)
@@ -70,11 +70,11 @@ struct SolverTests {
     }
 
     @Test
-    func solve_7x7_trivial() {
+    func solve_7x7_trivial() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/net.html#7x7:84387c8c5e8b859ade369c88dab9c5bb18b86be4878647b41
         let gridGen = NetGridGenerator(columns: 7, rows: 7)
-        gridGen.loadFromGameID("84387c8c5e8b859ade369c88dab9c5bb18b86be4878647b41")
+        try gridGen.loadFromGameID("84387c8c5e8b859ade369c88dab9c5bb18b86be4878647b41")
         let sut = Solver(grid: gridGen.grid)
         sut.maxGuesses = 0
 
@@ -84,11 +84,11 @@ struct SolverTests {
     }
 
     @Test
-    func solve_13x11_complex() {
+    func solve_13x11_complex() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/net.html#13x11:2e213351914861b57bb82e2a1587aca9dde5b7d268471a111e141151deb5c7e547b77dc7bd7752593d987344b31515124b613ee258daed7d8a3752de217171e2d92c978187881e1
         let gridGen = NetGridGenerator(columns: 13, rows: 11)
-        gridGen.loadFromGameID(
+        try gridGen.loadFromGameID(
             """
             2e213351914861b57bb82e2a1587aca9dde5\
             b7d268471a111e141151deb5c7e547b77dc7\
@@ -105,11 +105,11 @@ struct SolverTests {
     }
 
     @Test
-    func solve_5x5_wrapping_trivial() {
+    func solve_5x5_wrapping_trivial() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/net.html#5x5w:9db42c3ade3c2ba4e81a4468b
         let gridGen = NetGridGenerator(columns: 5, rows: 5, wrapping: true)
-        gridGen.loadFromGameID("9db42c3ade3c2ba4e81a4468b")
+        try gridGen.loadFromGameID("9db42c3ade3c2ba4e81a4468b")
         let sut = Solver(grid: gridGen.grid)
         sut.maxGuesses = 1
 
@@ -119,11 +119,11 @@ struct SolverTests {
     }
 
     @Test
-    func solve_7x7_wrapping() {
+    func solve_7x7_wrapping() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/net.html#7x7w:64e843a1eb85a18e4ae7a7d8a7eb2a2dbb6171a997441a429
         let gridGen = NetGridGenerator(columns: 7, rows: 7, wrapping: true)
-        gridGen.loadFromGameID("64e843a1eb85a18e4ae7a7d8a7eb2a2dbb6171a997441a429")
+        try gridGen.loadFromGameID("64e843a1eb85a18e4ae7a7d8a7eb2a2dbb6171a997441a429")
         let sut = Solver(grid: gridGen.grid)
         sut.maxGuesses = 0
 
@@ -133,11 +133,11 @@ struct SolverTests {
     }
 
     @Test
-    func solve_13x11_wrapping() {
+    func solve_13x11_wrapping() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/net.html#13x11w:25b15d9884739de82e6251678646aa61c59d7d31bc218daa848244d3a2bb7cea4c4e3bb778eb2616c977675d7d6761ee41de3a698dae7d3a888497ccc581bba48b82b2e641b3448
         let gridGen = NetGridGenerator(columns: 13, rows: 11, wrapping: true)
-        gridGen.loadFromGameID(
+        try gridGen.loadFromGameID(
             """
             25b15d9884739de82e6251678646aa61c59d\
             7d31bc218daa848244d3a2bb7cea4c4e3bb7\
@@ -152,7 +152,7 @@ struct SolverTests {
         printGrid(sut.grid)
     }
 
-    @Test(.enabled(if: isRelease()))
+    @Test//(.enabled(if: isRelease()))
     func solve_20x20_wrapping() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/net.html#20x20w:4e8a16d9a2a5228319112ed7d176e8aa6e4a5d281c144aca78414a67bb965d534c8b4425a7d3437c9123896695127225b2859153e459cde4c3675c1ea7b1e8b52e881cde3cde222c693ab72a69a162d1dba9332dd89e877adee2caa5e92e6c664b3551cb445abb1e2bdbddbd6c5d51c39b5941b4584e513c7ebb4789ebd11516b248dcce18267c7797789617a221a4daedcdb3de6c426e77dbaa91251ea19245e34a8723694e856a568d52838997d65e4b828b2a253db6cb71c7cea7475b2d35178be3e657492615

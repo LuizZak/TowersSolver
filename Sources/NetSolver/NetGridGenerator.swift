@@ -18,34 +18,28 @@ public class NetGridGenerator {
     /// Loads a grid from a game ID with the regex format `(\d+)x(\d+)(w?):(.+)`
     public convenience init(gameId: String) throws {
         let parsed = try ParsedGame(string: gameId)
-        self.init(parsedGame: parsed)
+
+        try self.init(parsedGame: parsed)
     }
 
-    init(parsedGame: ParsedGame) {
+    init(parsedGame: ParsedGame) throws {
         columns = parsedGame.width
         rows = parsedGame.height
 
         grid = Grid(columns: columns, rows: rows, wrapping: parsedGame.wrapping)
 
-        loadFromGameID(parsedGame.field)
+        try loadFromGameID(parsedGame.field)
     }
 
     // TODO: Refactor to use MiniLexer library for the string parsing
-    public func loadFromGameID(_ state: String) {
-        var index = state.startIndex
-
-        func charAtIndex(_ index: String.Index) -> Int? {
-            state[index].asciiValue.map(Int.init)
-        }
-        func charAtIndexMatches(_ index: String.Index, char: UnicodeScalar) -> Bool {
-            charAtIndex(index) == ascii(for: char)
-        }
+    public func loadFromGameID(_ state: String) throws {
+        var lexer = Lexer(input: state)
 
         for y in 0..<rows {
             for x in 0..<columns {
-                defer { _ = state.formIndex(&index, offsetBy: 1, limitedBy: state.endIndex) }
+                let current = try lexer.next()
 
-                guard let char = charAtIndex(index) else { continue }
+                let char = ascii(for: current)
 
                 let charInt: Int
 
@@ -65,15 +59,11 @@ public class NetGridGenerator {
                 }
 
                 // Barriers
-                while index < state.index(before: state.endIndex),
-                    charAtIndexMatches(state.index(after: index), char: "h")
-                        || charAtIndexMatches(state.index(after: index), char: "v")
-                {
-
+                while !lexer.isEof(), try lexer.peek() == "h" || lexer.peek() == "v" {
                     // TODO: Add support for barriers
                     // Since we don't support barriers yet, just skip the
                     // character, for now.
-                    index = state.index(after: index)
+                    try lexer.advance()
 
                     // Original barrier decoding code from Simon Tatham's
                     // Puzzle Collection's net.c source code, here for reference

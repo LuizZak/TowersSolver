@@ -24,7 +24,7 @@ struct SignpostSolverCommand: ParsableCommand {
         printer.colorized = colorized
 
         let timer = Stopwatch.timing {
-            solver.solve()
+            _=solver.solve()
         }
 
         if solver.isSolved {

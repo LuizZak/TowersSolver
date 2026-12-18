@@ -14,7 +14,7 @@ struct TowersSolverTests {
         var grid = Grid(size: 5)
         grid.resetHints(toAllPossible: true)
 
-        #expect(grid.cells.reduce(true, { $0 && ($1.hints == [1, 2, 3, 4, 5]) }))
+        assertTrue(grid.cells.reduce(true, { $0 && ($1.hints == [1, 2, 3, 4, 5]) }))
     }
 
     @Test
@@ -38,8 +38,8 @@ struct TowersSolverTests {
 
         let solver = Solver(grid: grid)
 
-        #expect(solver.isConsistent())
-        #expect(!solver.hasEmptySolutionCells())
+        assertTrue(solver.isConsistent(), "solver.isConsistent()")
+        assertTrue(!solver.hasEmptySolutionCells(), "!solver.hasEmptySolutionCells()")
 
         // Flip all visibilities over.
         // Grid should still be valid, but now since tower visibilities do not
@@ -47,7 +47,7 @@ struct TowersSolverTests {
         (solver.grid.visibilities.top, solver.grid.visibilities.bottom) =
             (solver.grid.visibilities.bottom, solver.grid.visibilities.top)
 
-        #expect(!solver.isConsistent())
+        assertTrue(!solver.isConsistent(), "!solver.isConsistent()")
     }
 
     @Test
@@ -72,13 +72,13 @@ struct TowersSolverTests {
 
         let solver = Solver(grid: grid)
 
-        #expect(solver.isConsistent())
-        #expect(solver.hasEmptySolutionCells())
+        assertTrue(solver.isConsistent(), "solver.isConsistent()")
+        assertTrue(solver.hasEmptySolutionCells(), "solver.hasEmptySolutionCells()")
 
         // Create a duplicated number in the unsolved columns
         solver.grid.markSolved(x: 0, y: 1, height: 3)
 
-        #expect(!solver.isConsistent())
+        assertTrue(!solver.isConsistent(), "!solver.isConsistent()")
     }
 
     /// Tests a rather trivial solve that works with no need for complex steps.
@@ -97,12 +97,12 @@ struct TowersSolverTests {
 
         GridPrinter.printGrid(grid: solver.grid)
 
-        #expect(solver.grid.isSolved)
-        #expect(solver.isConsistent())
-        #expect(!solver.hasEmptySolutionCells())
+        assertTrue(solver.grid.isSolved, "solver.grid.isSolved")
+        assertTrue(solver.isConsistent(), "solver.isConsistent()")
+        assertTrue(!solver.hasEmptySolutionCells(), "!solver.hasEmptySolutionCells()")
 
-        #expect(
-            solver.grid.cells.solutionHeights() ==
+        assertEqual(
+            solver.grid.cells.solutionHeights(),
             [
                 2, 1, 3,
                 1, 3, 2,
@@ -128,12 +128,12 @@ struct TowersSolverTests {
 
         GridPrinter.printGrid(grid: solver.grid)
 
-        #expect(solver.grid.isSolved)
-        #expect(solver.isConsistent())
-        #expect(!solver.hasEmptySolutionCells())
+        assertTrue(solver.grid.isSolved, "solver.grid.isSolved")
+        assertTrue(solver.isConsistent(), "solver.isConsistent()")
+        assertTrue(!solver.hasEmptySolutionCells(), "!solver.hasEmptySolutionCells()")
 
-        #expect(
-            solver.grid.cells.solutionHeights() ==
+        assertEqual(
+            solver.grid.cells.solutionHeights(),
             [
                 2, 1, 3,
                 1, 3, 2,
@@ -159,12 +159,12 @@ struct TowersSolverTests {
         let printer = GridPrinter(bufferWidth: 80, bufferHeight: 30)
         printer.printGrid(grid: solver.grid)
 
-        #expect(solver.grid.isSolved)
-        #expect(solver.isConsistent())
-        #expect(!solver.hasEmptySolutionCells())
+        assertTrue(solver.grid.isSolved, "solver.grid.isSolved")
+        assertTrue(solver.isConsistent(), "solver.isConsistent()")
+        assertTrue(!solver.hasEmptySolutionCells(), "!solver.hasEmptySolutionCells()")
 
-        #expect(
-            solver.grid.cells.solutionHeights() ==
+        assertEqual(
+            solver.grid.cells.solutionHeights(),
             [
                 4, 1, 5, 2, 3,
                 5, 2, 3, 1, 4,
@@ -192,12 +192,12 @@ struct TowersSolverTests {
 
         GridPrinter.printGrid(grid: solver.grid)
 
-        #expect(solver.grid.isSolved)
-        #expect(solver.isConsistent())
-        #expect(!solver.hasEmptySolutionCells())
+        assertTrue(solver.grid.isSolved, "solver.grid.isSolved")
+        assertTrue(solver.isConsistent(), "solver.isConsistent()")
+        assertTrue(!solver.hasEmptySolutionCells(), "!solver.hasEmptySolutionCells()")
 
-        #expect(
-            solver.grid.cells.solutionHeights() ==
+        assertEqual(
+            solver.grid.cells.solutionHeights(),
             [
                 3, 2, 1, 5, 4, 6,
                 5, 3, 4, 6, 1, 2,
@@ -237,12 +237,12 @@ struct TowersSolverTests {
 
         GridPrinter.printGrid(grid: solver.grid)
 
-        #expect(solver.grid.isSolved)
-        #expect(solver.isConsistent())
-        #expect(!solver.hasEmptySolutionCells())
+        assertTrue(solver.grid.isSolved, "solver.grid.isSolved")
+        assertTrue(solver.isConsistent(), "solver.isConsistent()")
+        assertTrue(!solver.hasEmptySolutionCells(), "!solver.hasEmptySolutionCells()")
 
-        #expect(
-            solver.grid.cells.solutionHeights() ==
+        assertEqual(
+            solver.grid.cells.solutionHeights(),
             [
                 5, 6, 2, 8, 4, 3, 7, 1,
                 6, 4, 7, 1, 3, 2, 8, 5,
@@ -265,12 +265,12 @@ struct TowersSolverTests {
 
         GridPrinter.printGrid(grid: solver.grid)
 
-        #expect(solver.grid.isSolved)
-        #expect(solver.isConsistent())
-        #expect(!solver.hasEmptySolutionCells())
+        assertTrue(solver.grid.isSolved)
+        assertTrue(solver.isConsistent())
+        assertTrue(!solver.hasEmptySolutionCells())
 
-        #expect(
-            solver.grid.cells.solutionHeights() ==
+        assertEqual(
+            solver.grid.cells.solutionHeights(),
             [
                 6, 2, 7, 9, 3, 8, 4, 1, 5,
                 5, 3, 1, 4, 9, 7, 8, 2, 6,
@@ -283,5 +283,23 @@ struct TowersSolverTests {
                 3, 4, 5, 8, 1, 6, 2, 7, 9,
             ]
         )
+    }
+
+    // MARK: - Test internals
+
+    private func assertTrue(
+        _ value: Bool,
+        _ description: Comment? = nil,
+        sourceLocation: SourceLocation = #_sourceLocation
+    ) {
+        #expect(value, description, sourceLocation: sourceLocation)
+    }
+
+    private func assertEqual<T: Equatable>(
+        _ actual: T,
+        _ expected: T,
+        sourceLocation: SourceLocation = #_sourceLocation
+    ) {
+        #expect(actual == expected, sourceLocation: sourceLocation)
     }
 }

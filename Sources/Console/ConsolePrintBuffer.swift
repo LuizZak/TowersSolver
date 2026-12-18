@@ -62,7 +62,6 @@ open class ConsolePrintBuffer {
         x: Int,
         y: Int
     ) {
-
         var offset = y * bufferWidth + x
 
         // Out of buffer's reach
@@ -186,7 +185,6 @@ open class ConsolePrintBuffer {
         w: Int,
         h: Int
     ) {
-
         for _y in y..<y + h {
             for _x in x..<x + w {
                 putChar(char, x: _x, y: _y)
@@ -209,7 +207,6 @@ open class ConsolePrintBuffer {
         y: Int,
         w: Int
     ) {
-
         for _x in x...x + w {
             put(char, color: color, x: _x, y: y)
         }
@@ -222,56 +219,44 @@ open class ConsolePrintBuffer {
         y: Int,
         h: Int
     ) {
-
         for _y in y...y + h {
             put(char, color: color, x: x, y: _y)
         }
     }
 
     private func calculateDiffPrint(old: String, new: String) -> String {
-        // Debug means Xcode console. Xcode console means no ANSI color output!
-        #if Xcode
-            return new
-        #else
+        var outBuffer: [UnicodeScalar] = []
 
-            var outBuffer: [UnicodeScalar] = []
+        // Use ScalarView as it's much faster to work with
+        let oldScalars = old.unicodeScalars
+        let newScalars = new.unicodeScalars
 
-            // Use ScalarView as it's much faster to work with
-            let oldScalars = old.unicodeScalars
-            let newScalars = new.unicodeScalars
+        outBuffer.reserveCapacity(max(oldScalars.count, newScalars.count))
 
-            outBuffer.reserveCapacity(max(oldScalars.count, newScalars.count))
-
-            for (oldScalar, newScalar) in zip(oldScalars, newScalars) {
-                if oldScalar == newScalar {
-                    outBuffer.append(oldScalar)
-                    continue
-                }
-
-                // Red when old != whitespace and new == whitespace
-                if !CharacterSet.whitespacesAndNewlines.contains(oldScalar)
-                    && CharacterSet.whitespacesAndNewlines.contains(newScalar)
-                {
-                    outBuffer.append(
-                        contentsOf: ConsoleColor.red.terminalForeground.ansi.unicodeScalars
-                    )
-                    outBuffer.append(oldScalar)
-                    outBuffer.append(contentsOf: UInt8(0).ansi.unicodeScalars)
-                }
-
-                // Green when new != whitespace
-                if !CharacterSet.whitespacesAndNewlines.contains(newScalar) {
-                    outBuffer.append(
-                        contentsOf: ConsoleColor.green.terminalForeground.ansi.unicodeScalars
-                    )
-                    outBuffer.append(newScalar)
-                    outBuffer.append(contentsOf: UInt8(0).ansi.unicodeScalars)
-                }
+        for (oldScalar, newScalar) in zip(oldScalars, newScalars) {
+            if oldScalar == newScalar {
+                outBuffer.append(oldScalar)
+                continue
             }
 
-            return String(String.UnicodeScalarView(outBuffer))
+            // Red when old != whitespace and new == whitespace
+            if !CharacterSet.whitespacesAndNewlines.contains(oldScalar)
+                && CharacterSet.whitespacesAndNewlines.contains(newScalar)
+            {
+                outBuffer.append(contentsOf: ConsoleColor.red.terminalForeground.ansi.unicodeScalars)
+                outBuffer.append(oldScalar)
+                outBuffer.append(contentsOf: UInt8(0).ansi.unicodeScalars)
+            }
 
-        #endif
+            // Green when new != whitespace
+            if !CharacterSet.whitespacesAndNewlines.contains(newScalar) {
+                outBuffer.append(contentsOf: ConsoleColor.green.terminalForeground.ansi.unicodeScalars)
+                outBuffer.append(newScalar)
+                outBuffer.append(contentsOf: UInt8(0).ansi.unicodeScalars)
+            }
+        }
+
+        return String(String.UnicodeScalarView(outBuffer))
     }
 
     /// Any print call made to this console printer while inside this block will
@@ -355,19 +340,12 @@ open class ConsolePrintBuffer {
     public func joinBoxLines() {
         // Sides bitmap
         struct Sides: Hashable, OptionSet {
-            var hashValue: Int {
-                return rawValue
-            }
             var rawValue: Int
 
             static let left = Sides(rawValue: 1 << 0)
             static let right = Sides(rawValue: 1 << 1)
             static let top = Sides(rawValue: 1 << 2)
             static let bottom = Sides(rawValue: 1 << 3)
-
-            init(rawValue: Int) {
-                self.rawValue = rawValue
-            }
         }
 
         let substitutions: [Sides: Character] = [
