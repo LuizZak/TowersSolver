@@ -207,6 +207,7 @@ final class SolverInvocation {
             maxGuesses -= 1
 
             let result = subSolver.apply()
+
             switch result.state {
             case .solved:
                 self.grid = result.grid

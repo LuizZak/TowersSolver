@@ -370,7 +370,6 @@ open class ConsolePrintBuffer {
 
         for y in 0..<bufferHeight {
             for x in 0..<bufferWidth {
-
                 if !isGrid(get(x, y)) {
                     continue
                 }

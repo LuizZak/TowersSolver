@@ -215,14 +215,19 @@ public class NetGridController {
 
         // Queues a neighboring  tile into the tilesToCheck array in case it has
         // a given port available.
-        func queueTile(atX x: Int, y: Int, port: EdgePort) {
+        //
+        // Returns whether the queuing was successful.
+        func queueTile(atX x: Int, y: Int, port: EdgePort) -> Bool {
             guard x >= 0 && x < columns && y >= 0 && y < rows else {
-                return
+                return false
             }
 
             if grid[column: x, row: y].ports.contains(port) {
                 tilesToCheck.append((Coordinates(column: x, row: y), port))
+                return true
             }
+
+            return false
         }
 
         while !tilesToCheck.isEmpty {
@@ -230,6 +235,7 @@ public class NetGridController {
 
             let (inserted, _) = tilesChecked.insert(currentCoordinate)
             guard inserted else {
+                // Loop detected
                 return false
             }
 
@@ -239,14 +245,22 @@ public class NetGridController {
 
             // Check in all four directions if a tile with a matching port
             // is connected with an available port on the tile
-            for port in tile.ports where port != incomingPort && !barriers.contains(port) {
+            for port in tile.ports where port != incomingPort {
+                if barriers.contains(port) {
+                    // Tile is pointing to border on non-wrapping grid, or a
+                    // barrier
+                    return false
+                }
+
                 let next = grid.columnRowByMoving(
                     column: currentCoordinate.column,
                     row: currentCoordinate.row,
                     direction: port
                 )
 
-                queueTile(atX: next.column, y: next.row, port: port.opposite)
+                if !queueTile(atX: next.column, y: next.row, port: port.opposite) {
+                    return false
+                }
             }
         }
 
