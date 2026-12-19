@@ -61,7 +61,6 @@ public class NetGridPrinter: ConsolePrintBuffer {
         isCenter: Bool,
         isActive: Bool
     ) {
-
         // Print a "*" at the top-left of locked tiles
         if tile.isLocked {
             put("*", x: x + 1, y: y + 1)

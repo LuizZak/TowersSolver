@@ -9,11 +9,7 @@ extension String {
      by the UInt8 terminal color code.
      */
     public func terminalColorize(_ color: ConsoleColor) -> String {
-        #if !Xcode
-            return color.terminalForeground.ansi + self + UInt8(0).ansi
-        #else
-            return self
-        #endif
+        return color.terminalForeground.ansi + self + UInt8(0).ansi
     }
 }
 
