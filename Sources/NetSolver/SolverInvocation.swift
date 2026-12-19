@@ -42,18 +42,6 @@ final class SolverInvocation {
         }
     }
 
-    private func _invalidateNeighborCaches(column: Int, row: Int) {
-        let coord = Coordinates(column: column, row: row)
-
-        metadata.setRequiredPorts(column: coord.column, row: coord.row, nil)
-        metadata.setUnavailablePorts(column: coord.column, row: coord.row, nil)
-
-        for neighbor in grid.neighborUnblockedCoordinates(column: column, row: row) {
-            metadata.setRequiredPorts(column: neighbor.column, row: neighbor.row, nil)
-            metadata.setUnavailablePorts(column: neighbor.column, row: neighbor.row, nil)
-        }
-    }
-
     func markIsInvalid() {
         isValid = false
     }
@@ -250,6 +238,22 @@ final class SolverInvocation {
         solver.isSubSolver = true
 
         return solver
+    }
+
+    private func _invalidateNeighborCaches(column: Int, row: Int) {
+        let coord = Coordinates(column: column, row: row)
+
+        if !grid[column: column, row: row].isLocked {
+            metadata.setRequiredPorts(column: coord.column, row: coord.row, nil)
+            metadata.setUnavailablePorts(column: coord.column, row: coord.row, nil)
+        }
+
+        for neighbor in grid.neighborUnblockedCoordinates(column: column, row: row) {
+            if !grid[column: neighbor.column, row: neighbor.row].isLocked {
+                metadata.setRequiredPorts(column: neighbor.column, row: neighbor.row, nil)
+                metadata.setUnavailablePorts(column: neighbor.column, row: neighbor.row, nil)
+            }
+        }
     }
 
     private func _propagateTileCheck(column: Int, row: Int) {
