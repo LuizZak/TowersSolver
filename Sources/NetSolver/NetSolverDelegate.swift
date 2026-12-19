@@ -7,9 +7,6 @@ protocol NetSolverDelegate {
     /// Enqueues a given solver step so it can be performed later.
     func enqueue(_ step: NetSolverStep)
 
-    /// Returns a list of networks for the currently locked tile on the grid.
-    func lockedTileNetworks() -> [Network]
-
     /// Returns the network group for the locked tiles on the grid.
     func lockedNetworkGroup() -> NetworkGroup
 

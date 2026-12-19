@@ -48,10 +48,6 @@ class MockNetSolverDelegate: NetSolverDelegate {
         baseSolverDelegate.enqueue(step)
     }
 
-    func lockedTileNetworks() -> [Network] {
-        return baseSolverDelegate.lockedTileNetworks()
-    }
-
     func lockedNetworkGroup() -> NetworkGroup {
         return baseSolverDelegate.lockedNetworkGroup()
     }

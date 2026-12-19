@@ -419,10 +419,6 @@ extension SolverInvocation: NetSolverDelegate {
         steps.append(step)
     }
 
-    func lockedTileNetworks() -> [Network] {
-        Network.fromLockedTiles(onGrid: grid)
-    }
-
     func lockedNetworkGroup() -> NetworkGroup {
         lockedNetwork
     }

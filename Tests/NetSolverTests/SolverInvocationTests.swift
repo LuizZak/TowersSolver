@@ -4,39 +4,6 @@ import Testing
 
 struct SolverInvocationTests {
     @Test
-    func lockedTileNetworks() {
-        let grid = TestGridBuilder(columns: 3, rows: 3)
-            .setTile(0, 0, kind: .L, orientation: .west, locked: true)
-            .setTile(1, 0, kind: .I, orientation: .north, locked: true)
-            .setTile(1, 1, kind: .T, orientation: .north, locked: true)
-            .build()
-        let sut = SolverInvocation(grid: grid)
-
-        let result = sut.lockedTileNetworks()
-
-        #expect(2 == result.count)
-        #expect(
-            1 ==
-            result.count(where: {
-                $0
-                    == .init(tiles: [
-                        .init(column: 0, row: 0, ports: [.left, .top])
-                    ])
-            })
-        )
-        #expect(
-            1 ==
-            result.count(where: {
-                $0
-                    == .init(tiles: [
-                        .init(column: 1, row: 0, ports: [.top, .bottom]),
-                        .init(column: 1, row: 1, ports: [.left, .top, .right]),
-                    ])
-            })
-        )
-    }
-
-    @Test
     func possibleOrientationsForTile() {
         let grid = Grid(columns: 1, rows: 1)
         let sut = SolverInvocation(grid: grid)
