@@ -8,18 +8,18 @@ public class NetGridGenerator {
 
     internal(set) public var grid: Grid
 
-    public init(columns: Int, rows: Int, wrapping: Bool = false) {
-        self.columns = columns
-        self.rows = rows
-
-        grid = Grid(columns: columns, rows: rows, wrapping: wrapping)
-    }
-
     /// Loads a grid from a game ID with the regex format `(\d+)x(\d+)(w?):(.+)`
     public convenience init(gameId: String) throws {
         let parsed = try ParsedGame(string: gameId)
 
         try self.init(parsedGame: parsed)
+    }
+
+    public init(columns: Int, rows: Int, wrapping: Bool = false) {
+        self.columns = columns
+        self.rows = rows
+
+        grid = Grid(columns: columns, rows: rows, wrapping: wrapping)
     }
 
     init(parsedGame: ParsedGame) throws {
@@ -31,7 +31,6 @@ public class NetGridGenerator {
         try loadFromGameID(parsedGame.field)
     }
 
-    // TODO: Refactor to use MiniLexer library for the string parsing
     public func loadFromGameID(_ state: String) throws {
         var lexer = Lexer(input: state)
 
@@ -164,7 +163,7 @@ extension NetGridGenerator {
     }
 }
 
-/// Constants for tile  decoding
+/// Constants for tile decoding
 enum EncodedTileConstants {
     static let rightBitCode = 0x01
     static let upBitCode = 0x02
