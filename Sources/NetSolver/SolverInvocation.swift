@@ -63,13 +63,7 @@ final class SolverInvocation {
     }
 
     func performSolverSteps() {
-        while !steps.isEmpty && isValid {
-            let step = steps.removeFirst()
-
-            if let checkStep = step as? GeneralTileCheckSolverStep {
-                _generalCheckCoords.remove(Coordinates(column: checkStep.column, row: checkStep.row))
-            }
-
+        while let step = _dequeueStep(), isValid {
             let actions = step.apply(on: grid, delegate: self)
             performGridActions(actions)
         }
@@ -240,6 +234,21 @@ final class SolverInvocation {
         return solver
     }
 
+    private func _dequeueStep() -> NetSolverStep? {
+        if !steps.isEmpty {
+            let next = steps.removeFirst()
+            return next
+        }
+
+        if let next = _generalCheckCoords.first {
+            _generalCheckCoords.remove(next)
+
+            return GeneralTileCheckSolverStep(column: next.column, row: next.row)
+        }
+
+        return nil
+    }
+
     private func _invalidateNeighborCaches(column: Int, row: Int) {
         let coord = Coordinates(column: column, row: row)
 
@@ -277,7 +286,6 @@ final class SolverInvocation {
         }
 
         _generalCheckCoords.insert(Coordinates(column: column, row: row))
-        enqueue(GeneralTileCheckSolverStep(column: column, row: row))
     }
 
     private func _generateGuessMoves() -> [GuessMove] {
