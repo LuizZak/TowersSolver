@@ -52,7 +52,7 @@ extension Tile {
     /// the connection exposed.
     ///
     /// - seealso: `Kind`
-    public enum Orientation: Int, CaseIterable, CustomStringConvertible, Sendable, BitwiseCopyable {
+    public enum Orientation: Int, Comparable, CaseIterable, CustomStringConvertible, Sendable, BitwiseCopyable {
         /// - For I piece: Vertical; connects top and bottom.
         /// - For L piece: Top and right sides connected; a letter 'L'.
         /// - For T piece: Left, top and right sides connected
@@ -84,6 +84,11 @@ extension Tile {
             case .south: return "south"
             case .west: return "west"
             }
+        }
+
+        @inlinable
+        public static func < (lhs: Self, rhs: Self) -> Bool {
+            lhs.rawValue < rhs.rawValue
         }
     }
 }

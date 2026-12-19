@@ -195,7 +195,7 @@ final class SolverInvocation {
         var guesses = _generateGuessMoves()
 
         while maxGuesses > 0, let next = guesses.popLast() {
-            let subSolver = makeSubSolver(grid: self.grid)
+            let subSolver = makeSubSolver()
             subSolver.lockOrientation(
                 column: next.column,
                 row: next.row,
@@ -242,7 +242,7 @@ final class SolverInvocation {
         return .guessesExhausted
     }
 
-    func makeSubSolver(grid: Grid) -> SolverInvocation {
+    func makeSubSolver() -> SolverInvocation {
         let solver = SolverInvocation(grid: grid, metadata: metadata, lockedNetwork: lockedNetwork)
         solver.maxGuesses = maxGuesses - 1
         solver.isValid = isValid
@@ -254,7 +254,7 @@ final class SolverInvocation {
     private func _propagateTileCheck(column: Int, row: Int) {
         _enqueueGeneralTileCheck(column: column, row: row)
 
-        for neighbor in grid.neighborUnblockedCoordinates(column: column, row: row) {
+        grid.withNeighborUnblockedCoordinatesAndPorts(column: column, row: row) { (neighbor, _) in
             _enqueueGeneralTileCheck(column: neighbor.column, row: neighbor.row)
         }
     }
@@ -296,7 +296,7 @@ final class SolverInvocation {
                         required.isSubset(of: Tile.portsForTile(kind: tile.kind, orientation: $0))
                     }
 
-                for orientation in metadata.possibleOrientations(column: column, row: row).intersection(reduced) {
+                for orientation in metadata.possibleOrientations(column: column, row: row).intersection(reduced).sorted() {
                     guesses.append((column: column, row: row, orientation: orientation))
                 }
             }
@@ -311,7 +311,7 @@ final class SolverInvocation {
 
         // Check surrounding tiles for guaranteed available ports and tiles that
         // are locked while facing towards the requested tile
-        for edgePort in EdgePort.allCases {
+        grid.withNeighborUnblockedCoordinatesAndPorts(column: column, row: row) { neighborCoordinates, edgePort in
             let neighborCoordinates = grid.columnRowByMoving(
                 column: column,
                 row: row,
@@ -326,7 +326,7 @@ final class SolverInvocation {
             let neighbor = grid[column: neighborCoordinates.column, row: neighborCoordinates.row]
             if neighbor.isLocked && neighbor.ports.contains(backEdgePort) {
                 ports.insert(edgePort)
-                continue
+                return
             }
             // Check guaranteed available back ports from available orientations
             let neighborOrientations = metadata.possibleOrientations(
@@ -342,9 +342,6 @@ final class SolverInvocation {
             }
         }
 
-        // Subtract barriers
-        ports.subtract(grid.barriersForTile(atColumn: column, row: row))
-
         metadata.setRequiredPorts(column: column, row: row, ports)
 
         return ports
@@ -357,7 +354,7 @@ final class SolverInvocation {
 
         // Check surrounding tiles for guaranteed unavailability and tiles that
         // are locked while facing away the requested tile
-        for edgePort in EdgePort.allCases {
+        grid.withNeighborUnblockedCoordinatesAndPorts(column: column, row: row) { neighborCoordinates, edgePort in
             let neighborCoordinates = grid.columnRowByMoving(
                 column: column,
                 row: row,
@@ -372,7 +369,7 @@ final class SolverInvocation {
             let neighbor = grid[column: neighborCoordinates.column, row: neighborCoordinates.row]
             if neighbor.isLocked && !neighbor.ports.contains(backEdgePort) {
                 unavailable.insert(edgePort)
-                continue
+                return
             }
             // Check guaranteed unavailable back ports from available orientations
             let neighborOrientations = metadata.possibleOrientations(
