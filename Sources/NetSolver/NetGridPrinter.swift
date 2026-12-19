@@ -38,6 +38,7 @@ public class NetGridPrinter: ConsolePrintBuffer {
 
                 printTile(
                     grid[column: x, row: y],
+                    in: grid,
                     x: x * cellWidth,
                     y: y * cellHeight,
                     width: cellWidth,
@@ -48,12 +49,40 @@ public class NetGridPrinter: ConsolePrintBuffer {
             }
         }
 
+        // Draw barriers
+        // Temporarily make grid wrapping so we only ever fetch explicit barriers
+        var grid = grid
+        grid.wrapping = true
+
+        for y in 0..<grid.rows {
+            for x in 0..<grid.columns {
+                let xBuffer = x * cellWidth
+                let yBuffer = y * cellHeight
+
+                // Draw surrounding barriers
+                if grid.hasBarrier(fromColumn: x, row: x, direction: .left) {
+                    putVerticalLine("|", color: .red, x: xBuffer, y: yBuffer + 1, h: cellHeight - 2)
+                }
+                if grid.hasBarrier(fromColumn: x, row: y, direction: .right) {
+                    putVerticalLine("|", color: .red, x: xBuffer + cellWidth, y: yBuffer + 1, h: cellHeight - 2)
+                }
+                if grid.hasBarrier(fromColumn: x, row: y, direction: .top) {
+                    putHorizontalLine("─", color: .red, x: xBuffer + 1, y: yBuffer, w: cellWidth - 2)
+                }
+                if grid.hasBarrier(fromColumn: x, row: y, direction: .bottom) {
+                    putHorizontalLine("─", color: .red, x: xBuffer + 1, y: yBuffer + cellHeight, w: cellWidth - 2)
+                }
+            }
+        }
+
         joinBoxLines()
+
         print()
     }
 
     private func printTile(
         _ tile: Tile,
+        in grid: Grid,
         x: Int,
         y: Int,
         width: Int,

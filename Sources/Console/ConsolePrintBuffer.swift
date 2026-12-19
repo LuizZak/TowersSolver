@@ -167,7 +167,7 @@ open class ConsolePrintBuffer {
         return buffer[offset].character
     }
 
-    private func getColor(_ x: Int, _ y: Int) -> ConsoleColor? {
+    func getColor(x: Int, y: Int) -> ConsoleColor? {
         let offset = coordToOffset(x, y)
 
         if offset >= buffer.count - 2 {
@@ -175,6 +175,16 @@ open class ConsolePrintBuffer {
         }
 
         return buffer[offset].color
+    }
+
+    func setColor(x: Int, y: Int, _ color: ConsoleColor?) {
+        let offset = coordToOffset(x, y)
+
+        if offset >= buffer.count - 2 {
+            return
+        }
+
+        buffer[offset].color = color
     }
 
     public func fillRect(
@@ -193,11 +203,11 @@ open class ConsolePrintBuffer {
     }
 
     public func putRect(x: Int, y: Int, w: Int, h: Int, color: ConsoleColor? = nil) {
-        putHorizontalLine("-", x: x, y: y, w: w)
-        putHorizontalLine("-", x: x, y: y + h, w: w)
+        putHorizontalLine("─", x: x, y: y, w: w)
+        putHorizontalLine("─", x: x, y: y + h, w: w)
 
-        putVerticalLine("|", x: x, y: y, h: h)
-        putVerticalLine("|", x: x + w, y: y, h: h)
+        putVerticalLine("│", x: x, y: y, h: h)
+        putVerticalLine("│", x: x + w, y: y, h: h)
     }
 
     public func putHorizontalLine(
@@ -207,6 +217,10 @@ open class ConsolePrintBuffer {
         y: Int,
         w: Int
     ) {
+        if w < 0 {
+            return
+        }
+
         for _x in x...x + w {
             put(char, color: color, x: _x, y: y)
         }
@@ -219,6 +233,10 @@ open class ConsolePrintBuffer {
         y: Int,
         h: Int
     ) {
+        if h < 0 {
+            return
+        }
+
         for _y in y...y + h {
             put(char, color: color, x: x, y: _y)
         }
@@ -338,34 +356,12 @@ open class ConsolePrintBuffer {
 
     /// Joins dashes and vertical bars into box drawing ASCII chars
     public func joinBoxLines() {
-        // Sides bitmap
-        struct Sides: Hashable, OptionSet {
-            var rawValue: Int
+        joinBoxLines(substitutions: defaultBoxLineSubstitutions())
+    }
 
-            static let left = Sides(rawValue: 1 << 0)
-            static let right = Sides(rawValue: 1 << 1)
-            static let top = Sides(rawValue: 1 << 2)
-            static let bottom = Sides(rawValue: 1 << 3)
-        }
-
-        let substitutions: [Sides: Character] = [
-            [.left]: "─",
-            [.right]: "─",
-            [.top]: "│",
-            [.bottom]: "│",
-            [.left, .right]: "─",
-            [.top, .bottom]: "│",
-            [.bottom, .right]: "╭",
-            [.top, .right]: "╰",
-            [.left, .bottom]: "╮",
-            [.left, .top]: "╯",
-            [.top, .right, .bottom]: "├",
-            [.top, .left, .bottom]: "┤",
-            [.left, .bottom, .right]: "┬",
-            [.left, .top, .right]: "┴",
-            [.left, .top, .right, .bottom]: "┼",
-        ]
-
+    /// Joins dashes and vertical bars into box drawing ASCII chars by applying
+    /// a given substitution map.
+    public func joinBoxLines(substitutions: [Sides: Character]) {
         let isGrid = Set(["-", "|"] + substitutions.values).contains
 
         for y in 0..<bufferHeight {
@@ -399,12 +395,35 @@ open class ConsolePrintBuffer {
                 }
 
                 if let str = substitutions[sides] {
-                    let currentColor = getColor(x, y)
+                    let currentColor = getColor(x: x, y: y)
 
                     putChar(str, color: currentColor, x: x, y: y)
                 }
             }
         }
+    }
+
+    /// Gets the default box line substitutions that can be fed to `joinBoxLines`.
+    public func defaultBoxLineSubstitutions() -> [Sides: Character] {
+        let substitutions: [Sides: Character] = [
+            [.left]: "─",
+            [.right]: "─",
+            [.top]: "│",
+            [.bottom]: "│",
+            [.left, .right]: "─",
+            [.top, .bottom]: "│",
+            [.bottom, .right]: "╭",
+            [.top, .right]: "╰",
+            [.left, .bottom]: "╮",
+            [.left, .top]: "╯",
+            [.top, .right, .bottom]: "├",
+            [.top, .left, .bottom]: "┤",
+            [.left, .bottom, .right]: "┬",
+            [.left, .top, .right]: "┴",
+            [.left, .top, .right, .bottom]: "┼",
+        ]
+
+        return substitutions
     }
 
     private struct ConsoleCharacter {
@@ -428,5 +447,19 @@ open class ConsolePrintBuffer {
 
             return String(character)
         }
+    }
+
+    // Sides bitmap
+    public struct Sides: Hashable, OptionSet, Sendable {
+        public var rawValue: Int
+
+        public init(rawValue: Int) {
+            self.rawValue = rawValue
+        }
+
+        public static let left = Sides(rawValue: 1 << 0)
+        public static let right = Sides(rawValue: 1 << 1)
+        public static let top = Sides(rawValue: 1 << 2)
+        public static let bottom = Sides(rawValue: 1 << 3)
     }
 }

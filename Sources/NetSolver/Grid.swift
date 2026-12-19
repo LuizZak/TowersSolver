@@ -5,6 +5,9 @@ public struct Grid: GridType, Equatable, Sendable {
     /// Matrix of tiles, stored as [columns][rows]
     internal(set) public var tiles: [[Tile]] = []
 
+    /// Map of barriers on the grid, based on coordinates.
+    internal(set) public var barriers: [Coordinates: Barriers] = [:]
+
     /// Whether the grid wraps around so tiles can connect with tiles on the
     /// opposite end of the grid.
     internal(set) public var wrapping: Bool
@@ -24,8 +27,39 @@ public struct Grid: GridType, Equatable, Sendable {
         get {
             return self[column: coordinates.column][coordinates.row]
         }
-        set(newValue) {
+        set {
             self[column: coordinates.column][coordinates.row] = newValue
+        }
+    }
+
+    public subscript(barriers column: Int, row: Int) -> Barriers {
+        get {
+            self[barriers: Coordinates(column: column, row: row)]
+        }
+        set {
+            self[barriers: Coordinates(column: column, row: row)] = newValue
+        }
+    }
+
+    public subscript(barriers coord: (Int, Int)) -> Barriers {
+        get {
+            self[barriers: Coordinates(coord)]
+        }
+        set {
+            self[barriers: Coordinates(coord)] = newValue
+        }
+    }
+
+    public subscript(barriers coordinates: Coordinates) -> Barriers {
+        get {
+            barriers[coordinates] ?? .none
+        }
+        set {
+            if newValue == .none {
+                barriers.removeValue(forKey: coordinates)
+            } else {
+                barriers[coordinates] = newValue
+            }
         }
     }
 
@@ -287,21 +321,17 @@ public struct Grid: GridType, Equatable, Sendable {
     public func barriersForTile(atColumn column: Int, row: Int) -> Set<EdgePort> {
         var result: Set<EdgePort> = []
 
-        // Report barriers for tiles that are surrounding the edges of the grid
-        // if this grid is non-wrapping
-        if !wrapping {
-            if column == 0 {
-                result.insert(.left)
-            }
-            if row == 0 {
-                result.insert(.top)
-            }
-            if column == columns - 1 {
-                result.insert(.right)
-            }
-            if row == rows - 1 {
-                result.insert(.bottom)
-            }
+        if hasBarrier(fromColumn: column, row: row, direction: .top) {
+            result.insert(.top)
+        }
+        if hasBarrier(fromColumn: column, row: row, direction: .right) {
+            result.insert(.right)
+        }
+        if hasBarrier(fromColumn: column, row: row, direction: .bottom) {
+            result.insert(.bottom)
+        }
+        if hasBarrier(fromColumn: column, row: row, direction: .left) {
+            result.insert(.left)
         }
 
         return result
@@ -312,27 +342,35 @@ public struct Grid: GridType, Equatable, Sendable {
     public func hasBarrier(fromColumn column: Int, row: Int, direction: EdgePort) -> Bool {
         switch direction {
         case .top:
-            if row <= 0 {
-                return !wrapping
+            if row <= 0 && !wrapping {
+                return true
             }
+
+            let opposite = columnRowByMoving(column: column, row: row, direction: direction)
+            return self[barriers: opposite].contains(.bottom)
 
         case .left:
-            if column <= 0 {
-                return !wrapping
+            if column <= 0 && !wrapping {
+                return true
             }
+
+            let opposite = columnRowByMoving(column: column, row: row, direction: direction)
+            return self[barriers: opposite].contains(.right)
 
         case .bottom:
-            if row >= rows - 1 {
-                return !wrapping
+            if row >= rows - 1 && !wrapping {
+                return true
             }
+
+            return self[barriers: column, row].contains(.bottom)
 
         case .right:
-            if column >= columns - 1 {
-                return !wrapping
+            if column >= columns - 1 && !wrapping {
+                return true
             }
-        }
 
-        return false
+            return self[barriers: column, row].contains(.right)
+        }
     }
 
     /// Returns the edge port that connects the first tile to the second.
@@ -397,5 +435,38 @@ public struct Grid: GridType, Equatable, Sendable {
         }
 
         return nil
+    }
+
+    /// Represents a set of barriers surrounding a tile's right and/or bottom side.
+    public struct Barriers: OptionSet, Sendable {
+        public var rawValue: Int
+
+        /// Returns the value represented by this Barriers set as an EdgePort
+        /// set.
+        public var asEdgePorts: Set<EdgePort> {
+            var result: Set<EdgePort> = []
+
+            if contains(.right) {
+                result.insert(.right)
+            }
+            if contains(.bottom) {
+                result.insert(.bottom)
+            }
+
+            return result
+        }
+
+        public init(rawValue: Int) {
+            self.rawValue = rawValue
+        }
+
+        /// No barriers.
+        public static let none: Barriers = Barriers(rawValue: 0)
+
+        /// A barrier on a tile's right side.
+        public static let right: Barriers = Barriers(rawValue: 1)
+
+        /// A barrier on a tile's bottom side.
+        public static let bottom: Barriers = Barriers(rawValue: 2)
     }
 }

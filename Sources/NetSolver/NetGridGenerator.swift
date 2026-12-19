@@ -1,4 +1,5 @@
 import Commons
+import Geometry
 import MiniLexer
 
 /// Generator for Net game grids.
@@ -59,31 +60,18 @@ public class NetGridGenerator {
 
                 // Barriers
                 while !lexer.isEof(), try lexer.peek() == "h" || lexer.peek() == "v" {
-                    // TODO: Add support for barriers
-                    // Since we don't support barriers yet, just skip the
-                    // character, for now.
+                    switch try lexer.peek() {
+                    case "h":
+                        grid[barriers: Coordinates(column: x, row: y)].insert(.bottom)
+
+                    case "v":
+                        grid[barriers: Coordinates(column: x, row: y)].insert(.right)
+
+                    default:
+                        break
+                    }
+
                     try lexer.advance()
-
-                    // Original barrier decoding code from Simon Tatham's
-                    // Puzzle Collection's net.c source code, here for reference
-                    // for decoding barriers later
-                    /*
-                     while (*desc == 'h' || *desc == 'v') {
-                         int x2, y2, d1, d2;
-                         if (*desc == 'v')
-                             d1 = R;
-                         else
-                             d1 = D;
-
-                         OFFSET(x2, y2, x, y, d1, state);
-                         d2 = F(d1);
-
-                         barrier(state, x, y) |= d1;
-                         barrier(state, x2, y2) |= d2;
-
-                         desc++;
-                     }
-                     */
                 }
 
                 if let tile = NetGridGenerator.tileFromEncoded(charInt) {

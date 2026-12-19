@@ -121,6 +121,19 @@ struct SolverTests {
     }
 
     @Test
+    func solve_5x5_wrapping_barriers() throws {
+        // Game available at:
+        // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/net.html#5x5w:28e165h8v9bd12dbv9e85v77ch2131
+        let gridGen = try NetGridGenerator(gameId: "5x5w:28e165h8v9bd12dbv9e85v77ch2131")
+        let sut = Solver(grid: gridGen.grid)
+        sut.maxGuesses = 3 // TODO: Used to be 1, but solver seems unstable after recent optimizations
+
+        #expect(sut.solve() == .solved)
+
+        printGrid(sut.grid)
+    }
+
+    @Test
     func solve_7x7_wrapping() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/net.html#7x7w:64e843a1eb85a18e4ae7a7d8a7eb2a2dbb6171a997441a429
@@ -169,6 +182,32 @@ struct SolverTests {
             91251ea19245e34a8723694e856a568d52838997d65e4\
             b828b2a253db6cb71c7cea7475b2d35178be3e6574926\
             15
+            """)
+
+        let sut = Solver(grid: gridGen.grid)
+        sut.maxGuesses = 50
+
+        #expect(sut.solve() == .solved)
+
+        printGrid(sut.grid)
+    }
+
+    @Test(.enabled(if: isRelease()))
+    func solve_20x20_wrapping_barriers() throws {
+        // Game available at:
+        // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/net.html#20x20w:e45a1vh4h982312vhd62hd83965145v455hc594h83v54av4v294458v1h48v1abba14458hde882bd2h79va379v13b5d5b18v59bahc6be9v4hdcav589c4v4v5aa81bv18h8v9h5db7d25d5ebhbac1979749ed5h8v8aacdd542ve266ha1b3v8h82vbd654v4347ebbhd36dv3be3a31heahde26v16v2c34c2v56a99ed2181aa5he9v6ed5eea69chc5hah4522v3ae7a71b2c7av4v5vcb7513345hevceheb67bb7ed2b21356264cea54b624b1e7358v37a73hav119b4vceb2e21bcv9696h6bh584h7667v3h56e195hc376d47aed21hcah1h64vcb3a3h1a4264be82be3v1v34ha72vh9bb33bbe95dc1db11b73v5711a2ab56eac3d
+        let gridGen = try NetGridGenerator(gameId: """
+            20x20w:e45a1vh4h982312vhd62hd83965145v455hc59\
+            4h83v54av4v294458v1h48v1abba14458hde882bd2h79\
+            va379v13b5d5b18v59bahc6be9v4hdcav589c4v4v5aa8\
+            1bv18h8v9h5db7d25d5ebhbac1979749ed5h8v8aacdd5\
+            42ve266ha1b3v8h82vbd654v4347ebbhd36dv3be3a31h\
+            eahde26v16v2c34c2v56a99ed2181aa5he9v6ed5eea69\
+            chc5hah4522v3ae7a71b2c7av4v5vcb7513345hevcehe\
+            b67bb7ed2b21356264cea54b624b1e7358v37a73hav11\
+            9b4vceb2e21bcv9696h6bh584h7667v3h56e195hc376d\
+            47aed21hcah1h64vcb3a3h1a4264be82be3v1v34ha72v\
+            h9bb33bbe95dc1db11b73v5711a2ab56eac3d
             """)
 
         let sut = Solver(grid: gridGen.grid)

@@ -1,4 +1,5 @@
 import Testing
+import Geometry
 
 @testable import NetSolver
 
@@ -420,6 +421,76 @@ extension NetGridGeneratorTests {
         )
     }
 
+    @Test
+    func initWithGameId_wrapping_barriers() throws {
+        let sut = try NetGridGenerator(gameId: "5x5w:28e165h8v9bd12dbv9e85v77ch2131")
+        let expectedBarriers: [Coordinates: Grid.Barriers] = [
+            Coordinates(column: 0, row: 1): .bottom,
+            Coordinates(column: 1, row: 1): .right,
+            Coordinates(column: 3, row: 2): .right,
+            Coordinates(column: 2, row: 3): .right,
+            Coordinates(column: 0, row: 4): .bottom,
+        ]
+
+        let result = sut.grid
+
+        let controller = NetGridController(grid: sut.grid)
+        #expect(
+            result.barriers == expectedBarriers,
+            """
+            \(result.barriers.formatted())
+            !=
+            \(expectedBarriers.formatted())
+            """
+        )
+        #expect(result.wrapping)
+        // Row 0
+        #expect(
+            controller.tileOrientations(forRow: 0) ==
+            [.north, .south, .west, .east, .west]
+        )
+        #expect(
+            controller.tileKinds(forRow: 0) ==
+            [.endPoint, .endPoint, .T, .endPoint, .L]
+        )
+        // Row 1
+        #expect(
+            controller.tileOrientations(forRow: 1) ==
+            [.east, .south, .east, .east, .south]
+        )
+        #expect(
+            controller.tileKinds(forRow: 1) ==
+            [.I, .endPoint, .L, .T, .T]
+        )
+        // Row 2
+        #expect(
+            controller.tileOrientations(forRow: 2) ==
+            [.east, .north, .south, .east, .east]
+        )
+        #expect(
+            controller.tileKinds(forRow: 2) ==
+            [.endPoint, .endPoint, .T, .T, .L]
+        )
+        // Row 3
+        #expect(
+            controller.tileOrientations(forRow: 3) ==
+            [.west, .south, .east, .north, .north]
+        )
+        #expect(
+            controller.tileKinds(forRow: 3) ==
+            [.T, .endPoint, .I, .T, .T]
+        )
+        // Row 4
+        #expect(
+            controller.tileOrientations(forRow: 4) ==
+            [.south, .north, .east, .north, .east]
+        )
+        #expect(
+            controller.tileKinds(forRow: 4) ==
+            [.L, .endPoint, .endPoint, .L, .endPoint]
+        )
+    }
+
     // TODO: Add support for barriers
     @Test
     func initWithGameId_skipsBarriers() throws {
@@ -474,5 +545,59 @@ extension NetGridGeneratorTests {
             controller.tileKinds(forRow: 4) ==
             [.endPoint, .L, .endPoint, .T, .L]
         )
+    }
+}
+
+// MARK: - Test internals
+
+private extension Dictionary where Key == Coordinates, Value == Grid.Barriers {
+    func formatted() -> String {
+        let keyPairs = sorted(by: {
+            if $0.key.row < $1.key.row {
+                return true
+            }
+
+            if $0.key.row == $1.key.row {
+                return $0.key.column < $1.key.column
+            }
+
+            return false
+        })
+
+        var result = ""
+
+        result += "[\n"
+
+        for keyPair in keyPairs {
+            result += "  \(keyPair.key.description): \(keyPair.value.description)\n"
+        }
+
+        result += "]"
+
+        return result
+    }
+}
+
+extension Coordinates {
+    var description: String {
+        "Coordinates(column: \(column), row: \(row))"
+    }
+}
+
+extension Grid.Barriers {
+    var description: String {
+        switch (contains(.right), contains(.bottom)) {
+        case (true, true):
+            return "[.right, .bottom]"
+
+        case (false, true):
+            return ".bottom"
+
+        case (true, false):
+            return ".right"
+
+        case (false, false):
+            return ".none"
+        }
     }
 }
