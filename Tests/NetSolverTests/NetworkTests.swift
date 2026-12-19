@@ -317,8 +317,27 @@ struct NetworkTests {
     }
 
     @Test
-    func openPorts_twoTile() {
+    func openPorts_twoTile_nonWrappingGrid() {
         let grid = TestGridBuilder(columns: 3, rows: 3)
+            .setTile(1, 1, kind: .L, orientation: .north)
+            .setTile(2, 1, kind: .I, orientation: .west)
+            .build()
+        let sut = Network.fromCoordinates(onGrid: grid, [(1, 1), (2, 1)])
+
+        let result = sut.openPorts(onGrid: grid)
+
+        #expect(
+            result ==
+            [
+                .init(column: 1, row: 1, ports: [.top]),
+            ]
+        )
+    }
+
+    @Test
+    func openPorts_twoTile_wrappingGrid() {
+        let grid = TestGridBuilder(columns: 3, rows: 3)
+            .setWrapping(true)
             .setTile(1, 1, kind: .L, orientation: .north)
             .setTile(2, 1, kind: .I, orientation: .west)
             .build()
@@ -371,9 +390,8 @@ struct NetworkTests {
         #expect(
             result ==
             [
-                .init(column: 0, row: 1, ports: [.left, .bottom]),
+                .init(column: 0, row: 1, ports: [.bottom]),
                 .init(column: 1, row: 1, ports: [.top]),
-                .init(column: 2, row: 1, ports: [.right]),
             ]
         )
     }

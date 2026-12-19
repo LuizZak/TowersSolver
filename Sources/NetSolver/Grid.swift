@@ -177,6 +177,54 @@ public struct Grid: GridType, Equatable, Sendable {
         return result
     }
 
+    /// Returns a list of the four tile coordinates surrounding a tile at a given
+    /// column/row, along with the edge port that connects to them from the
+    /// input coordinate.
+    ///
+    /// Coordinates are filtered based on barriers surrounding the input tile
+    /// coordinate.
+    @inlinable
+    public func neighborUnblockedCoordinatesAndPorts(column: Int, row: Int) -> [(Coordinates, EdgePort)] {
+        var result: [(Coordinates, EdgePort)] = []
+
+        if let top = unblockedColumnRowByMoving(column: column, row: row, direction: .top) {
+            result.append((Coordinates(top), .top))
+        }
+        if let right = unblockedColumnRowByMoving(column: column, row: row, direction: .right) {
+            result.append((Coordinates(right), .right))
+        }
+        if let bottom = unblockedColumnRowByMoving(column: column, row: row, direction: .bottom) {
+            result.append((Coordinates(bottom), .bottom))
+        }
+        if let left = unblockedColumnRowByMoving(column: column, row: row, direction: .left) {
+            result.append((Coordinates(left), .left))
+        }
+
+        return result
+    }
+
+    /// Invokes a given closure for the four tile coordinates surrounding a tile
+    /// at a given column/row, also passing along the edge port that connects to
+    /// them from the input coordinate.
+    ///
+    /// Coordinates are filtered based on barriers surrounding the input tile
+    /// coordinate.
+    @inlinable
+    public func withNeighborUnblockedCoordinatesAndPorts(column: Int, row: Int, _ closure: (Coordinates, EdgePort) -> Void) {
+        if let top = unblockedColumnRowByMoving(column: column, row: row, direction: .top) {
+            closure(Coordinates(top), .top)
+        }
+        if let right = unblockedColumnRowByMoving(column: column, row: row, direction: .right) {
+            closure(Coordinates(right), .right)
+        }
+        if let bottom = unblockedColumnRowByMoving(column: column, row: row, direction: .bottom) {
+            closure(Coordinates(bottom), .bottom)
+        }
+        if let left = unblockedColumnRowByMoving(column: column, row: row, direction: .left) {
+            closure(Coordinates(left), .left)
+        }
+    }
+
     /// Returns the column/row that results from moving from a given column/row
     /// at a specified edge port.
     ///

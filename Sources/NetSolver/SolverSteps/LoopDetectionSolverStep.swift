@@ -1,8 +1,11 @@
 /// Solver step that checks for potential loops that can be formed by joining
-/// ends of bifurcated locked networks with surrounding unlocked tiles
+/// ends of bifurcated locked networks with surrounding unlocked tiles.
+///
+/// The loop detection works by analyzing two unlocked neighboring tiles and
+/// discarding potential orientations that connect them.
 struct LoopDetectionSolverStep: NetSolverStep, Sendable {
     func apply(on grid: Grid, delegate: NetSolverDelegate) -> [GridAction] {
-        let networks = delegate.lockedTileNetworks()
+        let networks = delegate.lockedNetworkGroup().networks
 
         var actions: [GridAction] = []
 
@@ -81,7 +84,6 @@ struct LoopDetectionSolverStep: NetSolverStep, Sendable {
         onGrid grid: Grid,
         delegate: NetSolverDelegate
     ) -> [GridAction] {
-
         let gridTile1 = grid[tile1.gridCoordinates]
         let gridTile2 = grid[tile2.gridCoordinates]
 

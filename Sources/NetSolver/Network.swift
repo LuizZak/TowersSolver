@@ -198,19 +198,8 @@ struct Network: Equatable, Sendable {
         for (coordinates, tilePorts) in tileMap {
             var ports: Set<EdgePort> = []
 
-            let barriers = grid.barriersForTile(atColumn: coordinates.column, row: coordinates.row)
-
-            ports.formUnion(barriers.intersection(tilePorts))
-
-            for port in tilePorts where !barriers.contains(port) {
-                let coord =
-                    grid.columnRowByMoving(
-                        column: coordinates.column,
-                        row: coordinates.row,
-                        direction: port
-                    )
-
-                if !hasTile(forColumn: coord.column, row: coord.row) {
+            for (coords, port) in grid.neighborUnblockedCoordinatesAndPorts(column: coordinates.column, row: coordinates.row) {
+                if tilePorts.contains(port) && !hasTile(forColumn: coords.column, row: coords.row) {
                     ports.insert(port)
                 }
             }

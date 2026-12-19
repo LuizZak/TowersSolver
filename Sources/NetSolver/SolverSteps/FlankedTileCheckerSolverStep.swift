@@ -18,7 +18,7 @@
 /// include an exit port at the top, as both of those cases would result in short
 /// fully closed networks that are invalid.
 ///
-/// This solver step also deals with I tiles flanked by three tiles by locking
+/// This solver step also deals with 'I' tiles flanked by three tiles by locking
 /// them according to which side avoids connecting the two adjacent end points
 /// directly.
 ///                ...
@@ -32,19 +32,6 @@
 ///     │   │   │       │       │
 ///    ─┼───┴───┼───────┼───────┼─
 ///                ...
-///
-/// Also handled are cases where a corner piece is flanked by two end points:
-///                ...
-///    ─┼───┼───┼───────┼─
-///     │   │   │       │
-///     │   │   │   ■   │
-///     │   │   │   │   │
-/// ...─┼───┴───┼───┼───┼─ ...
-///     │       │   │ * │
-///     ├───■   ├───╯   │
-///     │       │       │
-///    ─┼───────┼───────┼─
-///        ...
 struct FlankedTileCheckerSolverStep: NetSolverStep, Sendable {
     func apply(on grid: Grid, delegate: NetSolverDelegate) -> [GridAction] {
         var actions: [GridAction] = []

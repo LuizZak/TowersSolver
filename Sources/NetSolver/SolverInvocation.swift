@@ -101,6 +101,7 @@ final class SolverInvocation {
         }
 
         for coord in changedTiles {
+            _propagateTileCheck(column: coord.column, row: coord.row)
             _invalidateNeighborCaches(column: coord.column, row: coord.row)
         }
     }
@@ -123,8 +124,6 @@ final class SolverInvocation {
         if !lockedNetwork.isValid {
             markIsInvalid()
         }
-
-        propagateTileCheck(column: column, row: row)
     }
 
     func performGridAction(_ action: GridAction) -> Coordinates? {
@@ -184,8 +183,6 @@ final class SolverInvocation {
                 markIsInvalid()
             }
 
-            propagateTileCheck(column: column, row: row)
-
             return Coordinates(column: column, row: row)
         }
     }
@@ -195,7 +192,7 @@ final class SolverInvocation {
             return .guessesExhausted
         }
 
-        var guesses = generateGuessMoves()
+        var guesses = _generateGuessMoves()
 
         while maxGuesses > 0, let next = guesses.popLast() {
             let subSolver = makeSubSolver(grid: self.grid)
@@ -204,6 +201,7 @@ final class SolverInvocation {
                 row: next.row,
                 orientation: next.orientation
             )
+            subSolver._propagateTileCheck(column: next.column, row: next.row)
             subSolver._invalidateNeighborCaches(column: next.column, row: next.row)
 
             maxGuesses -= 1
@@ -212,6 +210,8 @@ final class SolverInvocation {
             switch result.state {
             case .solved:
                 self.grid = result.grid
+                self.metadata = subSolver.metadata
+                self.lockedNetwork = subSolver.lockedNetwork
                 return .gridSolved(result.grid)
 
             case .invalid, .unsolvable:
@@ -222,11 +222,17 @@ final class SolverInvocation {
                         [next.orientation]
                     )
                 )
-                if let coord {
-                    _invalidateNeighborCaches(column: coord.column, row: coord.row)
+                if !isValid {
+                    return .gridInvalid
                 }
 
-                return .gridChanged
+                if let coord {
+                    _propagateTileCheck(column: next.column, row: next.row)
+                    _invalidateNeighborCaches(column: coord.column, row: coord.row)
+                    return .gridChanged
+                }
+
+                return .gridUnchanged
 
             case .unsolved:
                 continue
@@ -245,25 +251,23 @@ final class SolverInvocation {
         return solver
     }
 
-    private func propagateTileCheck(column: Int, row: Int) {
-        enqueueGeneralTileCheck(column: column, row: row)
+    private func _propagateTileCheck(column: Int, row: Int) {
+        _enqueueGeneralTileCheck(column: column, row: row)
 
-        for port in EdgePort.allCases {
-            let neighbor = grid.columnRowByMoving(column: column, row: row, direction: port)
-
-            enqueueGeneralTileCheck(column: neighbor.column, row: neighbor.row)
+        for neighbor in grid.neighborUnblockedCoordinates(column: column, row: row) {
+            _enqueueGeneralTileCheck(column: neighbor.column, row: neighbor.row)
         }
     }
 
-    private func hasEnqueuedGeneralTileCheck(column: Int, row: Int) -> Bool {
+    private func _hasEnqueuedGeneralTileCheck(column: Int, row: Int) -> Bool {
         _generalCheckCoords.contains(Coordinates(column: column, row: row))
     }
 
-    private func enqueueGeneralTileCheck(column: Int, row: Int) {
+    private func _enqueueGeneralTileCheck(column: Int, row: Int) {
         guard !grid[column: column, row: row].isLocked else {
             return
         }
-        guard !hasEnqueuedGeneralTileCheck(column: column, row: row) else {
+        guard !_hasEnqueuedGeneralTileCheck(column: column, row: row) else {
             return
         }
 
@@ -271,7 +275,7 @@ final class SolverInvocation {
         enqueue(GeneralTileCheckSolverStep(column: column, row: row))
     }
 
-    private func generateGuessMoves() -> [GuessMove] {
+    private func _generateGuessMoves() -> [GuessMove] {
         var guesses: [GuessMove] = []
 
         for row in 0..<grid.rows {
@@ -394,6 +398,8 @@ final class SolverInvocation {
     enum GuessMovesResult: Sendable {
         case gridSolved(Grid)
         case gridChanged
+        case gridInvalid
+        case gridUnchanged
         case guessesExhausted
     }
 }

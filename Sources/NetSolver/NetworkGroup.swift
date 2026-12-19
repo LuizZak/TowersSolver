@@ -1,3 +1,5 @@
+import Geometry
+
 /// A grouping of multiple disconnected networks.
 ///
 /// Changes to the network group can be made to merge the sub networks.
@@ -27,15 +29,15 @@ struct NetworkGroup: Equatable, Sendable {
                     return
                 }
 
+                // Locking tile is pointing to a tile that does not have a matching
+                // open port
                 if !otherTile.hasOpenPort(outPort.opposite) {
                     isValid = false
+                } else if adjacent.contains(i) {
+                    // Loop found!
+                    isValid = false
                 } else {
-                    if adjacent.contains(i) {
-                        // Loop found!
-                        isValid = false
-                    } else {
-                        adjacent.append(i)
-                    }
+                    adjacent.append(i)
                 }
             }
         }
@@ -62,6 +64,75 @@ struct NetworkGroup: Equatable, Sendable {
                 networks.remove(at: networkIndex)
             }
         }
+    }
+
+    /// Returns the index of the network that contains a given tile in this
+    /// network group.
+    ///
+    /// Returns `nil` in case no network contains the given coordinates.
+    func networkIndex(at coordinate: Coordinates) -> Int? {
+        for (i, network) in networks.enumerated() {
+            if network.hasTile(forColumn: coordinate.column, row: coordinate.row) {
+                return i
+            }
+        }
+
+        return nil
+    }
+
+    /// Returns the indices of networks that have an open port pointing to a given
+    /// tile coordinates.
+    ///
+    /// The same index may appear multiple times, which may either indicate that
+    /// the tile is locked and belongs to a single network, or indicates that
+    /// the tile is unlocked and the grid has a loop.
+    func openPortNetworksSurrounding(column: Int, row: Int, onGrid grid: Grid) -> [Int] {
+        var result: [Int] = []
+
+        for (i, network) in networks.enumerated() {
+            grid.withNeighborUnblockedCoordinatesAndPorts(column: column, row: row) { neighbor, port in
+                if let tile = network.tile(forColumn: neighbor.column, row: neighbor.row) {
+                    if tile.ports.contains(port.opposite) {
+                        result.append(i)
+                    }
+                }
+            }
+        }
+
+        return result
+    }
+
+    /// Returns whether a tile at a given column and row has a loop surrounding
+    /// it, if it were to be locked.
+    ///
+    /// If the tile at that coordinate is unlocked, `false` is returned, instead.
+    func hasLoopsSurrounding(column: Int, row: Int, onGrid grid: Grid) -> Bool {
+        guard !grid[column: column, row: row].isLocked else {
+            return false
+        }
+
+        for network in networks {
+            var hasSeen = false
+            var hasLoop = false
+
+            grid.withNeighborUnblockedCoordinatesAndPorts(column: column, row: row) { neighbor, port in
+                if let tile = network.tile(forColumn: neighbor.column, row: neighbor.row) {
+                    if tile.ports.contains(port.opposite) {
+                        if hasSeen {
+                            hasLoop = true
+                        }
+
+                        hasSeen = true
+                    }
+                }
+            }
+
+            if hasLoop {
+                return true
+            }
+        }
+
+        return false
     }
 
     /// Returns whether this network group represents an invalid network of locked

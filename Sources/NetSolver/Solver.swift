@@ -19,56 +19,59 @@ public final class Solver: GameSolverType {
 
         enqueueInitialSteps(on: solverInvocation)
 
-        return performSolverCycles(solverInvocation)
+        let result = performSolverCycles(solverInvocation)
+        state = result
+
+        return result
     }
 
-    /// Performs solver cycles for a given solver, returning a boolean indicating
-    /// whether or not the grid has been solved.
+    /// Performs solver cycles for a given solver, including any guesses, and
+    /// returns a resulting solver state.
     func performSolverCycles(_ solver: SolverInvocation) -> SolverState {
-        let result = solver.apply()
-        grid = result.grid
+        while true {
+            let result = solver.apply()
+            grid = result.grid
 
-        switch result.state {
-        case .unsolved:
-            return performLoopDetectionSolverStep(solver)
+            switch result.state {
+            case .unsolved:
+                let preGrid = solver.grid
 
-        case .solved, .invalid, .unsolvable:
-            return result.state
-        }
-    }
+                let step = LoopDetectionSolverStep()
 
-    /// Performs loop detection solving step and returns a boolean indicating
-    /// whether the function made changes to the solver's grid.
-    func performLoopDetectionSolverStep(_ solver: SolverInvocation) -> SolverState {
-        let preGrid = solver.grid
+                solver.enqueue(step)
+                let result = solver.apply()
 
-        let step = LoopDetectionSolverStep()
+                switch result.state {
+                case .solved:
+                    self.grid = result.grid
+                    return .solved
 
-        solver.enqueue(step)
-        let result = solver.apply()
+                default:
+                    break
+                }
 
-        switch result.state {
-        case .solved:
-            self.grid = result.grid
-            return .solved
-        default:
-            break
-        }
+                if preGrid != solver.grid {
+                    continue
+                }
 
-        if preGrid != solver.grid {
-            return performSolverCycles(solver)
-        }
+                switch solver.performGuessMoves() {
+                case .gridSolved(let grid):
+                    self.grid = grid
+                    return .solved
 
-        switch solver.performGuessMoves() {
-        case .gridSolved(let grid):
-            self.grid = grid
-            return .solved
+                case .gridChanged:
+                    continue
 
-        case .gridChanged:
-            return performSolverCycles(solver)
+                case .gridInvalid:
+                    return .invalid
 
-        case .guessesExhausted:
-            return .unsolved
+                case .guessesExhausted, .gridUnchanged:
+                    return .unsolved
+                }
+
+            case .solved, .invalid, .unsolvable:
+                return result.state
+            }
         }
     }
 
