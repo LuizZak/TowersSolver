@@ -48,11 +48,9 @@ final class SolverInvocation {
         metadata.setRequiredPorts(column: coord.column, row: coord.row, nil)
         metadata.setUnavailablePorts(column: coord.column, row: coord.row, nil)
 
-        if let orthogonal = grid.tilesOrthogonallyAdjacentTo(coord)?.coordinates {
-            for coord in orthogonal {
-                metadata.setRequiredPorts(column: coord.column, row: coord.row, nil)
-                metadata.setUnavailablePorts(column: coord.column, row: coord.row, nil)
-            }
+        for neighbor in grid.neighborUnblockedCoordinates(column: column, row: row) {
+            metadata.setRequiredPorts(column: neighbor.column, row: neighbor.row, nil)
+            metadata.setUnavailablePorts(column: neighbor.column, row: neighbor.row, nil)
         }
     }
 

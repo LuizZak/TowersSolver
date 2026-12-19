@@ -47,13 +47,13 @@ struct SolverInvocationTests {
     }
 
     @Test
-    func possibleOrientationsForTile_startWithAllOrientations() {
+    func possibleOrientationsForTile_startWithFilteredOrientations() {
         let grid = Grid(columns: 1, rows: 1)
         let sut = SolverInvocation(grid: grid)
 
         #expect(
             sut.possibleOrientationsForTile(atColumn: 0, row: 0) ==
-            Set(Tile.Orientation.allCases)
+            [.north, .east]
         )
     }
 

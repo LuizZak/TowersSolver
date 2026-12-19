@@ -152,6 +152,31 @@ public struct Grid: GridType, Equatable, Sendable {
         ]
     }
 
+    /// Returns a list of the four tile coordinates surrounding a tile at a given
+    /// column/row.
+    ///
+    /// Coordinates are filtered based on barriers surrounding the input tile
+    /// coordinate.
+    @inlinable
+    public func neighborUnblockedCoordinates(column: Int, row: Int) -> [Coordinates] {
+        var result: [Coordinates] = []
+
+        if let top = unblockedColumnRowByMoving(column: column, row: row, direction: .top) {
+            result.append(Coordinates(top))
+        }
+        if let right = unblockedColumnRowByMoving(column: column, row: row, direction: .right) {
+            result.append(Coordinates(right))
+        }
+        if let bottom = unblockedColumnRowByMoving(column: column, row: row, direction: .bottom) {
+            result.append(Coordinates(bottom))
+        }
+        if let left = unblockedColumnRowByMoving(column: column, row: row, direction: .left) {
+            result.append(Coordinates(left))
+        }
+
+        return result
+    }
+
     /// Returns the column/row that results from moving from a given column/row
     /// at a specified edge port.
     ///
