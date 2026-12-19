@@ -69,6 +69,13 @@ struct GeneralTileCheckSolverStep: NetSolverStep, Sendable {
                 return .markUnavailableIngoing(column: col, row: row, [$0.opposite])
             }
 
+            let remaining = possible.subtracting(reversedRemaining)
+            if remaining.count == 1, let first = remaining.first {
+                return [
+                    .lockOrientation(column: column, row: row, orientation: first)
+                ] + actionsForNeighboringTiles
+            }
+
             return [
                 .markImpossibleOrientations(column: column, row: row, reversedRemaining)
             ] + actionsForNeighboringTiles

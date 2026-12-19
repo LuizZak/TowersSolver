@@ -59,7 +59,7 @@ class GeneralTileCheckSolverStepTests: BaseSolverStepTestClass {
         #expect(
             result ==
             [
-                .markImpossibleOrientations(column: 0, row: 0, [.west, .east, .south])
+                .lockOrientation(column: 0, row: 0, orientation: .north),
             ]
         )
     }
@@ -80,7 +80,7 @@ class GeneralTileCheckSolverStepTests: BaseSolverStepTestClass {
         #expect(
             result ==
             [
-                .markAsInvalid
+                .markAsInvalid,
             ]
         )
     }
@@ -145,7 +145,7 @@ class GeneralTileCheckSolverStepTests: BaseSolverStepTestClass {
 
         let result = sut.apply(on: grid, delegate: mockDelegate)
 
-        #expect(result.contains(.markImpossibleOrientations(column: 1, row: 1, [.north])))
+        #expect(result.contains(.lockOrientation(column: 1, row: 1, orientation: .east)))
     }
 
     @Test
@@ -194,7 +194,7 @@ class GeneralTileCheckSolverStepTests: BaseSolverStepTestClass {
         #expect(
             result ==
             [
-                .markImpossibleOrientations(column: 0, row: 1, [.north, .east])
+                .markImpossibleOrientations(column: 0, row: 1, [.north, .east]),
             ]
         )
     }
@@ -227,7 +227,7 @@ class GeneralTileCheckSolverStepTests: BaseSolverStepTestClass {
         #expect(
             result ==
             [
-                .markImpossibleOrientations(column: 1, row: 1, [.south, .west, .east])
+                .lockOrientation(column: 1, row: 1, orientation: .north),
             ]
         )
     }
