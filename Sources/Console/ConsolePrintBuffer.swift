@@ -366,7 +366,7 @@ open class ConsolePrintBuffer {
             [.left, .top, .right, .bottom]: "┼",
         ]
 
-        let isGrid = (["-", "|"] + substitutions.values).contains
+        let isGrid = Set(["-", "|"] + substitutions.values).contains
 
         for y in 0..<bufferHeight {
             for x in 0..<bufferWidth {
