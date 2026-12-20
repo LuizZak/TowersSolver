@@ -135,68 +135,56 @@ public struct Grid: Sendable {
     mutating func columnVisibilityNode(x: Int, orientation: ColumnOrientation) -> TowerVisibilityNode {
         switch orientation {
         case .lookingDown:
-            if !_visibilityCache[top: x].isEmpty && _visibilityCache[top: x].stripShallower(than: size) != size + 1 {
-                _visibilityCache[top: x] = .root
-            }
-            if !_visibilityCache[top: x].isEmpty {
-                return _visibilityCache[top: x]
-            }
-
             let view = columnView(x: x, orientation: orientation)
-            let node = TowerVisibilityNode.visibilities(from: view)
 
-            _visibilityCache[top: x] = node
-
-            return node
+            return _visibilityCache.withNodes(top: x) { node in
+                if !node.isEmpty && node.stripShallower(than: size) != size + 1 {
+                    node = .root
+                }
+                if node.isEmpty {
+                    node = TowerVisibilityNode.visibilities(from: view)
+                }
+            }
 
         case .lookingUp:
-            if !_visibilityCache[bottom: x].isEmpty && _visibilityCache[bottom: x].stripShallower(than: size) != size + 1 {
-                _visibilityCache[bottom: x] = .root
-            }
-            if !_visibilityCache[bottom: x].isEmpty {
-                return _visibilityCache[bottom: x]
-            }
-
             let view = columnView(x: x, orientation: orientation)
-            let node = TowerVisibilityNode.visibilities(from: view)
 
-            _visibilityCache[bottom: x] = node
-
-            return node
+            return _visibilityCache.withNodes(bottom: x) { node in
+                if !node.isEmpty && node.stripShallower(than: size) != size + 1 {
+                    node = .root
+                }
+                if node.isEmpty {
+                    node = TowerVisibilityNode.visibilities(from: view)
+                }
+            }
         }
     }
 
     mutating func rowVisibilityNode(y: Int, orientation: RowOrientation) -> TowerVisibilityNode {
         switch orientation {
         case .lookingFromLeft:
-            if !_visibilityCache[left: y].isEmpty && _visibilityCache[left: y].stripShallower(than: size) != size + 1 {
-                _visibilityCache[left: y] = .root
-            }
-            if !_visibilityCache[left: y].isEmpty {
-                return _visibilityCache[left: y]
-            }
-
             let view = rowView(y: y, orientation: orientation)
-            let node = TowerVisibilityNode.visibilities(from: view)
 
-            _visibilityCache[left: y] = node
-
-            return node
+            return _visibilityCache.withNodes(left: y) { node in
+                if !node.isEmpty && node.stripShallower(than: size) != size + 1 {
+                    node = .root
+                }
+                if node.isEmpty {
+                    node = TowerVisibilityNode.visibilities(from: view)
+                }
+            }
 
         case .lookingFromRight:
-            if !_visibilityCache[right: y].isEmpty && _visibilityCache[right: y].stripShallower(than: size) != size + 1 {
-                _visibilityCache[right: y] = .root
-            }
-            if !_visibilityCache[right: y].isEmpty {
-                return _visibilityCache[right: y]
-            }
-
             let view = rowView(y: y, orientation: orientation)
-            let node = TowerVisibilityNode.visibilities(from: view)
 
-            _visibilityCache[right: y] = node
-
-            return node
+            return _visibilityCache.withNodes(right: y) { node in
+                if !node.isEmpty && node.stripShallower(than: size) != size + 1 {
+                    node = .root
+                }
+                if node.isEmpty {
+                    node = TowerVisibilityNode.visibilities(from: view)
+                }
+            }
         }
     }
 
@@ -350,6 +338,26 @@ public struct Grid: Sendable {
             self[right: y].removeHeight(height, atIndex: (sideLength - 1) - x)
             self[bottom: x].removeHeight(height, atIndex: (sideLength - 1) - y)
             self[left: y].removeHeight(height, atIndex: x)
+        }
+
+        mutating func withNodes(top: Int, _ closure: (inout TowerVisibilityNode) -> Void) -> TowerVisibilityNode {
+            closure(&self[top: top])
+            return self[top: top]
+        }
+
+        mutating func withNodes(right: Int, _ closure: (inout TowerVisibilityNode) -> Void) -> TowerVisibilityNode {
+            closure(&self[right: right])
+            return self[right: right]
+        }
+
+        mutating func withNodes(bottom: Int, _ closure: (inout TowerVisibilityNode) -> Void) -> TowerVisibilityNode {
+            closure(&self[bottom: bottom])
+            return self[bottom: bottom]
+        }
+
+        mutating func withNodes(left: Int, _ closure: (inout TowerVisibilityNode) -> Void) -> TowerVisibilityNode {
+            closure(&self[left: left])
+            return self[left: left]
         }
     }
 }
