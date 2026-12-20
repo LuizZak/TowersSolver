@@ -135,7 +135,7 @@ public struct Grid: Sendable {
     mutating func columnVisibilityNode(x: Int, orientation: ColumnOrientation) -> TowerVisibilityNode {
         switch orientation {
         case .lookingDown:
-            if !_visibilityCache[bottom: x].isEmpty && _visibilityCache[top: x].stripShallower(than: size) != size + 1 {
+            if !_visibilityCache[top: x].isEmpty && _visibilityCache[top: x].stripShallower(than: size) != size + 1 {
                 _visibilityCache[top: x] = .root
             }
             if !_visibilityCache[top: x].isEmpty {
