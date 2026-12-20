@@ -23,22 +23,13 @@ public class SignpostGridGenerator {
 
         self.init(rows: parsedGame.width, columns: parsedGame.height)
 
-        loadFromGameID(parsedGame.field)
+        try loadFromGameID(parsedGame.field)
     }
 
-    // TODO: Refactor to use MiniLexer library for the string parsing
-    public func loadFromGameID(_ gameId: String) {
-        var index = gameId.startIndex
+    public func loadFromGameID(_ gameId: String) throws {
+        var lexer = Lexer(input: gameId)
 
-        func ascii(for char: UnicodeScalar) -> Int {
-            return Int(char.value)
-        }
-        func charAtIndex(_ index: String.Index) -> Int? {
-            gameId[index].asciiValue.map(Int.init)
-        }
-        func charAtIndexMatches(_ index: String.Index, char: UnicodeScalar) -> Bool {
-            charAtIndex(index) == ascii(for: char)
-        }
+        var index = gameId.startIndex
 
         var num: Int = 0, i: Int = 0
 
@@ -50,14 +41,14 @@ public class SignpostGridGenerator {
                 return
             }
 
-            guard let char = charAtIndex(index) else { continue }
+            let char = try lexer.next()
 
             let charInt: Int?
 
             switch char {
             // Tiles
-            case ascii(for: "0")...ascii(for: "9"):
-                charInt = char - ascii(for: "0")
+            case "0"..."9":
+                charInt = Int(char.value) - ascii(for: "0")
 
             default:
                 charInt = nil
@@ -70,7 +61,7 @@ public class SignpostGridGenerator {
                     print("Number out of range of grid tiles: \(num)")
                     return
                 }
-            } else if let orientation = Tile.Orientation(rawValue: char - ascii(for: "a")) {
+            } else if let orientation = Tile.Orientation(rawValue: Int(char.value) - ascii(for: "a")) {
                 if num > 0 {
                     if num == 1 {
                         grid[sequential: i].isStartTile = true
@@ -138,4 +129,8 @@ public class SignpostGridGenerator {
             field = String(lexer.consumeRemaining())
         }
     }
+}
+
+private func ascii(for char: UnicodeScalar) -> Int {
+    Int(char.value)
 }

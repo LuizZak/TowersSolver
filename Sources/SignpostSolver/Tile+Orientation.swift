@@ -17,18 +17,25 @@ public extension Tile {
             switch self {
             case .north:
                 return .south
+
             case .northEast:
                 return .southWest
+
             case .east:
                 return .west
+
             case .southEast:
                 return .northWest
+
             case .south:
                 return .north
+
             case .southWest:
                 return .northEast
+
             case .west:
                 return .east
+
             case .northWest:
                 return .southEast
             }
@@ -38,18 +45,24 @@ public extension Tile {
             switch self {
             case .north:
                 return "north"
+
             case .northEast:
                 return "northEast"
+
             case .east:
                 return "east"
             case .southEast:
                 return "southEast"
+
             case .south:
                 return "south"
+
             case .southWest:
                 return "southWest"
+
             case .west:
                 return "west"
+
             case .northWest:
                 return "northWest"
             }

@@ -4,10 +4,10 @@ import Testing
 
 struct SignpostGridGeneratorTests {
     @Test
-    func loadFromGameID() {
+    func loadFromGameID() throws {
         // Game available at: https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/signpost.html#4x4:1efdgedbe12bafebca16a
         let sut = SignpostGridGenerator(rows: 4, columns: 4)
-        sut.loadFromGameID("1efdgedbe12bafebca16a")
+        try sut.loadFromGameID("1efdgedbe12bafebca16a")
 
         let result = sut.grid
         let tiles = result.tilesSequential
@@ -42,11 +42,11 @@ struct SignpostGridGeneratorTests {
     }
 
     @Test
-    func loadFromGameID_3x3_solved() {
+    func loadFromGameID_3x3_solved() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/signpost.html#3x3:1d3e8e6c2a7a5a4g9a
         let sut = SignpostGridGenerator(rows: 3, columns: 3)
-        sut.loadFromGameID("1d3e8e6c2a7a5a4g9a")
+        try sut.loadFromGameID("1d3e8e6c2a7a5a4g9a")
 
         let result = sut.grid
         let tiles = result.tilesSequential

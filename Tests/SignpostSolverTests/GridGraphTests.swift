@@ -7,10 +7,10 @@ struct GridGraphTests {
     typealias Edge = GridGraph.Edge
 
     @Test
-    func fromGrid_connectionMode_tilesInPathOfArrow() {
+    func fromGrid_connectionMode_tilesInPathOfArrow() throws {
         // Game available at: https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/signpost.html#3x3:1deecaaag9a
         let gen = SignpostGridGenerator(rows: 3, columns: 3)
-        gen.loadFromGameID("1deecaaag9a")
+        try gen.loadFromGameID("1deecaaag9a")
         let grid = gen.grid
 
         let graph = GridGraph.fromGrid(grid, connectionMode: .tilesInPathOfArrow)
@@ -38,10 +38,10 @@ struct GridGraphTests {
     }
 
     @Test
-    func fromGrid_connectionMode_noConnections() {
+    func fromGrid_connectionMode_noConnections() throws {
         // Game available at: https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/signpost.html#3x3:1deecaaag9a
         let gen = SignpostGridGenerator(rows: 3, columns: 3)
-        gen.loadFromGameID("1deecaaag9a")
+        try gen.loadFromGameID("1deecaaag9a")
         let grid = gen.grid
 
         let graph = GridGraph.fromGrid(grid, connectionMode: .noConnections)
@@ -55,10 +55,10 @@ struct GridGraphTests {
     }
 
     @Test
-    func fromGrid_connectionMode_connectedToProperty() {
+    func fromGrid_connectionMode_connectedToProperty() throws {
         // Game available at: https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/signpost.html#3x3:1deecaaag9a
         let gen = SignpostGridGenerator(rows: 3, columns: 3)
-        gen.loadFromGameID("1deecaaag9a")
+        try gen.loadFromGameID("1deecaaag9a")
 
         gen.grid.connectTiles(start: .init(column: 1, row: 0), end: .init(column: 1, row: 1))
         gen.grid.connectTiles(start: .init(column: 0, row: 2), end: .init(column: 0, row: 1))

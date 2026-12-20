@@ -12,11 +12,11 @@ struct SignpostGridPrinterTests {
     }
 
     @Test
-    func printGrid_3x3_unsolved() {
+    func printGrid_3x3_unsolved() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/signpost.html#3x3:1deecaaag9a
         let gen = SignpostGridGenerator(rows: 3, columns: 3)
-        gen.loadFromGameID("1deecaaag9a")
+        try gen.loadFromGameID("1deecaaag9a")
         let sut = SignpostGridPrinter(bufferWidth: 20, bufferHeight: 11)
         sut.target = target
         sut.printGrid(grid: gen.grid)
@@ -41,11 +41,11 @@ struct SignpostGridPrinterTests {
     }
 
     @Test
-    func printGrid_3x3_unsolved_connections() {
+    func printGrid_3x3_unsolved_connections() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/signpost.html#3x3:1deecaaag9a
         let gen = SignpostGridGenerator(rows: 3, columns: 3)
-        gen.loadFromGameID("1deecaaag9a")
+        try gen.loadFromGameID("1deecaaag9a")
         gen.grid.connectTiles(start: .init(column: 1, row: 0), end: .init(column: 1, row: 2))
         gen.grid.connectTiles(start: .init(column: 0, row: 2), end: .init(column: 0, row: 1))
         let sut = SignpostGridPrinter(bufferWidth: 20, bufferHeight: 11)
@@ -72,11 +72,11 @@ struct SignpostGridPrinterTests {
     }
 
     @Test
-    func printGrid_3x3_unsolved_connections_skipsNumberedSequences() {
+    func printGrid_3x3_unsolved_connections_skipsNumberedSequences() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/signpost.html#3x3:1deecaaag9a
         let gen = SignpostGridGenerator(rows: 3, columns: 3)
-        gen.loadFromGameID("1deecaaag9a")
+        try gen.loadFromGameID("1deecaaag9a")
         gen.grid.connectTiles(start: .init(column: 0, row: 0), end: .init(column: 1, row: 1))
         gen.grid.connectTiles(start: .init(column: 0, row: 2), end: .init(column: 0, row: 1))
         let sut = SignpostGridPrinter(bufferWidth: 20, bufferHeight: 11)
@@ -103,11 +103,11 @@ struct SignpostGridPrinterTests {
     }
 
     @Test
-    func printGrid_3x3_unsolved_connectionsWithNumbers_forwards() {
+    func printGrid_3x3_unsolved_connectionsWithNumbers_forwards() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/signpost.html#3x3:1deecaaag9a
         let gen = SignpostGridGenerator(rows: 3, columns: 3)
-        gen.loadFromGameID("1deecaaag9a")
+        try gen.loadFromGameID("1deecaaag9a")
         gen.grid.connectTiles(start: .init(column: 0, row: 0), end: .init(column: 1, row: 1))
         gen.grid.connectTiles(start: .init(column: 1, row: 1), end: .init(column: 1, row: 0))
         let sut = SignpostGridPrinter(bufferWidth: 20, bufferHeight: 11)
@@ -134,11 +134,11 @@ struct SignpostGridPrinterTests {
     }
 
     @Test
-    func printGrid_3x3_unsolved_connectionsWithNumbers_backwards() {
+    func printGrid_3x3_unsolved_connectionsWithNumbers_backwards() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/signpost.html#3x3:1deecaaag9a
         let gen = SignpostGridGenerator(rows: 3, columns: 3)
-        gen.loadFromGameID("1deecaaag9a")
+        try gen.loadFromGameID("1deecaaag9a")
         gen.grid.connectTiles(start: .init(column: 2, row: 0), end: .init(column: 2, row: 2))
         gen.grid.connectTiles(start: .init(column: 2, row: 1), end: .init(column: 2, row: 0))
         let sut = SignpostGridPrinter(bufferWidth: 20, bufferHeight: 11)
@@ -165,11 +165,11 @@ struct SignpostGridPrinterTests {
     }
 
     @Test
-    func printGrid_3x3_solved() {
+    func printGrid_3x3_solved() throws {
         // Game available at:
         // https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/signpost.html#3x3:1d3e8e6c2a7a5a4g9a
         let gen = SignpostGridGenerator(rows: 3, columns: 3)
-        gen.loadFromGameID("1d3e8e6c2a7a5a4g9a")
+        try gen.loadFromGameID("1d3e8e6c2a7a5a4g9a")
         let sut = SignpostGridPrinter(bufferWidth: 20, bufferHeight: 11)
         sut.target = target
         sut.printGrid(grid: gen.grid)
